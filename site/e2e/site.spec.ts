@@ -98,6 +98,15 @@ for (const p of pages) {
     await expect(described).toHaveCount(1);
     await expect(described).toHaveText(p.captionAt);
     await expect(chain.locator('.chain-step[data-caption-at]')).toHaveText([p.captionAt]);
+    // The marker is drawn for the eye, so no accessible text holds it: not
+    // the figure's name, the step's text, or the step's description.
+    const text = (await caption.textContent()) ?? '';
+    await expect(page.getByRole('figure', { name: text, exact: true })).toHaveCount(1);
+    expect(await described.ariaSnapshot()).toBe(`- listitem: ${p.captionAt}`);
+    await expect(described).toHaveAccessibleDescription(text);
+    // The eye still sees the marker on the step and on the caption.
+    expect(await described.evaluate((el) => getComputedStyle(el, '::after').content)).toContain('▲');
+    expect(await caption.evaluate((el) => getComputedStyle(el, '::before').content)).toContain('▲');
   });
 
   test(`on ${p.path} a timer moves the chain scene's current step, and its button pauses and resumes it`, async ({

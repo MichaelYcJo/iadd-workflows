@@ -315,10 +315,16 @@ pre code {
 }
 
 /* The step the caption speaks of and the caption carry the diagram's own
-   marker, so the caption's "here" points where the specification points. */
+   marker, so the caption's "here" points where the specification points.
+   The marker is drawn for the eye: its alternative text is empty, so the
+   step's text, its description and the figure's name carry no glyph, and
+   `aria-describedby` ties the caption to the step for a screen reader. A
+   browser that does not read the alternative-text form drops the second
+   declaration and keeps the first. */
 .chain-step[data-caption-at]::after,
 .chain-caption::before {
   content: '\25B2';
+  content: '\25B2' / '';
   color: var(--color-accent);
 }
 
