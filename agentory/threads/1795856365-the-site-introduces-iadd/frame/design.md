@@ -104,9 +104,8 @@ Out, each with its reason:
 The reader of Scope item 3 exports these shapes, which the components and the tests use. The crafter may rename them, and the phase record states a rename.
 
 - `section(lang, key)` returns `{ title, number, anchor, href, nodes }`. `key` is a band's heading text for that language, from `bands.ts`. `number` is the stripped section number, or `null` for a sub-heading.
-- `render(lang, nodes)` returns an HTML string with the links rewritten and `data-label` added to table cells.
-- `principles(lang)` returns `{ n, lead, bodyHtml }[]`, read from the ordered list under *The principles*.
-- `steps(lang)` returns `{ steps: string[], caption?: string }`.
+- `render(lang, nodes)` returns an HTML string with the links rewritten and `data-label` added to the table's body cells.
+- `stepsOf(nodes, file)` and `itemsOf(nodes, file)` parse the §1 diagram's steps and caption, and an ordered list's items, from nodes a band hands them. The calls that name a heading, `concept(lang, band)` and `shownPrinciples(lang, band)`, stand in `bands.ts`, which keeps heading texts in one file (`trail/phases/phase-2.md`).
 - `version(lang)` returns the specification's version string.
 - `specHref(lang, anchor?)` returns `https://github.com/MichaelYcJo/iadd-workflows/blob/main/spec/iadd(.ko).md#<anchor>`.
 

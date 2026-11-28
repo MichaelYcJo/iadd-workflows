@@ -13,7 +13,7 @@ Answered 2026-11-28 by the owner, before the first edit.
 
 ## Why this way
 
-The owner answered question 1 with `agentic` and then, in the same batch, replaced it with `complete`, to run the chain the request names as it stands: framer, crafter, proofer rounds, broad gate, inspector, pull request. `complete` writes every party row at its checked value and `Automation` `yes`, as `skills/implement/routing-question.md` *What each answer writes* states. The pull request goes to `main`: the repository keeps no release branch, and pull requests #1 and #2 merged into `main` (`gh pr list --state all`, read 2026-11-28). The site moves no specification version, because a specification version is a tag of `spec/` (`spec/iadd.md` §10), and the site is no part of `spec/`.
+The owner answered question 1 with `agentic` and then, in the same batch, replaced it with `complete`, to run the chain the request names as it stands: framer, crafter, proofer rounds, broad gate, inspector, pull request. `complete` writes every party row at its checked value and `Automation` `yes`, as `skills/implement/routing-question.md` *What each answer writes* states. The pull request goes to `main`: the repository keeps no release branch, and pull requests #1 and #2 merged into `main` (`gh pr list --state all`, read 2026-11-28). The site moves no specification version, because the site is no part of `spec/`.
 
 The same batch settled these, and the framer frames against them:
 
@@ -25,4 +25,4 @@ The same batch settled these, and the framer frames against them:
 Rules the owner gave in this run's request, which bind every party:
 
 - `spec/` is the IADD specification and is not this repository's policy root. No party moves or edits it; a party that finds `spec/` needs a change names it in its hand-back, and the orchestrator puts it to the owner before anything changes there.
-- No party writes to the owlery repository or the AgenticSeal repository.
+- No party writes to the owlery repository or the AgenticSeal repository. The owner lifted this once on 2026-11-28, for the orchestrator to file MichaelYcJo/AgenticSeal#1677 from phase 1's finding on `agentic mutate`.
