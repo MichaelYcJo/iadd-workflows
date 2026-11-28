@@ -25,7 +25,7 @@
 ## 저장소 구조
 
 - `spec/`: 원천 문서. 영어와 한국어
-- `site/`: `iadd.akmaios.com` 사이트. 명세가 확정된 뒤 만든다
+- `site/`: `iadd.akmaios.com` 사이트. `spec/`에서 읽어 만든다 ([빌드와 배포](site/README.md))
 
 ## 라이선스
 

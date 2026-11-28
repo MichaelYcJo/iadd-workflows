@@ -1,0 +1,50 @@
+# Builds and checks the site on a pull request that can change it: one that
+# touches the specification the site reads, the site itself, this file, or
+# the configuration the last step reads its command from.
+# A specification edit that renames a heading a band reads, or leaves a band
+# with nothing to show, fails here before the merge, naming the heading,
+# rather than at the Cloudflare Pages build after it.
+#
+# The last step runs the repository's broad command, read from the
+# `Broad gate` key of `agentory/config.json` so that the command has one
+# source: the install, then the type check, the unit suite, the build, the
+# link check and the end-to-end suite, in that order (`verify` in
+# `site/package.json`). It fails where the key is absent. pnpm reads its
+# version from `packageManager` in `site/package.json` and runs every script
+# under the Node version that `devEngines.runtime` there names. The
+# end-to-end suite starts Google Chrome, which the runner image ships.
+
+name: site
+
+on:
+  pull_request:
+    paths:
+      - 'spec/**'
+      - 'site/**'
+      - '.github/workflows/site.yml'
+      - 'agentory/config.json'
+
+# A newer run cancels this workflow's run still in progress for the same pull
+# request.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  site:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+        with:
+          package_json_file: site/package.json
+      - name: Run the broad command
+        run: |
+          command=$(jq -er '."Broad gate"' agentory/config.json)
+          echo "$command"
+          sh -c "$command"
