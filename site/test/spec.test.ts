@@ -287,6 +287,9 @@ describe('the chain scene’s steps', () => {
     // `가나 ` spans columns 0 to 5, and ` 다 ` spans 7 to 11, so column 8 is under `다`.
     const spec = parseSpec('# T\n\n## P\n\n```\n가나 ─▶ 다 ─▶ 라\n        ▲\n        └─ 여기\n```\n', 'spec/iadd.ko.md');
     expect(stepsOf(findSection(spec, 'P').nodes, spec.file)).toEqual({ steps: ['가나', '다', '라'], caption: '여기', at: 1 });
+    // Each arrow takes two columns, so column 12 is under `d`, after two arrows.
+    const last = parseSpec(diagram.replace('     ▲', '            ▲'), 'spec/iadd.md');
+    expect(stepsOf(findSection(last, 'P').nodes, last.file).at).toBe(2);
   });
 
   it('throws where the caption’s marker stands under no step, naming the file', () => {
