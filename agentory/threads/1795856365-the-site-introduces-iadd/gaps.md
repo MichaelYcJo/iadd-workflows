@@ -17,6 +17,8 @@
 | The first run of `.github/workflows/site.yml`: that it triggers on the pull request, that `pnpm/action-setup@v6` installs pnpm 10.33.0 from `site/package.json`, that the step reads the command from `agentory/config.json` and that the command passes on `ubuntu-24.04` with its Google Chrome. Only its YAML was parsed, and a probe ran its `jq` read (`trail/phases/phase-3.md`) | the orchestrator, from the pull request's run of `site.yml` |
 | The typecheck, `pnpm --dir site run check` (`astro check`), over the files the fix pass over round 1 changed, `site/src/components/ConceptBand.astro` among them. A `tsc --noEmit` over `src/lib/spec.ts`, `src/content/bands.ts`, `src/components/Chain.tsx`, `test/spec.test.ts`, `e2e/site.spec.ts` and `src/env.d.ts` passed at `b4e4848`, and it reads no `.astro` file (`trail/rounds/round-1.md`, the close blocks) | the orchestrator, in the broad run |
 | The broad command at the fix pass's last fix commit, `b4e4848` | the orchestrator, in the broad run |
+| The broad command at the fix pass over round 2's fix commit, `8c77693` | the orchestrator, in the broad run |
+| The chain's marker in a browser other than Chrome. `site.css` writes `content: '\25B2'` and then `content: '\25B2' / ''`, so a browser that does not read the alternative-text form should keep the first declaration and draw the marker, and may speak it. The end-to-end suite runs in Chrome alone (`trail/rounds/round-2.md`, finding 1's close block) | the owner, by opening the deployed page in Safari or Firefox after the merge |
 
 ## Not done
 
