@@ -67,7 +67,7 @@ The commands run from the repository's top level. The typecheck, `pnpm --dir sit
 pnpm --dir site install --frozen-lockfile && pnpm --dir site run verify
 ```
 
-`verify` is Scope item 1's script: `astro check && vitest run && astro build && linkinator dist && playwright test`. The probe ran this line at the clone of `73742f8` and it exited 0 in 12 seconds (`frame/design.md` *Grounding*). It needs Node 18 or later to start pnpm, pnpm 10.14 or later (an older pnpm switches itself to the `packageManager` version), and Google Chrome for the end-to-end suite.
+`verify` is Scope item 1's script, which runs `check`, `test`, `build`, `linkcheck` and `test:e2e` in that order. The probe ran this line at the clone of `73742f8` and it exited 0 in 12 seconds (`frame/design.md` *Grounding*). It needs Node 18 or later to start pnpm, pnpm 10.14 or later (an older pnpm switches itself to the `packageManager` version), and Google Chrome for the end-to-end suite.
 
 ## Overlap with the release
 
