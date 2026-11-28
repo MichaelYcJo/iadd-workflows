@@ -1,6 +1,6 @@
 # The IADD site
 
-The site served at `iadd.akmaios.com`. It is an Astro project with static output, and it shows parts of the specification in `../spec/`. The build reads `spec/iadd.md` and `spec/iadd.ko.md` and renders the parts each page shows, so the site holds no copy of the specification's text.
+The site served at `iadd.akmaios.com`. It is an Astro project with static output, and it shows parts of the specification in `../spec/`. The build reads `spec/iadd.md` and `spec/iadd.ko.md` and renders the parts each page shows, so the site holds no copy of the specification's sentences. The only text of the specification in the site's source is the headings `src/content/bands.ts` reads.
 
 ## Commands
 
@@ -30,7 +30,7 @@ The Pages project's build settings:
 | Build command | `pnpm run build` |
 | Build output directory | `dist` |
 
-No environment variable is required. The build reads `../spec/`, so it needs the whole repository, not this directory alone. Pages clones the repository and runs the build command inside the root directory, so `../spec/` stands beside it. Where a Pages build fails with `UNRESOLVED_IMPORT` naming `spec/iadd.md`, the parent directory was not there: set the root directory to the repository's top level, the build command to `pnpm --dir site install --frozen-lockfile && pnpm --dir site run build`, and the build output directory to `site/dist`.
+No environment variable is required. The build reads `../spec/`, so it needs the whole repository, not this directory alone: Pages runs the build command inside the root directory, and `../spec/` is there only where Pages has checked out the whole repository. Where a Pages build fails with `UNRESOLVED_IMPORT` naming `spec/iadd.md`, the parent directory was not there: set the root directory to the repository's top level, the build command to `pnpm --dir site install --frozen-lockfile && pnpm --dir site run build`, and the build output directory to `site/dist`.
 
 Pages starts the build with its own default pnpm and Node. pnpm switches itself to the version `packageManager` names in `package.json`, and then runs the build under the Node version `devEngines.runtime` names. Where a Pages build log shows another pnpm or another Node running the build, set the project's environment variables: `PNPM_VERSION` to the version in `packageManager`, and `NODE_VERSION` to the version in `devEngines.runtime`.
 
@@ -51,9 +51,9 @@ The next build shows the new text. Nothing in this directory needs to change for
 
 A heading that a band reads and that is renamed fails the build. The error names the file and the heading, as `spec/iadd.md: the heading "<text>" matched 0 headings, and exactly one must match`. The build fails the same way where two headings read the same text. Change the heading's text in `src/content/bands.ts` to the new one.
 
-The build also fails, naming the file, where a part the page draws loses its shape: an item of the principles that no longer opens with a bold lead, or a first line of the diagram under *The parts, in order* that splits at its `─▶` arrows into fewer than two steps. `src/lib/spec.ts` reads both shapes.
+The build also fails, naming the file, where a part the page draws loses its shape: an item of the principles that no longer opens with a bold lead, or a first line of the diagram under *The parts, in order* that splits at its `─▶` arrows into fewer than two steps, or a caption under that diagram whose `▲` marker stands under no step. The scene ties the caption to the step the marker stands under, counting a Hangul syllable as two columns, as a monospace font lays the diagram out. `src/lib/spec.ts` reads these shapes.
 
-A band that would show nothing fails the build too, naming the file, the heading and the band, as `spec/iadd.md: the band "workflows" keeps no node of the section "Products"`: a *Products* section that no longer holds its table, or a section a band shows whole left empty. `src/content/bands.ts` says what each band takes from its section.
+A band that would show nothing fails the build too, naming the file, the heading and the band, as `spec/iadd.md: the band "workflows" keeps no node of the section "Products"`: a *Products* section that no longer holds its table, a section a band shows whole left empty, or a concept band with no paragraph after the line or nothing after the diagram. `src/content/bands.ts` says what each band takes from its section.
 
 ## Fonts
 
