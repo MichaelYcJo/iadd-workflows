@@ -228,9 +228,10 @@ pre code {
   font-weight: var(--weight-medium);
 }
 
-/* Below 375px the widest table, the comparison's, no longer fits with
-   whole words, so each row becomes a block whose cells carry their
-   column's header from `data-label`. */
+/* Below 375px each row becomes a block whose cells carry their column's
+   header from `data-label`. 375px is the narrowest viewport at which the
+   English table of *How IADD differs* kept whole words when measured on
+   2026-11-28, the widest need of the tables the page then rendered. */
 @media (width < 375px) {
   .prose table,
   .prose thead,

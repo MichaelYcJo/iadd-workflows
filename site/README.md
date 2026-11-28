@@ -51,6 +51,8 @@ The next build shows the new text. Nothing in this directory needs to change for
 
 A heading that a band reads and that is renamed fails the build. The error names the file and the heading, as `spec/iadd.md: the heading "<text>" matched 0 headings, and exactly one must match`. The build fails the same way where two headings read the same text. Change the heading's text in `src/content/bands.ts` to the new one.
 
+The build also fails, naming the file, where a part the page draws loses its shape: an item of the principles that no longer opens with a bold lead, or a first line of the diagram in §1 that splits at its `─▶` arrows into fewer than two steps. `src/lib/spec.ts` reads both shapes.
+
 ## Fonts
 
 The site serves Pretendard (the `pretendard` package) and JetBrains Mono (the `@fontsource-variable/jetbrains-mono` package) from its own build, so a page sends no request to a font service. Both are licensed under the SIL Open Font License 1.1.
