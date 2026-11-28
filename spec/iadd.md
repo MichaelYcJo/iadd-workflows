@@ -1,8 +1,8 @@
 # IADD: Independent AI-Driven Development
 
-*Specification 0.2.0 · English · [한국어](./iadd.ko.md)*
+*English · [한국어](./iadd.ko.md)*
 
-This document is the source definition of IADD. It defines the method itself, the parent of every product that runs it. It does not define what any one product needs. Two products run IADD today: the Claude Code plugin `agentic` (MichaelYcJo/AgenticSeal) and the app Owlery (MichaelYcJo/owlery). Each product states, in its own definition, the version of this document it follows and where it departs ([Products](#9-products)). The owner set its content on 2026-11-28, from a comparison of the two products' own definitions (MichaelYcJo/owlery#353).
+This document is the source definition of IADD. It defines the method itself, the parent of every product that runs it. It does not define what any one product needs. Two products run IADD today: the Claude Code plugin `agentic` (MichaelYcJo/AgenticSeal) and the app Owlery (MichaelYcJo/owlery). Each product is built on it, defines its own workflow and records in its own documents, and states how it follows this document ([Products](#8-products)). The owner set its content on 2026-11-28, from a comparison of the two products' own definitions (MichaelYcJo/owlery#353).
 
 ## 1. What IADD is
 
@@ -22,7 +22,7 @@ issue ─▶ routing ─▶ frame ─▶ build ─▶ review rounds ⇄ fixes �
             └─ the person answers once, here, and may step in at any later point
 ```
 
-Every arrow passes through the thread's records ([Names](#7-names)). No part receives another part's context. It receives what the records hold. Which parts a work item needs is decided at the routing, and the workflow says how each part runs ([Products](#9-products)). A run ends at a pull request, or at the branch where the person asked for the branch back, and each product says which it offers.
+Every arrow passes through the thread's records ([Names](#7-names)). No part receives another part's context. It receives what the records hold. Which parts a work item needs is decided at the routing, and the workflow says how each part runs ([Products](#8-products)). A run ends at a pull request, or at the branch where the person asked for the branch back, and each product says which it offers.
 
 ## 2. Why
 
@@ -74,7 +74,7 @@ A workflow is IADD only where these hold, whatever else it holds.
 3. **The judging party does not change what it judges.** A party that reviews or inspects does not edit the tree it judges. Nothing is added for it but its record.
 4. **The links no party skips are held by a mechanism.** A rule that only asks a party to keep a link is guidance, not an invariant.
 5. **The checks the workflow declares pass at the inspected commit.** Their passing runs stand in the thread's records.
-6. **The inspection names what produced it.** Its record names the commit it read and its base. Each product states what else its record names of what produced the verdict, such as the sessions that built the work, the session that inspected it and its model, and lists each line it adds ([Products](#9-products)).
+6. **The inspection names what produced it.** Its record names the commit it read and its base. Each product states what else its record names of what produced the verdict, such as the sessions that built the work, the session that inspected it and its model, and lists each line it adds ([Products](#8-products)).
 7. **No pull request without a cleared inspection, and a person merges.** The verdict shows as a pull request check. No party of the workflow merges.
 
 ## 6. The parties
@@ -89,7 +89,7 @@ A workflow is IADD only where these hold, whatever else it holds.
 | the tracer | in a migration, establishes what the original code does, as facts with no verdicts |
 | the inspector | the final, independent party: reads every party's record against the issue and the tree at one commit, and decides the inspection |
 
-The five agents are the framer, the crafter, the proofer, the tracer and the inspector, each named for its part of one order. The orchestrator is a session, not an agent. A work item uses the parties its routing names. Who spawns each agent and keeps the order, the orchestrator or code, is each product's ([Products](#9-products)).
+The five agents are the framer, the crafter, the proofer, the tracer and the inspector, each named for its part of one order. The orchestrator is a session, not an agent. A work item uses the parties its routing names. Who spawns each agent and keeps the order, the orchestrator or code, is each product's ([Products](#8-products)).
 
 ## 7. Names
 
@@ -104,19 +104,15 @@ The five agents are the framer, the crafter, the proofer, the tracer and the ins
 | Name | What it is |
 |---|---|
 | IADD | the method this document defines, with *Zero Self-Approval* as its line |
-| `agentory/` | the place: a repository's records root, formed like *directory* and *repository*, the place where the agents' work is kept |
 | the thread | one work item: one issue, one branch and one pull request |
-| `agentory/threads/<id>/` | a thread's directory, which holds its records until the settle after its release |
-| `frame/` and `trail/` | a thread's design before the build, and what passed between the parties. A record is placed by what it is, never by which party wrote it |
+| the thread's records | its design before the build, and what passed between the parties. A record is placed by what it is, never by which party wrote it, and it stands until the settle after the thread's release. Each product names its records and where they stand |
 | framer, crafter, proofer, tracer, inspector | the five agents ([The parties](#6-the-parties)) |
 | the orchestrator | the session that runs the work |
-| the inspection | the inspector's verdict on the work at one commit, and its record `inspection.md` |
-| cleared, lapsed, not cleared | the three states of a thread's inspection ([The three states](#87-the-three-states)) |
-| `cleared`, `withheld`, `undecided` | the three words of a verdict line |
-| the settle | the step after a release that writes the released threads' decisions into the policy documents, decides every open row of their records, and removes their directories |
-| the `iadd` block | a fenced block whose info string is `iadd`, the form of every block a script reads fields in |
-| `IADD-Routing:` | the commit trailer that names the thread a session's commit belongs to, or reads `no work item` |
-| `IADD-Built-By:` | the commit trailer that names the session that built a commit, written by a product that records it |
+| the inspection | the inspector's verdict on the work at one commit, and its record |
+| clear, withhold, leave undecided | the three verdicts: the inspector clears the work, withholds it with a reason, or leaves it undecided with a question the records do not answer. An undecided question holds no other work, and where it reaches the person, it waits for them at the end of its run |
+| the closing records | the records written after the inspected commit to close the work, the inspection's own among them. Each product names its own |
+| cleared, lapsed, not cleared | the three states of a thread's inspection. *Cleared*: the newest verdict clears the work, and nothing but the closing records changed after the commit it names. *Lapsed*: such a verdict stood, and a later commit changed more. *Not cleared*: no verdict that clears the work stands |
+| the settle | the step after a release that writes the released threads' decisions into the policy documents, decides every open row of their records, and removes the records |
 
 ### Names in Korean
 
@@ -124,7 +120,7 @@ A Korean document names the inspector 검수자, and 최종 검수자 where a te
 
 ### Language
 
-The language a repository's own records, commits and pull requests are written in is that repository's answer, stated in `agentory/config.json` ([The root](#81-the-root)).
+The language a repository's own records, commits and pull requests are written in is that repository's answer, stated where the product keeps the repository's configuration.
 
 ### Names set aside
 
@@ -138,111 +134,22 @@ Each of these was weighed and failed the rule above, so none is proposed again.
 
 IADD was searched on the web, GitHub, npm, PyPI and arXiv on 2026-11-28, and no method or AI tool used it. Lowercase `iadd` is Python's in-place add, and the name of two small plugins of git and hledger.
 
-## 8. The record forms
+## 8. Products
 
-Every product writes and reads these forms exactly. A product may add files and lines, and lists each one it adds ([Products](#9-products)).
+**A product is built on IADD.** It chooses its harness, its workflow and its records, and states how it follows this document. One product is not defined by another, and this document defines none of them.
 
-### 8.1 The root
-
-**A repository's records stand under `agentory/`, and the first line of `agentory/README.md` is `# What IADD keeps in agentory/`.** That line is the marker: a reader takes a directory named `agentory/` as IADD's root only where its `README.md` opens with it.
-
-**`agentory/config.json` holds what the repository says about itself, one key per item.** These are IADD's keys. A product that keeps one of these items keeps it under its key, spelt as here, and states which keys it reads and writes:
-
-| Key | Its value |
-|---|---|
-| `Mode` | `shared`, where the root is committed beside `docs/`, or `local`, where it stands under the common git directory and is committed nowhere |
-| `Commit and pull request language` | the language of the repository's commits and pull requests |
-| `Record language` | the language of the thread's records |
-| `Broad gate` | the command the chain runs once over the whole tree before the inspection |
-
-A product says which modes it supports.
-
-### 8.2 A thread's directory
-
-| File | The question it answers |
-|---|---|
-| `routing.md` | who frames, builds and reviews this work, and where it ends, answered at the outset |
-| `frame/design.md` | what is built, its scenarios, and the decisions with their grounds |
-| `frame/plan.md` | in which phases it is built, which approach was chosen over which, and the judgments made in the run, each with its grounds and its source |
-| `frame/questions.md` | which decisions only a person could make, and how each was answered |
-| `trail/phases/phase-N.md` | what building one phase found, each departure from the frame among it |
-| `trail/rounds/round-N.md` | what one review round read, found and closed |
-| `trail/gate.md` | each passing run of the checks the workflow declares |
-| `gaps.md` | what was not verified and who answers it |
-| `changelog.md` | this thread's entry in the next release's notes |
-| `pr.md` | what the pull request body opens with |
-| `inspection.md` | whether the inspector cleared the work, against the issue and the tree |
-
-The closing records are `trail/gate.md` and `inspection.md`: the records that may follow the inspected commit. A product may add a closing record, and lists each one it adds.
-
-### 8.3 The `iadd` block
-
-**A field that a script reads stands inside an `iadd` block and nowhere else.** An `iadd` block is a fenced block opened by a line of exactly three backticks and `iadd`, with nothing before or after them, outside every other fence, and closed by a line of three backticks. Every line inside it is a field its kind takes, written `name: value`, and the key of its first line names its kind.
-
-### 8.4 The round record
-
-A round is one file, `trail/rounds/round-N.md`, holding what the proofer found. Who writes it to the tree is each product's ([Products](#9-products)).
-
-- **The round's block** stands outside every finding. It opens with `target:`: `<commit> against <base>`, each one word, for a round that read the branch, or `<commit>, fixes <a>..<b>` for a verifying round. It holds at most one `original:` line.
-- **A finding** stands in its own `### <n>. <symptom>` section under the record's one `## Findings` heading, and no two findings share a number. It has one block opened by `severity:`, which is `must` (fix before merge) or `should` (fix, or say why not). The block holds `location:`, each place the defect shows, `evidence:`, each command run (`executed`) or each `path:line` opened (`read`) that the claim rests on, and at most one of `regression:` (a fix pass's own commit made the defect) and `reopens:` (an earlier close does not hold), each naming `round-<N>#<n>`.
-- **A finding's close block** opens with `verdict:`, which is `fixed <commit>`, `rejected` or `deferred <home>`, and holds `answer:`, what was done, why the finding does not hold, or where it went. A finding with no close block is open.
-- **A confirmation** is a block `confirms: round-<N>#<n>` outside every finding. Each finding of round N closed `fixed` or `rejected` is named by a `confirms:`, `reopens:` or `regression:` line of round N+1.
-
-### 8.5 The inspection
-
-**The inspection is `inspection.md`: one `iadd` block per run of the inspector, appended below the earlier runs' blocks and never edited after its run.** The newest block is the inspection. A block holds:
-
-- `target: <commit> against <base>`, each one word;
-- at most one `original:` line;
-- one `Verdict:` line, written exactly as `cleared`, `withheld reason: <the claim, its party, its coordinate>` or `undecided question: <the question the records do not answer>`.
-
-A product may add lines that name what else produced the verdict, and lists each one ([The invariants](#5-the-invariants-of-every-workflow), item 6). An undecided question holds no other work, and where it reaches the person, it waits for them at the end of its run ([The principles](#4-the-principles), item 1). Who answers it first, and where the answer is recorded, is each product's ([Products](#9-products)). The inspector then runs again at the new head and appends its block.
-
-### 8.6 The gate record
-
-`trail/gate.md` holds one `iadd` block per passing run, appended below the earlier runs' blocks: `run: <commit> against <base commit>`, each a commit's hash. The newest block is the run the inspection stands on.
-
-### 8.7 The three states
-
-A thread's inspection is in one of three states, read from the newest block of `inspection.md` at the branch's head.
-
-| State | When |
-|---|---|
-| cleared | the newest block reads `cleared` and names the head, or a commit that only the closing records follow |
-| lapsed | the newest block reads `cleared`, and a commit that touches any other path follows the commit it names |
-| not cleared | every other case: no `inspection.md`, a newest block reading `withheld` or `undecided`, a block that does not parse, or a commit the head does not descend from |
-
-Whether a merge of the base after the named commit, with the base's commits it brings, is a commit that follows it is each product's, stated in its definition. A ready pull request passes its check only where the thread is cleared.
-
-### 8.8 The trailers
-
-- `IADD-Routing: <thread id>` or `IADD-Routing: no work item`, on a session's commit where the root is shared.
-- `IADD-Built-By: <session id>`, optional, on a commit whose building session the product records.
-
-### 8.9 The settle
-
-After a release, the settle shows the rule changes each released thread's `frame/design.md` states, in merge order, and writes each section of the policy documents as its latest decision, checked against the code. It decides every open row of the threads' records, and then removes their directories. The records are then gone, and the code and the rules remain.
-
-## 9. Products
-
-IADD runs as one common workflow, the chain: the framer, the crafter, the proofer's rounds with their fixes, the broad gate, and the inspector. Each product runs the chain on its own harness and holds the invariants its own way.
-
-| Workflow | Harness | Product |
+| Product | Harness | Its own definition |
 |---|---|---|
-| the chain, reference implementation | a Claude Code plugin: an orchestrator session spawns each agent, and a pull request check holds the links no party skips | [`agentic`](https://github.com/MichaelYcJo/AgenticSeal) |
-| the Owl Chain | a desktop app's daemon: code keeps the order from the committed records and writes them, and each stage runs in its own sandbox | [Owlery](https://github.com/MichaelYcJo/owlery) |
+| [`agentic`](https://github.com/MichaelYcJo/AgenticSeal) | a Claude Code plugin | `docs/method/iadd.md`, and the record forms its `docs/forms/` state |
+| [Owlery](https://github.com/MichaelYcJo/owlery) | a desktop app's daemon, and the panes of its window | `docs/iadd.md` |
 
-Where a core more primitive than a product is needed, a sample or a harness-neutral core, it is made in this repository.
+**A product's own definition states three things:**
 
-**A product that runs IADD states three things in its own definition:**
+1. for each principle and each invariant, how the product holds it, and the documents and code that hold it;
+2. each place it departs from this document;
+3. its own record forms, exactly: where the records stand, the form of each record a script reads, the words of a verdict, its closing records, and how it reads the three states.
 
-1. the version of this document it follows;
-2. for each principle and each invariant, the rule files that hold it;
-3. each place it departs from this document, and each file and line it adds to the record forms.
-
-## 10. Versions
-
-This document is versioned `MAJOR.MINOR.PATCH`. A major version changes a form or an invariant, so a product that followed the earlier version may not follow it. A minor version adds a name, or a principle or form that a product may hold and is not required to. A patch changes wording alone. Anything a product that followed the earlier version must newly hold is a major version. Each version is a tag of this repository.
+This document carries no version. A change to it is a commit of this repository, and a product's definition names the commit it was last checked against. Where a sample more primitive than a product is needed, it is made in this repository as one more product built on IADD.
 
 ## References
 
