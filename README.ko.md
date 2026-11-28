@@ -13,7 +13,7 @@
 | [`agentic`](https://github.com/MichaelYcJo/AgenticSeal) | Claude Code 플러그인 |
 | [Owlery](https://github.com/MichaelYcJo/owlery) | 데스크톱 앱의 데몬 |
 
-각 제품은 자기 workflow와 기록을 스스로 정의하고, 명세를 어떻게 따르는지 밝힙니다.
+각 제품은 명세에서 자기에게 도움이 되는 것을 가져가고, 자기 workflow와 기록을 스스로 정의합니다.
 
 ## 문서
 

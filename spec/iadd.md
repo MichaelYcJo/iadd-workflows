@@ -2,7 +2,7 @@
 
 *English · [한국어](./iadd.ko.md)*
 
-This document is the source definition of IADD. It defines the method itself, the parent of every product that runs it. It does not define what any one product needs. Two products run IADD today: the Claude Code plugin `agentic` (MichaelYcJo/AgenticSeal) and the app Owlery (MichaelYcJo/owlery). Each product is built on it, defines its own workflow and records in its own documents, and states how it follows this document ([Products](#8-products)). The owner set its content on 2026-11-28, from a comparison of the two products' own definitions (MichaelYcJo/owlery#353).
+This document is the source definition of IADD. It defines the method itself, the parent of every product that runs it. It does not define what any one product needs. Two products run IADD today: the Claude Code plugin `agentic` (MichaelYcJo/AgenticSeal) and the app Owlery (MichaelYcJo/owlery). Each product is built on it, takes from it what serves that product, and defines its own workflow and records in its own documents ([Products](#8-products)). The owner set its content on 2026-11-28, from a comparison of the two products' own definitions (MichaelYcJo/owlery#353).
 
 ## 1. What IADD is
 
@@ -136,20 +136,16 @@ IADD was searched on the web, GitHub, npm, PyPI and arXiv on 2026-11-28, and no 
 
 ## 8. Products
 
-**A product is built on IADD.** It chooses its harness, its workflow and its records, and states how it follows this document. One product is not defined by another, and this document defines none of them.
+**A product is built on IADD.** It chooses its harness, its workflow and its records. One product is not defined by another, and this document defines none of them.
 
 | Product | Harness | Its own definition |
 |---|---|---|
 | [`agentic`](https://github.com/MichaelYcJo/AgenticSeal) | a Claude Code plugin | `docs/method/iadd.md`, and the record forms its `docs/forms/` state |
 | [Owlery](https://github.com/MichaelYcJo/owlery) | a desktop app's daemon, and the panes of its window | `docs/iadd.md` |
 
-**A product's own definition states three things:**
+**A product takes from this document what serves it.** This document is a source to reference, not a list a product is checked against. A workflow is IADD where it holds [the invariants](#5-the-invariants-of-every-workflow). Beyond them, each product judges for itself which principles it takes and how, and states its own workflow and records in its own documents. A change to this document asks no product to change. A product weighs it as it weighs any other source.
 
-1. for each principle and each invariant, how the product holds it, and the documents and code that hold it;
-2. each place it departs from this document;
-3. its own record forms, exactly: where the records stand, the form of each record a script reads, the words of a verdict, its closing records, and how it reads the three states.
-
-This document carries no version. A change to it is a commit of this repository, and a product's definition names the commit it was last checked against. Where a sample more primitive than a product is needed, it is made in this repository as one more product built on IADD.
+Where a sample more primitive than a product is needed, it is made in this repository as one more product built on IADD.
 
 ## References
 
