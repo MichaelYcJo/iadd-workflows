@@ -2,25 +2,25 @@
 
 *Specification 0.1.0 · English · [한국어](./iadd.ko.md)*
 
-This document is the source definition of IADD. It defines the method itself, the parent of every product that runs it. It does not define what any one product needs. Two products run IADD today: the Claude Code plugin `agentic` (MichaelYcJo/AgenticSeal) and the app Owlery (MichaelYcJo/owlery). Each names the version of this document it follows and states where it departs ([Products](#9-products)). The owner set its content on 2026-11-28, from a comparison of the two products' own definitions (MichaelYcJo/owlery#353).
+This document is the source definition of IADD. It defines the method itself, the parent of every product that runs it. It does not define what any one product needs. Two products run IADD today: the Claude Code plugin `agentic` (MichaelYcJo/AgenticSeal) and the app Owlery (MichaelYcJo/owlery). Each product states, in its own definition, the version of this document it follows and where it departs ([Products](#9-products)). The owner set its content on 2026-11-28, from a comparison of the two products' own definitions (MichaelYcJo/owlery#353).
 
 ## 1. What IADD is
 
 **IADD — Independent AI-Driven Development.** *Zero Self-Approval: no AI approves its own work.*
 
-The AIs that frame, build, review and inspect a piece of work are independent of one another, and none leans on another's judgment. At the outset of the work, the AI asks the person everything only a person can answer, in one batch. After that it does not ask the person first. The person may speak at any point, and their word is recorded in the work's records as ground for the next judgment. Every other judgment is made by independent AIs, each on work it did not do, and each judgment is a record that the next party reads. The final verdict, the inspection, is decided by an AI independent of the builders, bound to one commit and shown to everyone as a pull request check. The person merges on it.
+The AIs that frame, build, review and inspect a piece of work are independent of one another, and none leans on another's judgment. At the outset of the work, the AI asks the person everything only a person can answer, in one batch. After that it does not ask the person first. The person may speak at any point, and their word is recorded in the work's records as ground for the next judgment. Every other judgment, the frame, each review round, the orchestrator's verification and the inspection, is made by independent AIs, each on work it did not do, and each judgment is a record that the next party reads. The final verdict, the inspection, is decided by an AI independent of the builders, bound to one commit and shown to everyone as a pull request check. The person merges on it.
 
 *Independent* is meant as in an independent audit: a party apart from the one that did the work. It does not mean that the AI acts on its own. IADD is always written in capitals.
 
 ### The parts, in order
 
 ```
-issue ─▶ routing ─▶ frame ─▶ build ─▶ review rounds ⇄ fixes ─▶ checks ─▶ inspection ─▶ pull request ─▶ the person merges
+issue ─▶ routing ─▶ frame ─▶ build ─▶ review rounds ⇄ fixes ─▶ checks ─▶ inspection ─▶ pull request, or the branch ─▶ the person merges
             ▲                                                                                              
             └─ the person answers once, here, and may speak at any later point
 ```
 
-Every arrow passes through the thread's records ([Names](#7-names)). No part receives another part's context. It receives what the records hold. Which parts a work item needs is decided at the routing, and the workflow says how each part runs ([Products](#9-products)).
+Every arrow passes through the thread's records ([Names](#7-names)). No part receives another part's context. It receives what the records hold. Which parts a work item needs is decided at the routing, and the workflow says how each part runs ([Products](#9-products)). A run ends at a pull request, or at the branch where the person asked for the branch back, and each product says which it offers.
 
 ## 2. Why
 
@@ -36,12 +36,12 @@ Compared on 2026-11-28 with three definitions of Agent Driven Development (agent
 
 | | ADD (the three definitions) | AI-DLC | IADD |
 |---|---|---|---|
-| When the person judges | on the result | at each stage's approval gate | once at the outset; may speak at any point; merges on the inspection |
+| When the person judges | on the result | at the stages' approval gates, which an autonomous Construction run removes for its Units | once at the outset; may speak at any point; merges on the inspection |
 | Who judges the AI's work | the person, or the agent that built it | a separate reviewer agent, whose findings support the person's approval | at every step, an AI that did not do that step's work |
 | The final verdict | the person's, or the builder's own | the person's | an AI's that built none of the work |
-| What the verdict is bound to | none described | artifact hashes and AI-DLC's own audit trail | one commit, shown as a pull request check |
+| What the verdict is bound to | not compared | artifact hashes and AI-DLC's own audit trail | one commit, shown as a pull request check |
 
-The three ADD definitions share no workflow. AI-DLC runs separate reviewer agents and binds review evidence to artifact hashes, but a person approves at each stage gate and holds the final judgment. IADD gives the final judgment to an AI that did not build the work, and binds it to one commit that anyone can read on the pull request.
+The three ADD definitions share no workflow. AI-DLC runs separate reviewer agents and binds review evidence to artifact hashes, but a person approves at its stage gates, outside an autonomous Construction run, and holds the final judgment. IADD gives the final judgment to an AI that did not build the work, and binds it to one commit that anyone can read on the pull request.
 
 ## 4. The principles
 
@@ -51,18 +51,19 @@ The three ADD definitions share no workflow. AI-DLC runs separate reviewer agent
 4. **An inspection belongs to one commit.** Its verdict names the commit it read. It lapses once a commit that touches a file other than the closing records follows that commit. Anyone sees its state on the pull request.
 5. **A script answers what is exact, and judgment is spent where meaning is the question.** The suite, the lint and the merge check stay scripts, and a party waits on their exit code. Whether two things mean the same is the judgment IADD delegates. Every claim is labelled `executed`, `read` or `unverified`, so a later reader repeats the act rather than trusting the prose.
 6. **A judgment stands on a source document, and is written down with both.** Whoever judges writes the decision, its grounds and the document it judged against into the thread, where the next party reads it and nothing else has to remember it.
-7. **Some links no party skips on its own judgment, and a mechanism holds each.** No pull request without a cleared inspection is one of them. The list for every workflow is [The invariants](#5-the-invariants-of-every-workflow), and a workflow may hold more.
-8. **A mechanism is kept only while what it has caught is worth more than its cost.** A gate, a check, a hook and a rule are each such a mechanism, and existing is no reason to keep one. Each fact is stated in one place, which the others link to.
-9. **A document is cut by who opens it and at which step.** A party pays for every byte of each file it opens, so a document holds what one kind of reader needs at one step.
-10. **Records are temporary, and code and rules remain.** A thread's records stand until the settle after its release. The settle writes their decisions into the policy documents, and the rules change by what each judgment cost and caught.
+7. **A rule is guidance for a judgment, not a sequence to execute.** A party reads a rule for what to weigh, what each option costs, and which signals say a path is not converging. A rule written as "when X ends, do Y" can only be executed, and a party that executes it relays one finding after another without asking whether the work converges.
+8. **Some links no party skips on its own judgment, and a mechanism holds each.** No pull request without a cleared inspection is one of them. The list for every workflow is [The invariants](#5-the-invariants-of-every-workflow), and a workflow may hold more.
+9. **A mechanism is kept only while what it has caught is worth more than its cost.** A gate, a check, a hook and a rule are each such a mechanism, and existing is no reason to keep one. Each fact is stated in one place, which the others link to.
+10. **A document is cut by who opens it and at which step.** A party pays for every byte of each file it opens, so a document holds what one kind of reader needs at one step.
+11. **Records are temporary, and code and rules remain.** A thread's records stand until the settle after its release. The settle writes their decisions into the policy documents, and the rules change by what each judgment cost and caught.
 
 ## 5. The invariants of every workflow
 
 A workflow is IADD only where these hold, whatever else it holds.
 
 1. **Whoever made it does not clear it.** The session that inspects built none of the work.
-2. **One commit.** An inspection names one commit. It is cleared at a branch's head only where nothing but the closing records differs between that commit and the head, and it lapses otherwise. The answer is read from the head's committed records alone.
-3. **The judging party does not change what it judges.** A party that reviews or inspects does not edit the tree it judges. Its record is the only thing it adds.
+2. **One commit.** An inspection names one commit. It is cleared at a branch's head only where each commit that follows it on the branch touches the closing records alone, and it lapses once a commit that touches any other path follows it. The answer is read from the head's committed records alone.
+3. **The judging party does not change what it judges.** A party that reviews or inspects does not edit the tree it judges. Nothing is added for it but its record.
 4. **The links no party skips are held by a mechanism.** A rule that only asks a party to keep a link is guidance, not an invariant.
 5. **The checks the workflow declares pass at the inspected commit.** Their passing runs stand in the thread's records.
 6. **The inspection names what produced it.** Its record names the commit and its base, and the product names, beside them, who built the work, who inspected it, and what the inspector ran on.
@@ -73,14 +74,14 @@ A workflow is IADD only where these hold, whatever else it holds.
 | Party | Its part |
 |---|---|
 | the person | answers the routing and the questions at the outset, may speak at any point, and merges |
-| the orchestrator | the session that runs the work: it asks the person at the outset, spawns each agent, verifies what each hands back, and takes the work to the pull request |
+| the orchestrator | the session that runs the work: it asks the person at the outset, verifies what each agent hands back, and takes the work to its end, the pull request or the branch the person asked for |
 | the framer | draws what the work is and how it is phased, before anybody builds it |
 | the crafter | builds each phase against the frame, and fixes what a round finds |
 | the proofer | reviews the diff in rounds, compliance with the frame first and then quality |
 | the tracer | in a migration, establishes what the original code does, as facts with no verdicts |
 | the inspector | the final, independent party: reads every party's record against the issue and the tree at one commit, and decides the inspection |
 
-The five agents are the framer, the crafter, the proofer, the tracer and the inspector, each named for its part of one order. The orchestrator is a session, not an agent. A work item uses the parties its routing names.
+The five agents are the framer, the crafter, the proofer, the tracer and the inspector, each named for its part of one order. The orchestrator is a session, not an agent. A work item uses the parties its routing names. Who spawns each agent and keeps the order, the orchestrator or code, is each product's ([Products](#9-products)).
 
 ## 7. Names
 
@@ -102,7 +103,7 @@ The five agents are the framer, the crafter, the proofer, the tracer and the ins
 | framer, crafter, proofer, tracer, inspector | the five agents ([The parties](#6-the-parties)) |
 | the orchestrator | the session that runs the work |
 | the inspection | the inspector's verdict on the work at one commit, and its record `inspection.md` |
-| cleared, lapsed, not cleared | the three states of a thread's inspection ([The three states](#86-the-three-states)) |
+| cleared, lapsed, not cleared | the three states of a thread's inspection ([The three states](#87-the-three-states)) |
 | `cleared`, `withheld`, `undecided` | the three words of a verdict line |
 | the settle | the step after a release that writes the released threads' decisions into the policy documents, decides every open row of their records, and removes their directories |
 | the `iadd` block | a fenced block whose info string is `iadd`, the form of every block a script reads fields in |
@@ -137,7 +138,7 @@ Every product writes and reads these forms exactly. A product may add files and 
 
 **A repository's records stand under `agentory/`, and the first line of `agentory/README.md` is `# What IADD keeps in agentory/`.** That line is the marker: a reader takes a directory named `agentory/` as IADD's root only where its `README.md` opens with it.
 
-**`agentory/config.json` holds what the repository says about itself, one key per item.** Every product reads these keys:
+**`agentory/config.json` holds what the repository says about itself, one key per item.** These are IADD's keys. A product that keeps one of these items keeps it under its key, spelt as here, and states which keys it reads and writes:
 
 | Key | Its value |
 |---|---|
@@ -156,6 +157,7 @@ A product says which modes it supports.
 | `frame/design.md` | what is built, its scenarios, and the decisions with their grounds |
 | `frame/plan.md` | in which phases it is built, which approach was chosen over which, and the judgments made in the run, each with its grounds and its source |
 | `frame/questions.md` | which decisions only a person could make, and how each was answered |
+| `trail/phases/phase-N.md` | what building one phase found, each departure from the frame among it |
 | `trail/rounds/round-N.md` | what one review round read, found and closed |
 | `trail/gate.md` | each passing run of the checks the workflow declares |
 | `gaps.md` | what was not verified and who answers it |
@@ -167,15 +169,16 @@ The closing records are `trail/gate.md` and `inspection.md`: the two records tha
 
 ### 8.3 The `iadd` block
 
-**A field that a script reads stands inside an `iadd` block and nowhere else.** An `iadd` block is a fenced block opened by a line of exactly three backticks and `iadd`, with nothing before or after them, outside every other fence, and closed by a line of three backticks. Its first line names its kind. Every other line is a field its kind takes, written `name: value`.
+**A field that a script reads stands inside an `iadd` block and nowhere else.** An `iadd` block is a fenced block opened by a line of exactly three backticks and `iadd`, with nothing before or after them, outside every other fence, and closed by a line of three backticks. Every line inside it is a field its kind takes, written `name: value`, and the key of its first line names its kind.
 
 ### 8.4 The round record
 
-A round is one file, `trail/rounds/round-N.md`, written by the proofer.
+A round is one file, `trail/rounds/round-N.md`, holding what the proofer found. Who writes it to the tree is each product's ([Products](#9-products)).
 
-- **The round's block** opens with `target: <commit> against <base>`, each one word, and holds at most one `original:` line.
-- **A finding** stands in its own `### <n>. <symptom>` section, with one block opened by `severity:`, which is `must` (fix before merge) or `should` (fix, or say why not). The block holds `location:`, each place the defect shows, and `evidence:`, each command run (`executed`) or each `path:line` opened (`read`) that the claim rests on.
+- **The round's block** stands outside every finding. It opens with `target:`: `<commit> against <base>`, each one word, for a round that read the branch, or `<commit>, fixes <a>..<b>` for a verifying round. It holds at most one `original:` line.
+- **A finding** stands in its own `### <n>. <symptom>` section under the record's one `## Findings` heading, and no two findings share a number. It has one block opened by `severity:`, which is `must` (fix before merge) or `should` (fix, or say why not). The block holds `location:`, each place the defect shows, `evidence:`, each command run (`executed`) or each `path:line` opened (`read`) that the claim rests on, and at most one of `regression:` (a fix pass's own commit made the defect) and `reopens:` (an earlier close does not hold), each naming `round-<N>#<n>`.
 - **A finding's close block** opens with `verdict:`, which is `fixed <commit>`, `rejected` or `deferred <home>`, and holds `answer:`, what was done, why the finding does not hold, or where it went. A finding with no close block is open.
+- **A confirmation** is a block `confirms: round-<N>#<n>` outside every finding. Each finding of round N closed `fixed` or `rejected` is named by a `confirms:`, `reopens:` or `regression:` line of round N+1.
 
 ### 8.5 The inspection
 
@@ -183,11 +186,15 @@ A round is one file, `trail/rounds/round-N.md`, written by the proofer.
 
 - `target: <commit> against <base>`, each one word;
 - at most one `original:` line;
-- one `Verdict:` line, written exactly as `cleared`, `withheld reason: <the claim, its party, its coordinate>` or `undecided question: <the question, for the person>`.
+- one `Verdict:` line, written exactly as `cleared`, `withheld reason: <the claim, its party, its coordinate>` or `undecided question: <the question the records do not answer>`.
 
-A product adds the lines that name what produced the verdict ([The invariants](#5-the-invariants-of-every-workflow), item 6). An undecided question is the person's: the answer goes on a line below the newest block, and the inspector runs again at the new head.
+A product adds the lines that name what produced the verdict ([The invariants](#5-the-invariants-of-every-workflow), item 6). Who answers an undecided question, and where the answer is recorded, is each product's ([Products](#9-products)). The inspector then runs again at the new head and appends its block.
 
-### 8.6 The three states
+### 8.6 The gate record
+
+`trail/gate.md` holds one `iadd` block per passing run, appended below the earlier runs' blocks: `run: <commit> against <base commit>`, each a commit's hash. The newest block is the run the inspection stands on.
+
+### 8.7 The three states
 
 A thread's inspection is in one of three states, read from the newest block of `inspection.md` at the branch's head.
 
@@ -199,12 +206,12 @@ A thread's inspection is in one of three states, read from the newest block of `
 
 A ready pull request passes its check only where the thread is cleared.
 
-### 8.7 The trailers
+### 8.8 The trailers
 
 - `IADD-Routing: <thread id>` or `IADD-Routing: no work item`, on a session's commit where the root is shared.
 - `IADD-Built-By: <session id>`, optional, on a commit whose building session the product records.
 
-### 8.8 The settle
+### 8.9 The settle
 
 After a release, the settle shows the rule changes each released thread's `frame/design.md` states, in merge order, and writes each section of the policy documents as its latest decision, checked against the code. It decides every open row of the threads' records, and then removes their directories. The records are then gone, and the code and the rules remain.
 
@@ -227,10 +234,11 @@ Where a core more primitive than a product is needed, a sample or a harness-neut
 
 ## 10. Versions
 
-This document is versioned `MAJOR.MINOR.PATCH`. A major version changes a form or an invariant, so a product that followed the earlier version may not follow it. A minor version adds a name, a principle or a form that no product had to hold before. A patch changes wording alone. Each version is a tag of this repository.
+This document is versioned `MAJOR.MINOR.PATCH`. A major version changes a form or an invariant, so a product that followed the earlier version may not follow it. A minor version adds a name, or a principle or form that a product may hold and is not required to. A patch changes wording alone. Anything a product that followed the earlier version must newly hold is a major version. Each version is a tag of this repository.
 
 ## References
 
 - MichaelYcJo/owlery#353, the comparison and the owner's decisions of 2026-11-28.
 - MichaelYcJo/AgenticSeal `docs/method/iadd.md` at `v0.41.0`, and MichaelYcJo/owlery `docs/iadd.md` at `e472b841`: the two definitions this document merges.
+- agentdriven.dev, Remo Jansen's Agent Driven Development, and pilotspace's ADD, read on 2026-11-28.
 - AWS, *AI-Driven Development Life Cycle (AI-DLC) Method Definition*, Raja SP, 2025; and [awslabs/aidlc-workflows](https://github.com/awslabs/aidlc-workflows), read on 2026-11-28.
