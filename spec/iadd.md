@@ -12,6 +12,8 @@ The AIs that frame, build, review and inspect a piece of work are independent of
 
 *Independent* is meant as in an independent audit: a party apart from the one that did the work. It does not mean that the AI acts on its own. IADD is always written in capitals.
 
+An independent AI is a separate session that starts from the records, not one session that takes the parts in turn. It may run the same model: the independence comes from separating the context, not the model. Where a workflow routes a step to another model, it gains the model's independence as well as the context's.
+
 ### The parts, in order
 
 ```
@@ -25,6 +27,12 @@ Every arrow passes through the thread's records ([Names](#7-names)). No part rec
 ## 2. Why
 
 **An AI that writes the code and then reports it done has approved its own work.** A person who must re-check every step pays the cost that the AI was meant to save. IADD exists for efficient development through a process of agents, and two things make it: judgment where judgment is needed, and the source documents a judgment is made against. Neither does it alone. An agent that judges everything spends more than the work is worth and drifts from what the source documents decided. An agent that only runs scripts adds nothing a script would not. IADD's verification buys time and stability, and this value decides between two designs that break no rule below.
+
+### Why independent AIs, not one
+
+1. **An AI's own context confirms its own judgment.** The session that built the work holds the reasons for each of its decisions in its context, so when it reads its result again, it reads it as right for the same reasons. A session without that context judges from the records and the tree alone, so what the builder missed does not pass through unread.
+2. **A long context blurs and costs.** A session that carries the whole work piles up context at every step. Earlier decisions sink into it, and every step pays for the whole history. An independent session opens only the records its step needs ([principle 10](#4-the-principles)).
+3. **A judgment lasts only through the records.** Only records pass between the parties, so each judgment stands in the thread with its grounds, and anyone can later repeat it the same way.
 
 ### What IADD asks of the person
 
