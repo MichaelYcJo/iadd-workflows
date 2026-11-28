@@ -19,6 +19,7 @@ import {
   bands,
   concept,
   conceptBand,
+  lineBand,
   meta,
   principlesBand,
   principlesIn,
@@ -91,6 +92,16 @@ describe('a band finds its section', () => {
       expect(none).toEqual([]);
       expect(only).toEqual(all[0]);
       expect(all.map((p) => p.n)).toEqual(all.map((_, i) => i + 1));
+    }
+  });
+
+  it('takes the concept’s intro after the line and before the sub-heading', () => {
+    for (const lang of langs) {
+      const c = concept(lang, conceptBand);
+      const [line] = shown(lang, lineBand).nodes;
+      expect(c.intro).not.toContain(line);
+      const sub = section(lang, conceptBand.parts[lang]).nodes;
+      expect(c.intro.filter((n) => sub.includes(n))).toEqual([]);
     }
   });
 
