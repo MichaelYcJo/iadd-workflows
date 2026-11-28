@@ -66,6 +66,8 @@ describe('a band finds its section', () => {
           expect(shown(lang, band).section, band.id).toEqual(section(lang, band.heading[lang]));
         } else if (band.kind === 'concept') {
           const c = concept(lang, band);
+          expect(c.section, band.id).toEqual(section(lang, band.heading[lang]));
+          expect(c.parts, band.id).toEqual(section(lang, band.parts[lang]));
           expect(c.intro.length, band.id).toBeGreaterThan(0);
           expect(c.after.length, band.id).toBeGreaterThan(0);
           expect(c.intro.every((n) => n.type === 'paragraph')).toBe(true);
