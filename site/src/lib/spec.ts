@@ -1,0 +1,156 @@
+// Reads the specification at build time and hands the pages its parts.
+// The two files are imported relative to this module, so a build that
+// cannot see `../spec/` fails with the path named rather than rendering
+// an empty page.
+import type { Heading, Root, RootContent } from 'mdast';
+import GithubSlugger from 'github-slugger';
+import { toString } from 'mdast-util-to-string';
+import rehypeStringify from 'rehype-stringify';
+import remarkGfm from 'remark-gfm';
+import remarkParse from 'remark-parse';
+import remarkRehype from 'remark-rehype';
+import { unified } from 'unified';
+import { visit } from 'unist-util-visit';
+import enSource from '../../../spec/iadd.md?raw';
+import koSource from '../../../spec/iadd.ko.md?raw';
+
+export type Lang = 'en' | 'ko';
+
+export const langs: readonly Lang[] = ['en', 'ko'];
+
+const repository = 'https://github.com/MichaelYcJo/iadd-workflows/blob/main/spec/';
+const fileOf: Record<Lang, string> = { en: 'iadd.md', ko: 'iadd.ko.md' };
+
+const leadingNumber = /^(\d+(?:\.\d+)*)\.?\s+/;
+const semver = /\d+\.\d+\.\d+/;
+
+interface HeadingEntry {
+  index: number;
+  depth: Heading['depth'];
+  title: string;
+  number: string | null;
+  anchor: string;
+}
+
+export interface Found {
+  title: string;
+  number: string | null;
+  anchor: string;
+  nodes: RootContent[];
+}
+
+export interface Section extends Found {
+  href: string;
+}
+
+export interface Spec {
+  file: string;
+  tree: Root;
+  headings: HeadingEntry[];
+  anchors: Set<string>;
+  version(): string;
+}
+
+export function parseSpec(source: string, file: string): Spec {
+  const tree = unified().use(remarkParse).use(remarkGfm).parse(source) as Root;
+  const slugger = new GithubSlugger();
+  const headings: HeadingEntry[] = [];
+  tree.children.forEach((node, index) => {
+    if (node.type !== 'heading') return;
+    const text = toString(node);
+    const match = leadingNumber.exec(text);
+    headings.push({
+      index,
+      depth: node.depth,
+      title: match ? text.slice(match[0].length) : text,
+      number: match ? match[1] : null,
+      anchor: slugger.slug(text),
+    });
+  });
+  // One slugger runs over every heading in order, as GitHub's does, so a
+  // repeated heading gets the numbered anchor GitHub gives it.
+  const anchors = new Set(headings.map((h) => h.anchor));
+
+  return {
+    file,
+    tree,
+    headings,
+    anchors,
+    version() {
+      const title = tree.children.findIndex((n) => n.type === 'heading' && n.depth === 1);
+      const under = title >= 0 ? tree.children[title + 1] : undefined;
+      const found = under && under.type === 'paragraph' ? semver.exec(toString(under)) : null;
+      if (!found) throw new Error(`${file}: no MAJOR.MINOR.PATCH in the paragraph under the title`);
+      return found[0];
+    },
+  };
+}
+
+export function findSection(spec: Spec, key: string): Found {
+  const matches = spec.headings.filter((h) => h.title === key);
+  if (matches.length !== 1) {
+    throw new Error(
+      `${spec.file}: the heading "${key}" matched ${matches.length} headings, and exactly one must match`,
+    );
+  }
+  const [heading] = matches;
+  const next = spec.headings.find((h) => h.index > heading.index && h.depth <= heading.depth);
+  const end = next ? next.index : spec.tree.children.length;
+  return {
+    title: heading.title,
+    number: heading.number,
+    anchor: heading.anchor,
+    nodes: spec.tree.children.slice(heading.index + 1, end),
+  };
+}
+
+const specs: Record<Lang, Spec> = {
+  en: parseSpec(enSource, `spec/${fileOf.en}`),
+  ko: parseSpec(koSource, `spec/${fileOf.ko}`),
+};
+
+export function specHref(lang: Lang, anchor?: string): string {
+  return `${repository}${fileOf[lang]}${anchor ? `#${anchor}` : ''}`;
+}
+
+export function section(lang: Lang, key: string): Section {
+  const found = findSection(specs[lang], key);
+  return { ...found, href: specHref(lang, found.anchor) };
+}
+
+export function anchors(lang: Lang): Set<string> {
+  return specs[lang].anchors;
+}
+
+export function version(lang: Lang): string {
+  return specs[lang].version();
+}
+
+// A link the specification writes relative to itself points at the file on
+// the repository; every other link is left as written.
+function rewrite(lang: Lang, url: string): string {
+  if (url.startsWith('#')) return specHref(lang, url.slice(1));
+  for (const target of langs) {
+    const relative = `./${fileOf[target]}`;
+    if (url === relative || url.startsWith(`${relative}#`)) {
+      return `${repository}${fileOf[target]}${url.slice(relative.length)}`;
+    }
+  }
+  return url;
+}
+
+// Renders nodes the reader returned to HTML. Raw HTML in the specification
+// is dropped, because remark-rehype is not given `allowDangerousHtml`.
+export function render(lang: Lang, nodes: readonly RootContent[]): string {
+  const root: Root = { type: 'root', children: structuredClone([...nodes]) };
+  visit(root, ['link', 'definition'], (node) => {
+    if (node.type === 'link' || node.type === 'definition') node.url = rewrite(lang, node.url);
+  });
+  const processor = unified().use(remarkRehype).use(rehypeStringify);
+  return processor.stringify(processor.runSync(root));
+}
+
+// The text of nodes with every mark removed, for a `<title>` or a meta tag.
+export function plain(nodes: readonly RootContent[]): string {
+  return nodes.map((n) => toString(n)).join(' ').replace(/\s+/g, ' ').trim();
+}

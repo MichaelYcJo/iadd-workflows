@@ -1,0 +1,18 @@
+---
+import { ui } from '../i18n/ui';
+import { version, type Lang } from '../lib/spec';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = ui[lang];
+---
+
+<footer class="site-footer">
+  <div class="wrap">
+    <span>{t.specificationVersion} {version(lang)}</span>
+    <a href="https://github.com/MichaelYcJo/iadd-workflows">{t.footerSource}</a>
+  </div>
+</footer>

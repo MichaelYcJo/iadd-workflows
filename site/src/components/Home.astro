@@ -1,0 +1,32 @@
+---
+// A home page, in one language: the bands of `bands.ts`, in their order.
+import Base from '../layouts/Base.astro';
+import { bands, meta } from '../content/bands';
+import type { Lang } from '../lib/spec';
+import Footer from './Footer.astro';
+import Header from './Header.astro';
+import LineBand from './LineBand.astro';
+import ReadBand from './ReadBand.astro';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const { title, description } = meta(lang);
+const components = { line: LineBand, read: ReadBand };
+---
+
+<Base lang={lang} title={title} description={description} home>
+  <Header lang={lang} />
+  <main id="main">
+    {
+      bands.map((band) => {
+        const Band = components[band.id as keyof typeof components];
+        if (!Band) throw new Error(`no component draws the band "${band.id}"`);
+        return <Band lang={lang} />;
+      })
+    }
+  </main>
+  <Footer lang={lang} />
+</Base>

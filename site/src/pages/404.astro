@@ -1,0 +1,26 @@
+---
+// One 404 page in both languages. Without a top-level 404.html, Cloudflare
+// Pages answers every unknown path with the English home page.
+import Footer from '../components/Footer.astro';
+import Base from '../layouts/Base.astro';
+import { homePath, ui } from '../i18n/ui';
+import { langs } from '../lib/spec';
+---
+
+<Base lang="en" title={`${ui.en.notFoundTitle} · ${ui.ko.notFoundTitle}`} description={ui.en.notFoundTitle}>
+  <main id="main" class="not-found">
+    <div class="wrap">
+      {
+        langs.map((l) => (
+          <section lang={l}>
+            <h1>{ui[l].notFoundTitle}</h1>
+            <p>
+              <a href={homePath[l]}>{ui[l].notFoundHome}</a>
+            </p>
+          </section>
+        ))
+      }
+    </div>
+  </main>
+  <Footer lang="en" />
+</Base>

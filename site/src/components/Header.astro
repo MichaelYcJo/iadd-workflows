@@ -1,0 +1,24 @@
+---
+import { homePath, ui } from '../i18n/ui';
+import type { Lang } from '../lib/spec';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const other: Lang = lang === 'en' ? 'ko' : 'en';
+const t = ui[lang];
+---
+
+<a class="skip-link" href="#main">{t.skipToContent}</a>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href={homePath[lang]}>IADD</a>
+    <nav aria-label={t.primaryNav}>
+      <a class="lang-switch" data-lang-switch href={homePath[other]} hreflang={other}>
+        <span class="visually-hidden">{t.switchLanguage}: </span><span lang={other}>{ui[other].languageName}</span>
+      </a>
+    </nav>
+  </div>
+</header>

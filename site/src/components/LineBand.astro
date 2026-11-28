@@ -1,0 +1,22 @@
+---
+// The first band: the specification's opening line, as the page's heading.
+import type { Paragraph } from 'mdast';
+import { lineBand, shown } from '../content/bands';
+import { ui } from '../i18n/ui';
+import { render, type Lang } from '../lib/spec';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const { section, nodes } = shown(lang, lineBand);
+const [line] = nodes as Paragraph[];
+---
+
+<section class="band band-line" id={lineBand.id}>
+  <div class="wrap">
+    <h1 set:html={render(lang, line.children)} />
+    <p class="band-source"><a href={section.href}>{ui[lang].readSection}</a></p>
+  </div>
+</section>

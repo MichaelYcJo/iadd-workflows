@@ -1,0 +1,37 @@
+---
+// The document around every page: language, head tags, fonts and styles.
+import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css';
+import '@fontsource-variable/jetbrains-mono';
+import '../styles/tokens.css';
+import '../styles/site.css';
+import { homePath } from '../i18n/ui';
+import { langs, type Lang } from '../lib/spec';
+
+interface Props {
+  lang: Lang;
+  title: string;
+  description: string;
+  // A home page names its canonical URL and its other language; the 404
+  // page is neither.
+  home?: boolean;
+}
+
+const { lang, title, description, home = false } = Astro.props;
+const site = Astro.site ?? new URL('https://iadd.akmaios.com');
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {home && <link rel="canonical" href={new URL(homePath[lang], site).href} />}
+    {home && langs.map((l) => <link rel="alternate" hreflang={l} href={new URL(homePath[l], site).href} />)}
+    {home && <link rel="alternate" hreflang="x-default" href={new URL(homePath.en, site).href} />}
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

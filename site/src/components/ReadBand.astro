@@ -1,0 +1,41 @@
+---
+// The last band: a link to each language's file of the specification.
+import { ui } from '../i18n/ui';
+import { langs, specHref, type Lang } from '../lib/spec';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = ui[lang];
+const file = { en: 'spec/iadd.md', ko: 'spec/iadd.ko.md' } satisfies Record<Lang, string>;
+---
+
+<section class="band band-read" id="read" aria-labelledby="read-heading">
+  <div class="wrap">
+    <h2 id="read-heading">{t.readHeading}</h2>
+    <table class="files">
+      <thead>
+        <tr>
+          <th scope="col">{t.readLanguage}</th>
+          <th scope="col">{t.readFile}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          langs.map((l) => (
+            <tr>
+              <td lang={l}>{ui[l].languageName}</td>
+              <td>
+                <a href={specHref(l)} hreflang={l}>
+                  <code>{file[l]}</code>
+                </a>
+              </td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+</section>
