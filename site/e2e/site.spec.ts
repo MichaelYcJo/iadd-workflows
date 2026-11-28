@@ -2,9 +2,10 @@ import { expect, test, type Page } from '@playwright/test';
 
 const site = 'https://iadd.akmaios.com';
 
+// `captionAt` is the step the specification's diagram puts its marker under.
 const pages = [
-  { path: '/', lang: 'en', other: '/ko/', otherLang: 'ko' },
-  { path: '/ko/', lang: 'ko', other: '/', otherLang: 'en' },
+  { path: '/', lang: 'en', other: '/ko/', otherLang: 'ko', captionAt: 'routing' },
+  { path: '/ko/', lang: 'ko', other: '/', otherLang: 'en', captionAt: '라우팅' },
 ];
 
 // Every element whose box ends past the viewport's right edge, leaving out
@@ -38,7 +39,7 @@ for (const p of pages) {
     await expect(page.locator('html')).toHaveAttribute('lang', p.otherLang);
   });
 
-  for (const width of [320, 390]) {
+  for (const width of [320, 390, 480]) {
     test(`nothing on ${p.path} ends past the right edge at ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 720 });
       await page.goto(p.path);
@@ -69,6 +70,20 @@ async function currentStep(page: Page): Promise<number> {
 }
 
 for (const p of pages) {
+  test(`on ${p.path} the chain scene's caption is tied to the step ${p.captionAt} alone`, async ({ page }) => {
+    await page.goto(p.path);
+    const chain = page.locator('.chain');
+    await chain.scrollIntoViewIfNeeded();
+    await expect(chain).not.toHaveAttribute('data-state', 'static');
+    const caption = chain.locator('figcaption');
+    const id = await caption.getAttribute('id');
+    expect(id).toBeTruthy();
+    const described = chain.locator(`.chain-step[aria-describedby="${id}"]`);
+    await expect(described).toHaveCount(1);
+    await expect(described).toHaveText(p.captionAt);
+    await expect(chain.locator('.chain-step[data-caption-at]')).toHaveText([p.captionAt]);
+  });
+
   test(`on ${p.path} a timer moves the chain scene's current step, and its button pauses and resumes it`, async ({
     page,
   }) => {

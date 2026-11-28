@@ -160,18 +160,32 @@ export interface ShownConcept {
   after: RootContent[];
 }
 
-export function concept(lang: Lang, band: ConceptBand): ShownConcept {
-  const found = section(lang, band.heading[lang]);
+// The concept band, read from `spec`, the language's own file unless a case
+// hands an altered copy. Each of its two picks, the paragraphs after the line
+// and what follows the diagram, fails the build where it keeps no node,
+// naming the band and the heading it reads, as `shownIn` fails.
+export function concept(lang: Lang, band: ConceptBand, spec: Spec = specOf(lang)): ShownConcept {
+  const keeps = (nodes: RootContent[], heading: string): RootContent[] => {
+    if (nodes.length === 0) {
+      throw new Error(`${spec.file}: the band "${band.id}" keeps no node of the section "${heading}"`);
+    }
+    return nodes;
+  };
+  const found = findSection(spec, band.heading[lang]);
   const [line] = firstParagraph(found.nodes);
-  const intro = beforeSubheading(found.nodes).filter((n) => n.type === 'paragraph' && n !== line);
-  const parts = section(lang, band.parts[lang]);
+  const intro = keeps(
+    beforeSubheading(found.nodes).filter((n) => n.type === 'paragraph' && n !== line),
+    band.heading[lang],
+  );
+  const parts = findSection(spec, band.parts[lang]);
+  const steps = stepsOf(parts.nodes, spec.file);
   const diagram = parts.nodes.findIndex((n) => n.type === 'code');
   return {
-    section: found,
+    section: { ...found, href: specHref(lang, found.anchor) },
     intro,
-    parts,
-    steps: stepsOf(parts.nodes, specOf(lang).file),
-    after: parts.nodes.slice(diagram + 1),
+    parts: { ...parts, href: specHref(lang, parts.anchor) },
+    steps,
+    after: keeps(parts.nodes.slice(diagram + 1), band.parts[lang]),
   };
 }
 

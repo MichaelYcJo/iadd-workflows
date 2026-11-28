@@ -21,7 +21,7 @@ const c = concept(lang, band);
     <h2 id={`${band.id}-heading`}>{c.section.title}</h2>
     <div class="prose" set:html={render(lang, c.intro)} />
     <h3>{c.parts.title}</h3>
-    <Chain client:visible steps={c.steps.steps} caption={c.steps.caption} pause={t.chainPause} resume={t.chainResume} />
+    <Chain client:visible steps={c.steps.steps} caption={c.steps.caption} at={c.steps.at} pause={t.chainPause} resume={t.chainResume} />
     <div class="prose" set:html={render(lang, c.after)} />
     <p class="band-source"><a href={c.section.href}>{t.readSection}</a></p>
   </div>

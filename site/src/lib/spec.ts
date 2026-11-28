@@ -103,25 +103,42 @@ export function specOf(lang: Lang): Spec {
 export interface Steps {
   steps: string[];
   caption?: string;
+  // The index of the step the caption's marker `▲` stands under, where a
+  // caption stands.
+  at?: number;
 }
 
 // The steps of the first diagram among the nodes: its first line split at
-// each `─▶`, and the text after `└─` on a later line as the caption.
+// each `─▶`, the text after `└─` on a later line as the caption, and the
+// step the caption's marker `▲` stands under. The diagram is laid out for a
+// monospace font, so the marker's place is counted in display columns, where
+// a Hangul or Han character takes two.
 export function stepsOf(nodes: readonly RootContent[], file: string): Steps {
   const diagram = nodes.find((n): n is Code => n.type === 'code');
   if (!diagram) throw new Error(`${file}: the section holds no diagram`);
+  const columns = (text: string) =>
+    [...text].reduce((n, ch) => n + (/[\p{Script=Hangul}\p{Script=Han}]/u.test(ch) ? 2 : 1), 0);
   const [first, ...rest] = diagram.value.split('\n');
-  const steps = first
-    .split('─▶')
-    .map((s) => s.trim())
-    .filter(Boolean);
+  const spans: { step: string; from: number; to: number }[] = [];
+  let column = 0;
+  for (const part of first.split('─▶')) {
+    const width = columns(part);
+    if (part.trim()) spans.push({ step: part.trim(), from: column, to: column + width });
+    column += width + columns('─▶');
+  }
+  const steps = spans.map((s) => s.step);
   if (steps.length < 2) {
     const count = `${steps.length} step${steps.length === 1 ? '' : 's'}`;
     throw new Error(`${file}: the diagram’s first line yields ${count}, and at least two are needed`);
   }
   const below = rest.find((line) => line.includes('└─'));
   const caption = below?.slice(below.indexOf('└─') + 2).trim();
-  return caption ? { steps, caption } : { steps };
+  if (!caption) return { steps };
+  const marker = rest.find((line) => line.includes('▲'));
+  const markerAt = marker === undefined ? -1 : columns(marker.slice(0, marker.indexOf('▲')));
+  const at = spans.findIndex((s) => markerAt >= s.from && markerAt < s.to);
+  if (at < 0) throw new Error(`${file}: the diagram’s caption marker stands under no step`);
+  return { steps, caption, at };
 }
 
 export interface Item {

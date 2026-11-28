@@ -228,11 +228,11 @@ pre code {
   font-weight: var(--weight-medium);
 }
 
-/* Below 375px each row becomes a block whose cells carry their column's
-   header from `data-label`. 375px is the narrowest viewport at which the
-   English table of *How IADD differs* kept whole words when measured on
-   2026-11-28, the widest need of the tables the page then rendered. */
-@media (width < 375px) {
+/* Below 480px, which covers phones held upright, each row becomes a block
+   whose cells carry their column's header from `data-label`. Unstacked at
+   390px on 2026-11-28, the English table of *How IADD differs* set its first
+   column about one word to a line and stood 967px tall for four rows. */
+@media (width < 480px) {
   .prose table,
   .prose thead,
   .prose tbody,
@@ -312,6 +312,22 @@ pre code {
   margin-top: var(--space-4);
   color: var(--color-muted);
   font-size: var(--text-sm);
+}
+
+/* The step the caption speaks of and the caption carry the diagram's own
+   marker, so the caption's "here" points where the specification points. */
+.chain-step[data-caption-at]::after,
+.chain-caption::before {
+  content: '\25B2';
+  color: var(--color-accent);
+}
+
+.chain-step[data-caption-at]::after {
+  margin-inline-start: var(--space-1);
+}
+
+.chain-caption::before {
+  margin-inline-end: var(--space-2);
 }
 
 .chain-toggle {

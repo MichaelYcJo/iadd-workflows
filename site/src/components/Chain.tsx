@@ -7,6 +7,8 @@ import { useEffect, useState } from 'react';
 interface Props {
   steps: string[];
   caption?: string;
+  // The step the caption speaks of, which the specification's diagram marks.
+  at?: number;
   pause: string;
   resume: string;
 }
@@ -19,7 +21,7 @@ function tokenMs(name: string): number {
   return Number(match[1]) * (match[2] === 's' ? 1000 : 1);
 }
 
-export default function Chain({ steps, caption, pause, resume }: Props) {
+export default function Chain({ steps, caption, at, pause, resume }: Props) {
   // null until the island has read the token in the browser.
   const [duration, setDuration] = useState<number | null>(null);
   const [current, setCurrent] = useState<number | null>(null);
@@ -52,12 +54,22 @@ export default function Chain({ steps, caption, pause, resume }: Props) {
     <figure className="chain" data-state={state}>
       <ol className="chain-steps">
         {steps.map((step, i) => (
-          <li key={i} className="chain-step" aria-current={i === current ? 'step' : undefined}>
+          <li
+            key={i}
+            className="chain-step"
+            data-caption-at={caption && i === at ? '' : undefined}
+            aria-describedby={caption && i === at ? 'chain-caption' : undefined}
+            aria-current={i === current ? 'step' : undefined}
+          >
             {step}
           </li>
         ))}
       </ol>
-      {caption && <figcaption className="chain-caption">{caption}</figcaption>}
+      {caption && (
+        <figcaption id="chain-caption" className="chain-caption">
+          {caption}
+        </figcaption>
+      )}
       {moving && (
         <button type="button" className="chain-toggle" onClick={() => setPaused((p) => !p)}>
           {paused ? resume : pause}

@@ -154,6 +154,16 @@ describe('a band finds its section', () => {
     expect(() => shownIn(noParagraph, 'en', lineBand)).toThrow(
       `spec/iadd.md: the band "line" keeps no node of the section "${lineBand.heading.en}"`,
     );
+    const { heading, parts } = conceptBand;
+    const diagram = `\`\`\`\na ${String.fromCodePoint(0x2500, 0x25b6)} b\n\`\`\``;
+    const lineOnly = parseSpec(`# T\n\n## 1. ${heading.en}\n\n**Line.**\n\n### ${parts.en}\n\n${diagram}\n\nAfter.\n`, 'spec/iadd.md');
+    expect(() => concept('en', conceptBand, lineOnly)).toThrow(
+      `spec/iadd.md: the band "concept" keeps no node of the section "${heading.en}"`,
+    );
+    const nothingAfter = parseSpec(`# T\n\n## 1. ${heading.ko}\n\n**Line.**\n\nIntro.\n\n### ${parts.ko}\n\n${diagram}\n`, 'spec/iadd.ko.md');
+    expect(() => concept('ko', conceptBand, nothingAfter)).toThrow(
+      `spec/iadd.ko.md: the band "concept" keeps no node of the section "${parts.ko}"`,
+    );
   });
 
   it('takes the nodes up to the next heading of the same or a higher level', () => {
@@ -261,18 +271,37 @@ describe('render', () => {
 });
 
 describe('the chain scene’s steps', () => {
-  const diagram = '# T\n\n## P\n\n```\na ─▶ b c ─▶ d\n  ▲\n  └─ the caption here\n```\n\nAfter.\n';
+  // The marker stands at column 5, under `b c`.
+  const diagram = '# T\n\n## P\n\n```\na ─▶ b c ─▶ d\n     ▲\n     └─ the caption here\n```\n\nAfter.\n';
 
   it('splits the diagram’s first line at each arrow, and takes the └─ line as its caption', () => {
     const spec = parseSpec(diagram, 'spec/iadd.md');
     expect(stepsOf(findSection(spec, 'P').nodes, spec.file)).toEqual({
       steps: ['a', 'b c', 'd'],
       caption: 'the caption here',
+      at: 1,
     });
   });
 
+  it('ties the caption to the step its marker stands under, a Hangul syllable taking two columns', () => {
+    // `가나 ` spans columns 0 to 5, and ` 다 ` spans 7 to 11, so column 8 is under `다`.
+    const spec = parseSpec('# T\n\n## P\n\n```\n가나 ─▶ 다 ─▶ 라\n        ▲\n        └─ 여기\n```\n', 'spec/iadd.ko.md');
+    expect(stepsOf(findSection(spec, 'P').nodes, spec.file)).toEqual({ steps: ['가나', '다', '라'], caption: '여기', at: 1 });
+  });
+
+  it('throws where the caption’s marker stands under no step, naming the file', () => {
+    const underArrow = parseSpec(diagram.replace('     ▲', '  ▲'), 'spec/iadd.md');
+    expect(() => stepsOf(findSection(underArrow, 'P').nodes, underArrow.file)).toThrow(
+      'spec/iadd.md: the diagram’s caption marker stands under no step',
+    );
+    const noMarker = parseSpec(diagram.replace('     ▲\n', ''), 'spec/iadd.md');
+    expect(() => stepsOf(findSection(noMarker, 'P').nodes, noMarker.file)).toThrow(
+      'spec/iadd.md: the diagram’s caption marker stands under no step',
+    );
+  });
+
   it('has no caption where no └─ line stands', () => {
-    const spec = parseSpec(diagram.replace('  └─ the caption here\n', ''), 'spec/iadd.md');
+    const spec = parseSpec(diagram.replace('     └─ the caption here\n', ''), 'spec/iadd.md');
     expect(stepsOf(findSection(spec, 'P').nodes, spec.file)).toEqual({ steps: ['a', 'b c', 'd'] });
   });
 
@@ -298,6 +327,9 @@ describe('the chain scene’s steps', () => {
     }
     expect(en.steps[0]).toBe('issue');
     expect(ko.steps[0]).toBe('이슈');
+    // The specification's marker stands under the routing step in both files.
+    expect(en.at === undefined ? undefined : en.steps[en.at]).toBe('routing');
+    expect(ko.at === undefined ? undefined : ko.steps[ko.at]).toBe('라우팅');
   });
 });
 
