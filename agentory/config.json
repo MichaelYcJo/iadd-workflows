@@ -1,5 +1,6 @@
 {
   "Mode": "shared",
   "Commit and pull request language": "English",
-  "Record language": "English"
+  "Record language": "English",
+  "Broad gate": "pnpm --dir site install --frozen-lockfile && pnpm --dir site run verify"
 }
