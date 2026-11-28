@@ -45,7 +45,7 @@ The three ADD definitions share no workflow. AI-DLC runs separate reviewer agent
 
 ## 4. The principles
 
-1. **The AI asks once, at the outset.** Everything only a person can answer is asked in one batch, at the outset of the work, because asking a person costs more than any other step. After that the AI does not ask the person first. The person may speak at any point, and their word is recorded in the thread as a source the next judgment stands on. When exactly the batch is asked is each product's own.
+1. **The AI asks once, at the outset.** Everything only a person can answer is asked in one batch, at the outset of the work, because asking a person costs more than any other step. After that the AI does not ask the person first. The person may speak at any point, and their word is recorded in the thread as a source the next judgment stands on. A question that arises later is decided from the code and the policy where they answer it, and recorded with its grounds. One that only a person can answer is recorded in the thread and put to the person after the run, never during it. When exactly the batch is asked is each product's own.
 2. **Whoever made it does not clear it.** No party approves its own work. The party that draws the frame does not build to it, where the workflow has a framer, and the party that inspects built none of the work.
 3. **Independent AIs judge at every step, and talk through the thread's records.** Each party reaches its result on its own target. It reads the records the others hand it as claims, never as verdicts, and leans on no other party's context. So one party's mistake does not pass through the next unread.
 4. **An inspection belongs to one commit.** Its verdict names the commit it read. It lapses once a commit that touches a file other than the closing records follows that commit. Anyone sees its state on the pull request.
@@ -66,7 +66,7 @@ A workflow is IADD only where these hold, whatever else it holds.
 3. **The judging party does not change what it judges.** A party that reviews or inspects does not edit the tree it judges. Nothing is added for it but its record.
 4. **The links no party skips are held by a mechanism.** A rule that only asks a party to keep a link is guidance, not an invariant.
 5. **The checks the workflow declares pass at the inspected commit.** Their passing runs stand in the thread's records.
-6. **The inspection names what produced it.** Its record names the commit and its base, and the product names, beside them, who built the work, who inspected it, and what the inspector ran on.
+6. **The inspection names what produced it.** Its record names the commit it read and its base. Each product states what else its record names of what produced the verdict, such as the sessions that built the work, the session that inspected it and its model, and lists each line it adds ([Products](#9-products)).
 7. **No pull request without a cleared inspection, and a person merges.** The verdict shows as a pull request check. No party of the workflow merges.
 
 ## 6. The parties
@@ -165,7 +165,7 @@ A product says which modes it supports.
 | `pr.md` | what the pull request body opens with |
 | `inspection.md` | whether the inspector cleared the work, against the issue and the tree |
 
-The closing records are `trail/gate.md` and `inspection.md`: the two records that may follow the inspected commit.
+The closing records are `trail/gate.md` and `inspection.md`: the records that may follow the inspected commit. A product may add a closing record, and lists each one it adds.
 
 ### 8.3 The `iadd` block
 
@@ -188,7 +188,7 @@ A round is one file, `trail/rounds/round-N.md`, holding what the proofer found. 
 - at most one `original:` line;
 - one `Verdict:` line, written exactly as `cleared`, `withheld reason: <the claim, its party, its coordinate>` or `undecided question: <the question the records do not answer>`.
 
-A product adds the lines that name what produced the verdict ([The invariants](#5-the-invariants-of-every-workflow), item 6). Who answers an undecided question, and where the answer is recorded, is each product's ([Products](#9-products)). The inspector then runs again at the new head and appends its block.
+A product may add lines that name what else produced the verdict, and lists each one ([The invariants](#5-the-invariants-of-every-workflow), item 6). An undecided question is put to the person after the run, never during it ([The principles](#4-the-principles), item 1). Who answers it first, and where the answer is recorded, is each product's ([Products](#9-products)). The inspector then runs again at the new head and appends its block.
 
 ### 8.6 The gate record
 
@@ -204,7 +204,7 @@ A thread's inspection is in one of three states, read from the newest block of `
 | lapsed | the newest block reads `cleared`, and a commit that touches any other path follows the commit it names |
 | not cleared | every other case: no `inspection.md`, a newest block reading `withheld` or `undecided`, a block that does not parse, or a commit the head does not descend from |
 
-A ready pull request passes its check only where the thread is cleared.
+Whether a merge of the base after the named commit, with the base's commits it brings, is a commit that follows it is each product's, stated in its definition. A ready pull request passes its check only where the thread is cleared.
 
 ### 8.8 The trailers
 

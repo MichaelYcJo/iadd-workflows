@@ -28,3 +28,7 @@ This repository holds the method's source document and links each workflow that 
 ## Versions
 
 The specification is versioned `MAJOR.MINOR.PATCH`, and each version is a tag of this repository ([Versions](spec/iadd.md#10-versions)). Each product names the version it follows.
+
+## License
+
+[MIT](LICENSE), for the specification, the site and any code in this repository.
