@@ -280,6 +280,12 @@ describe('the principles', () => {
     expect(render('en', items[1].body)).toBe(`<p>Body <a href="${base}iadd.md#a">x</a>.</p>\n<p>More of two.</p>`);
   });
 
+  it('renders a band’s principle lead inline, with no break before the punctuation after code', () => {
+    const band = { ...principlesBand, heading: { en: 'P', ko: 'P' } };
+    const [, second] = principlesIn(parseSpec(list, 'spec/iadd.md'), 'en', band);
+    expect(second.leadHtml).toBe('Lead <code>two</code>.');
+  });
+
   it('numbers the items from the list’s own start', () => {
     const spec = parseSpec(list.replace('1. **Lead one.**', '3. **Lead one.**').replace('2. **Lead', '4. **Lead'), 'spec/iadd.md');
     expect(itemsOf(findSection(spec, 'P').nodes, spec.file).map((i) => i.n)).toEqual([3, 4]);
