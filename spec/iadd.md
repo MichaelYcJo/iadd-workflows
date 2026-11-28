@@ -77,6 +77,8 @@ A workflow is IADD only where these hold, whatever else it holds.
 6. **The inspection names what produced it.** Its record names the commit it read and its base. Each product states what else its record names of what produced the verdict, such as the sessions that built the work, the session that inspected it and its model, and lists each line it adds ([Products](#8-products)).
 7. **No pull request without a cleared inspection, and a person merges.** The verdict shows as a pull request check. No party of the workflow merges.
 
+**Not every change runs the workflow.** A change too small for it, such as a word or a line, may go without a work item, and it says so where the pull request shows its state. A change that plainly says it was not inspected does not harm trust, because a reader sees what it carries and what it does not. What IADD forbids is a change that looks inspected and was not. Which changes are too small is each product's to judge, against what the workflow would cost them and what it would catch ([The principles](#4-the-principles), item 9).
+
 ## 6. The parties
 
 | Party | Its part |
