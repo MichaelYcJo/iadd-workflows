@@ -12,7 +12,6 @@ import {
   section,
   specHref,
   stepsOf,
-  version,
   type Lang,
 } from '../src/lib/spec';
 import {
@@ -24,8 +23,10 @@ import {
   principlesBand,
   principlesIn,
   shown,
+  shownIn,
   shownPrinciples,
   type Band,
+  type SectionBand,
 } from '../src/content/bands';
 
 const sources: Record<Lang, string> = { en: enSource, ko: koSource };
@@ -37,6 +38,12 @@ function headingsOf(band: Band): Record<Lang, string>[] {
   if (band.kind === 'read') return [];
   if (band.kind === 'concept') return [band.heading, band.parts];
   return [band.heading];
+}
+
+function sectionBand(id: string): SectionBand {
+  const band = bands.find((b) => b.id === id);
+  if (band?.kind !== 'section') throw new Error(`no section band "${id}"`);
+  return band;
 }
 
 describe('a band finds its section', () => {
@@ -115,11 +122,37 @@ describe('a band finds its section', () => {
   });
 
   it('still resolves a heading whose number moved', () => {
-    const moved = enSource.replace('## 9. Products', '## 10. Products');
+    // The heading is read as the specification holds it, so the fixture
+    // names no number the specification may move.
+    const heading = sectionBand('workflows').heading.en;
+    const held = findSection(parseSpec(enSource, 'spec/iadd.md'), heading);
+    expect(held.number).toMatch(/^\d+$/);
+    const number = String(Number(held.number) + 1);
+    const moved = enSource.replace(new RegExp(`^(#+ )${held.number}(\\.? ${heading})$`, 'm'), `$1${number}$2`);
     expect(moved).not.toBe(enSource);
-    const found = findSection(parseSpec(moved, 'spec/iadd.md'), 'Products');
-    expect(found.number).toBe('10');
-    expect(found.anchor).toBe('10-products');
+    const found = findSection(parseSpec(moved, 'spec/iadd.md'), heading);
+    expect(found.number).toBe(number);
+    expect(found.anchor).toBe(`${number}-${heading.toLowerCase()}`);
+  });
+
+  it('throws where a band’s pick keeps no node, naming the file, the heading and the band', () => {
+    const workflows = sectionBand('workflows');
+    const noTable = enSource
+      .split('\n')
+      .filter((l) => !l.startsWith('|'))
+      .join('\n');
+    expect(() => shownIn(parseSpec(noTable, 'spec/iadd.md'), 'en', workflows)).toThrow(
+      `spec/iadd.md: the band "workflows" keeps no node of the section "${workflows.heading.en}"`,
+    );
+    const independent = sectionBand('independent');
+    const empty = parseSpec(`# T\n\n## ${independent.heading.ko}\n\n## 다음\n`, 'spec/iadd.ko.md');
+    expect(() => shownIn(empty, 'ko', independent)).toThrow(
+      `spec/iadd.ko.md: the band "independent" keeps no node of the section "${independent.heading.ko}"`,
+    );
+    const noParagraph = parseSpec(`# T\n\n## ${lineBand.heading.en}\n\n- a\n`, 'spec/iadd.md');
+    expect(() => shownIn(noParagraph, 'en', lineBand)).toThrow(
+      `spec/iadd.md: the band "line" keeps no node of the section "${lineBand.heading.en}"`,
+    );
   });
 
   it('takes the nodes up to the next heading of the same or a higher level', () => {
@@ -323,23 +356,6 @@ describe('the principles', () => {
     const [shownFirst] = principlesIn(parseSpec(changed, 'spec/iadd.md'), 'en', principlesBand);
     expect(shownFirst.leadHtml).toBe('A rewritten lead here.');
     expect(shownFirst.bodyHtml.startsWith('<p>And a rewritten body follows it.')).toBe(true);
-  });
-});
-
-describe('version', () => {
-  it('reads the same MAJOR.MINOR.PATCH from both files', () => {
-    expect(version('en')).toMatch(/^\d+\.\d+\.\d+$/);
-    expect(version('ko')).toBe(version('en'));
-  });
-
-  it('reads the first version in the paragraph under the title', () => {
-    const spec = parseSpec('# T\n\n*Specification 3.14.15 · and 9.9.9*\n\nBody 1.0.0.\n', 'spec/iadd.md');
-    expect(spec.version()).toBe('3.14.15');
-  });
-
-  it('throws where the paragraph under the title holds no version', () => {
-    const spec = parseSpec('# T\n\nNo number here.\n\nBody 1.0.0.\n', 'spec/iadd.md');
-    expect(() => spec.version()).toThrow('spec/iadd.md: no MAJOR.MINOR.PATCH in the paragraph under the title');
   });
 });
 

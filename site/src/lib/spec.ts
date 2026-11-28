@@ -22,7 +22,6 @@ const repository = 'https://github.com/MichaelYcJo/iadd-workflows/blob/main/spec
 const fileOf: Record<Lang, string> = { en: 'iadd.md', ko: 'iadd.ko.md' };
 
 const leadingNumber = /^(\d+(?:\.\d+)*)\.?\s+/;
-const semver = /\d+\.\d+\.\d+/;
 
 interface HeadingEntry {
   index: number;
@@ -48,7 +47,6 @@ export interface Spec {
   tree: Root;
   headings: HeadingEntry[];
   anchors: Set<string>;
-  version(): string;
 }
 
 export function parseSpec(source: string, file: string): Spec {
@@ -71,19 +69,7 @@ export function parseSpec(source: string, file: string): Spec {
   // repeated heading gets the numbered anchor GitHub gives it.
   const anchors = new Set(headings.map((h) => h.anchor));
 
-  return {
-    file,
-    tree,
-    headings,
-    anchors,
-    version() {
-      const title = tree.children.findIndex((n) => n.type === 'heading' && n.depth === 1);
-      const under = title >= 0 ? tree.children[title + 1] : undefined;
-      const found = under && under.type === 'paragraph' ? semver.exec(toString(under)) : null;
-      if (!found) throw new Error(`${file}: no MAJOR.MINOR.PATCH in the paragraph under the title`);
-      return found[0];
-    },
-  };
+  return { file, tree, headings, anchors };
 }
 
 export function findSection(spec: Spec, key: string): Found {
@@ -175,10 +161,6 @@ export function section(lang: Lang, key: string): Section {
 
 export function anchors(lang: Lang): Set<string> {
   return specs[lang].anchors;
-}
-
-export function version(lang: Lang): string {
-  return specs[lang].version();
 }
 
 // A link the specification writes relative to itself points at the file on

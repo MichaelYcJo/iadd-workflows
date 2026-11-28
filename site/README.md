@@ -42,7 +42,7 @@ Pages starts the build with its own default pnpm and Node. pnpm switches itself 
 | the layout | `src/styles/site.css` |
 | the words the site writes itself: navigation, labels, language names, the footer and the 404 page | `src/i18n/ui.ts`, one object per language |
 | which parts of the specification the page shows, in which order, and which heading each reads | `src/content/bands.ts` |
-| how the specification is read: finding a heading, its anchor, the links, the version | `src/lib/spec.ts` |
+| how the specification is read: finding a heading, its anchor, the links | `src/lib/spec.ts` |
 | the markup | `src/components/`, and the pages in `src/pages/` |
 
 ## When the specification changes
@@ -51,7 +51,9 @@ The next build shows the new text. Nothing in this directory needs to change for
 
 A heading that a band reads and that is renamed fails the build. The error names the file and the heading, as `spec/iadd.md: the heading "<text>" matched 0 headings, and exactly one must match`. The build fails the same way where two headings read the same text. Change the heading's text in `src/content/bands.ts` to the new one.
 
-The build also fails, naming the file, where a part the page draws loses its shape: an item of the principles that no longer opens with a bold lead, or a first line of the diagram in §1 that splits at its `─▶` arrows into fewer than two steps. `src/lib/spec.ts` reads both shapes.
+The build also fails, naming the file, where a part the page draws loses its shape: an item of the principles that no longer opens with a bold lead, or a first line of the diagram under *The parts, in order* that splits at its `─▶` arrows into fewer than two steps. `src/lib/spec.ts` reads both shapes.
+
+A band that would show nothing fails the build too, naming the file, the heading and the band, as `spec/iadd.md: the band "workflows" keeps no node of the section "Products"`: a *Products* section that no longer holds its table, or a section a band shows whole left empty. `src/content/bands.ts` says what each band takes from its section.
 
 ## Fonts
 

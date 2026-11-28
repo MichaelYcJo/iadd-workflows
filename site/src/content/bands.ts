@@ -1,7 +1,8 @@
 // The page's bands, in order. Each band that reads the specification names
 // the heading it reads in each language; those heading texts stand here and
 // nowhere else in the site's source. A renamed heading fails the build,
-// naming the heading, until the text here is changed to match.
+// naming the heading, until the text here is changed to match. A band whose
+// pick keeps no node of its section fails it too, naming the band.
 import type { Paragraph, RootContent } from 'mdast';
 import {
   findSection,
@@ -10,6 +11,7 @@ import {
   plain,
   render,
   section,
+  specHref,
   specOf,
   stepsOf,
   type Lang,
@@ -56,10 +58,11 @@ export interface ReadBand {
 
 export type Band = SectionBand | ConceptBand | PrinciplesBand | ReadBand;
 
+// The section's first paragraph, or nothing where it holds none, which
+// `shownIn` refuses for the line band.
 function firstParagraph(nodes: RootContent[]): Paragraph[] {
   const paragraph = nodes.find((n): n is Paragraph => n.type === 'paragraph');
-  if (!paragraph) throw new Error('the section holds no paragraph');
-  return [paragraph];
+  return paragraph ? [paragraph] : [];
 }
 
 // The nodes before the section's first sub-heading.
@@ -130,9 +133,21 @@ export interface ShownBand {
   nodes: RootContent[];
 }
 
+// The nodes a band shows, read from `spec`. A band whose pick keeps no node
+// fails the build, naming the band, so a part of the page cannot go empty
+// while the build passes.
+export function shownIn(spec: Spec, lang: Lang, band: SectionBand): ShownBand {
+  const heading = band.heading[lang];
+  const found = findSection(spec, heading);
+  const nodes = band.take(found.nodes);
+  if (nodes.length === 0) {
+    throw new Error(`${spec.file}: the band "${band.id}" keeps no node of the section "${heading}"`);
+  }
+  return { section: { ...found, href: specHref(lang, found.anchor) }, nodes };
+}
+
 export function shown(lang: Lang, band: SectionBand): ShownBand {
-  const found = section(lang, band.heading[lang]);
-  return { section: found, nodes: band.take(found.nodes) };
+  return shownIn(specOf(lang), lang, band);
 }
 
 export interface ShownConcept {
@@ -183,7 +198,7 @@ export function shownPrinciples(lang: Lang, band: PrinciplesBand): { section: Se
 // The page's `<title>` is the line's bold lead, and its description the
 // whole line, both as plain text.
 export function meta(lang: Lang): { title: string; description: string } {
-  const [line] = firstParagraph(section(lang, lineBand.heading[lang]).nodes);
+  const [line] = shown(lang, lineBand).nodes as Paragraph[];
   const lead = line.children.find((n) => n.type === 'strong');
   const description = plain([line]);
   const title = (lead ? plain([lead]) : description).replace(/\.$/, '');

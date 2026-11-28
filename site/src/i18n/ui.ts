@@ -15,7 +15,6 @@ export interface Strings {
   readFile: string;
   chainPause: string;
   chainResume: string;
-  specificationVersion: string;
   footerSource: string;
   notFoundTitle: string;
   notFoundHome: string;
@@ -33,7 +32,6 @@ export const ui: Record<Lang, Strings> = {
     readFile: 'File',
     chainPause: 'Pause',
     chainResume: 'Resume',
-    specificationVersion: 'Specification',
     footerSource: 'Source',
     notFoundTitle: 'Page not found',
     notFoundHome: 'Go to the home page',
@@ -49,7 +47,6 @@ export const ui: Record<Lang, Strings> = {
     readFile: '파일',
     chainPause: '일시 정지',
     chainResume: '다시 재생',
-    specificationVersion: '명세',
     footerSource: '소스',
     notFoundTitle: '페이지를 찾을 수 없습니다',
     notFoundHome: '첫 페이지로 가기',
