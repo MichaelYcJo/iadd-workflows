@@ -39,6 +39,16 @@ describe('a band finds its section', () => {
     expect(found.anchor).toBe('10-products');
   });
 
+  it('takes the nodes up to the next heading of the same or a higher level', () => {
+    const spec = parseSpec(enSource, 'spec/iadd.md');
+    const whole = findSection(spec, 'What IADD is').nodes;
+    expect(whole.some((n) => n.type === 'heading' && n.depth === 3)).toBe(true);
+    expect(whole.some((n) => n.type === 'heading' && n.depth <= 2)).toBe(false);
+    const sub = findSection(spec, 'The parts, in order').nodes;
+    expect(sub.some((n) => n.type === 'heading')).toBe(false);
+    expect(sub[0].type).toBe('code');
+  });
+
   it('gives a sub-heading no number', () => {
     const found = findSection(parseSpec(enSource, 'spec/iadd.md'), 'The parts, in order');
     expect(found.number).toBeNull();
@@ -71,6 +81,11 @@ describe('the anchors are the specification’s own', () => {
       expect(targets.filter((t) => !known.has(t))).toEqual([]);
     });
   }
+
+  it('numbers a repeated heading’s anchor by its order in the file, as GitHub does', () => {
+    const spec = parseSpec('# T\n\n## Notes\n\n### Notes\n\n## Other\n', 'spec/iadd.md');
+    expect([...spec.anchors]).toEqual(['t', 'notes', 'notes-1', 'other']);
+  });
 
   it('builds the href to the file of the page’s language', () => {
     expect(specHref('en')).toBe(`${base}iadd.md`);

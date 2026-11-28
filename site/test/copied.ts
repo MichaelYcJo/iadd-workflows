@@ -36,8 +36,8 @@ export interface TextFile {
   text: string;
 }
 
-// Every text file under `root`, its path relative to `root`. A file holding
-// a NUL byte is binary and is left out.
+// Every file under `root` outside the skipped directories and files, its
+// path relative to `root`, read as UTF-8.
 export function textFiles(root: string): TextFile[] {
   const files: TextFile[] = [];
   const walk = (dir: string) => {
@@ -46,8 +46,7 @@ export function textFiles(root: string): TextFile[] {
       if (entry.isDirectory()) {
         if (!skippedDirectories.has(entry.name)) walk(path);
       } else if (entry.isFile() && !skippedFiles.has(entry.name)) {
-        const bytes = readFileSync(path);
-        if (!bytes.includes(0)) files.push({ path: relative(root, path), text: bytes.toString('utf8') });
+        files.push({ path: relative(root, path), text: readFileSync(path, 'utf8') });
       }
     }
   };

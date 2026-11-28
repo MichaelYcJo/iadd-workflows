@@ -1,5 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
+const site = 'https://iadd.akmaios.com';
+
 const pages = [
   { path: '/', lang: 'en', other: '/ko/', otherLang: 'ko' },
   { path: '/ko/', lang: 'ko', other: '/', otherLang: 'en' },
@@ -19,9 +21,14 @@ async function pastRightEdge(page: Page): Promise<string[]> {
 }
 
 for (const p of pages) {
-  test(`${p.path} declares lang ${p.lang}`, async ({ page }) => {
+  test(`${p.path} declares lang ${p.lang}, its canonical URL and its other language`, async ({ page }) => {
     await page.goto(p.path);
     await expect(page.locator('html')).toHaveAttribute('lang', p.lang);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `${site}${p.path}`);
+    await expect(page.locator(`link[rel="alternate"][hreflang="${p.otherLang}"]`)).toHaveAttribute(
+      'href',
+      `${site}${p.other}`,
+    );
   });
 
   test(`the language switch on ${p.path} leads to ${p.other}`, async ({ page }) => {
