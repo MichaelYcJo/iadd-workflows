@@ -63,6 +63,7 @@ describe('a band finds its section', () => {
       for (const band of bands) {
         if (band.kind === 'line' || band.kind === 'section') {
           expect(shown(lang, band).nodes.length, band.id).toBeGreaterThan(0);
+          expect(shown(lang, band).section, band.id).toEqual(section(lang, band.heading[lang]));
         } else if (band.kind === 'concept') {
           const c = concept(lang, band);
           expect(c.intro.length, band.id).toBeGreaterThan(0);
