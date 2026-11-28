@@ -1,0 +1,33 @@
+---
+// Every principle, each folded under its bold lead.
+import { shownPrinciples, type PrinciplesBand } from '../content/bands';
+import { ui } from '../i18n/ui';
+import type { Lang } from '../lib/spec';
+
+interface Props {
+  lang: Lang;
+  band: PrinciplesBand;
+}
+
+const { lang, band } = Astro.props;
+const { section, items } = shownPrinciples(lang, band);
+---
+
+<section class={`band band-${band.id}`} id={band.id} aria-labelledby={`${band.id}-heading`}>
+  <div class="wrap">
+    <h2 id={`${band.id}-heading`}>{section.title}</h2>
+    <ol class="principles">
+      {
+        items.map((p) => (
+          <li value={p.n}>
+            <details id={`principle-${p.n}`}>
+              <summary set:html={p.leadHtml} />
+              <div class="prose" set:html={p.bodyHtml} />
+            </details>
+          </li>
+        ))
+      }
+    </ol>
+    <p class="band-source"><a href={section.href}>{ui[lang].readSection}</a></p>
+  </div>
+</section>

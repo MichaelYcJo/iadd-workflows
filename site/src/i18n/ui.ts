@@ -13,6 +13,8 @@ export interface Strings {
   readHeading: string;
   readLanguage: string;
   readFile: string;
+  chainPause: string;
+  chainResume: string;
   specificationVersion: string;
   footerSource: string;
   notFoundTitle: string;
@@ -29,6 +31,8 @@ export const ui: Record<Lang, Strings> = {
     readHeading: 'Read the specification',
     readLanguage: 'Language',
     readFile: 'File',
+    chainPause: 'Pause',
+    chainResume: 'Resume',
     specificationVersion: 'Specification',
     footerSource: 'Source',
     notFoundTitle: 'Page not found',
@@ -43,6 +47,8 @@ export const ui: Record<Lang, Strings> = {
     readHeading: '명세 읽기',
     readLanguage: '언어',
     readFile: '파일',
+    chainPause: '일시 정지',
+    chainResume: '다시 재생',
     specificationVersion: '명세',
     footerSource: '소스',
     notFoundTitle: '페이지를 찾을 수 없습니다',

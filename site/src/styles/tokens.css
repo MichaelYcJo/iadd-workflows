@@ -54,11 +54,14 @@
 
   --duration-fast: 120ms;
   --duration-base: 240ms;
+  /* How long the chain scene rests on each step. At 0 the scene does not move. */
+  --duration-step: 2000ms;
 }
 
 @media (prefers-reduced-motion: reduce) {
   :root {
     --duration-fast: 0s;
     --duration-base: 0s;
+    --duration-step: 0s;
   }
 }

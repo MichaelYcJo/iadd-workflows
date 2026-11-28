@@ -2,7 +2,7 @@
 // The two files are imported relative to this module, so a build that
 // cannot see `../spec/` fails with the path named rather than rendering
 // an empty page.
-import type { Heading, Root, RootContent } from 'mdast';
+import type { Code, Heading, List, PhrasingContent, Root, RootContent } from 'mdast';
 import GithubSlugger from 'github-slugger';
 import { toString } from 'mdast-util-to-string';
 import rehypeStringify from 'rehype-stringify';
@@ -109,6 +109,61 @@ const specs: Record<Lang, Spec> = {
   ko: parseSpec(koSource, `spec/${fileOf.ko}`),
 };
 
+// The parsed file of a language, for a reader that takes a `Spec`.
+export function specOf(lang: Lang): Spec {
+  return specs[lang];
+}
+
+export interface Steps {
+  steps: string[];
+  caption?: string;
+}
+
+// The steps of the first diagram among the nodes: its first line split at
+// each `─▶`, and the text after `└─` on a later line as the caption.
+export function stepsOf(nodes: readonly RootContent[], file: string): Steps {
+  const diagram = nodes.find((n): n is Code => n.type === 'code');
+  if (!diagram) throw new Error(`${file}: the section holds no diagram`);
+  const [first, ...rest] = diagram.value.split('\n');
+  const steps = first
+    .split('─▶')
+    .map((s) => s.trim())
+    .filter(Boolean);
+  if (steps.length < 2) {
+    const count = `${steps.length} step${steps.length === 1 ? '' : 's'}`;
+    throw new Error(`${file}: the diagram’s first line yields ${count}, and at least two are needed`);
+  }
+  const below = rest.find((line) => line.includes('└─'));
+  const caption = below?.slice(below.indexOf('└─') + 2).trim();
+  return caption ? { steps, caption } : { steps };
+}
+
+export interface Item {
+  n: number;
+  lead: PhrasingContent[];
+  body: RootContent[];
+}
+
+// The items of the first ordered list among the nodes, each split into its
+// bold lead and the rest of the item.
+export function itemsOf(nodes: readonly RootContent[], file: string): Item[] {
+  const list = nodes.find((n): n is List => n.type === 'list' && n.ordered === true);
+  if (!list) throw new Error(`${file}: the section holds no ordered list`);
+  const start = list.start ?? 1;
+  return list.children.map((item, i) => {
+    const n = start + i;
+    const [first, ...others] = item.children;
+    const strong = first?.type === 'paragraph' ? first.children[0] : undefined;
+    if (first?.type !== 'paragraph' || strong?.type !== 'strong') {
+      throw new Error(`${file}: item ${n} of the list opens with no bold lead`);
+    }
+    const after = first.children.slice(1);
+    if (after[0]?.type === 'text') after[0] = { ...after[0], value: after[0].value.trimStart() };
+    const opening = after.length > 0 ? [{ ...first, children: after }] : [];
+    return { n, lead: strong.children, body: [...opening, ...others] };
+  });
+}
+
 export function specHref(lang: Lang, anchor?: string): string {
   return `${repository}${fileOf[lang]}${anchor ? `#${anchor}` : ''}`;
 }
@@ -140,14 +195,33 @@ function rewrite(lang: Lang, url: string): string {
 }
 
 // Renders nodes the reader returned to HTML. Raw HTML in the specification
-// is dropped, because remark-rehype is not given `allowDangerousHtml`.
+// is dropped, because remark-rehype is not given `allowDangerousHtml`. Each
+// body cell of a table carries its column's header as `data-label`, which
+// `site.css` shows where a narrow screen stacks the table's rows.
 export function render(lang: Lang, nodes: readonly RootContent[]): string {
   const root: Root = { type: 'root', children: structuredClone([...nodes]) };
   visit(root, ['link', 'definition'], (node) => {
     if (node.type === 'link' || node.type === 'definition') node.url = rewrite(lang, node.url);
   });
+  visit(root, 'table', (table) => {
+    const [header, ...rows] = table.children;
+    const labels = header ? header.children.map((cell) => plain([cell])) : [];
+    for (const row of rows) {
+      row.children.forEach((cell, i) => {
+        cell.data = { ...cell.data, hProperties: { ...cell.data?.hProperties, dataLabel: labels[i] ?? '' } };
+      });
+    }
+  });
   const processor = unified().use(remarkRehype).use(rehypeStringify);
   return processor.stringify(processor.runSync(root));
+}
+
+// Renders phrasing nodes, such as a bold lead's children, as inline HTML.
+// `render` joins root-level nodes with a line break, which reads as a space
+// between a word and the punctuation after inline code.
+export function inline(lang: Lang, nodes: readonly PhrasingContent[]): string {
+  const html = render(lang, [{ type: 'paragraph', children: [...nodes] }]);
+  return html.replace(/^<p>/, '').replace(/<\/p>$/, '');
 }
 
 // The text of nodes with every mark removed, for a `<title>` or a meta tag.

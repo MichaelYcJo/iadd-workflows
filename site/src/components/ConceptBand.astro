@@ -1,0 +1,28 @@
+---
+// The concept: the rest of the line's section, then the chain scene drawn
+// from the sub-heading's diagram, then what follows the diagram.
+import { concept, type ConceptBand } from '../content/bands';
+import { ui } from '../i18n/ui';
+import { render, type Lang } from '../lib/spec';
+import Chain from './Chain';
+
+interface Props {
+  lang: Lang;
+  band: ConceptBand;
+}
+
+const { lang, band } = Astro.props;
+const t = ui[lang];
+const c = concept(lang, band);
+---
+
+<section class="band band-concept" id={band.id} aria-labelledby={`${band.id}-heading`}>
+  <div class="wrap">
+    <h2 id={`${band.id}-heading`}>{c.section.title}</h2>
+    <div class="prose" set:html={render(lang, c.intro)} />
+    <h3>{c.parts.title}</h3>
+    <Chain client:visible steps={c.steps.steps} caption={c.steps.caption} pause={t.chainPause} resume={t.chainResume} />
+    <div class="prose" set:html={render(lang, c.after)} />
+    <p class="band-source"><a href={c.section.href}>{t.readSection}</a></p>
+  </div>
+</section>

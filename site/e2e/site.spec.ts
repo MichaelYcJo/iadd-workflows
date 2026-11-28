@@ -38,9 +38,80 @@ for (const p of pages) {
     await expect(page.locator('html')).toHaveAttribute('lang', p.otherLang);
   });
 
-  test(`nothing on ${p.path} ends past the right edge at 320px`, async ({ page }) => {
-    await page.setViewportSize({ width: 320, height: 720 });
-    await page.goto(p.path);
-    expect(await pastRightEdge(page)).toEqual([]);
+  for (const width of [320, 390]) {
+    test(`nothing on ${p.path} ends past the right edge at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 720 });
+      await page.goto(p.path);
+      expect(await pastRightEdge(page)).toEqual([]);
+    });
+  }
+}
+
+// The chain scene's step duration as `tokens.css` sets it on `:root`,
+// outside the reduced-motion block, in milliseconds.
+async function stepMs(page: Page): Promise<number> {
+  return page.evaluate(() => {
+    for (const sheet of [...document.styleSheets]) {
+      for (const rule of [...sheet.cssRules]) {
+        if (!(rule instanceof CSSStyleRule) || rule.selectorText !== ':root') continue;
+        const value = rule.style.getPropertyValue('--duration-step').trim();
+        const match = /^(\d+(?:\.\d+)?)(ms|s)$/.exec(value);
+        if (match) return Number(match[1]) * (match[2] === 's' ? 1000 : 1);
+      }
+    }
+    throw new Error('no --duration-step on :root');
   });
 }
+
+// The position of the current step among the scene's steps, or -1.
+async function currentStep(page: Page): Promise<number> {
+  return page.$$eval('.chain-step', (steps) => steps.findIndex((s) => s.getAttribute('aria-current') === 'step'));
+}
+
+for (const p of pages) {
+  test(`on ${p.path} a timer moves the chain scene's current step, and its button pauses and resumes it`, async ({
+    page,
+  }) => {
+    await page.goto(p.path);
+    const chain = page.locator('.chain');
+    await chain.scrollIntoViewIfNeeded();
+    await expect(chain).toHaveAttribute('data-state', 'playing');
+    const step = await stepMs(page);
+    const start = await currentStep(page);
+    expect(start).toBeGreaterThanOrEqual(0);
+    await expect.poll(() => currentStep(page), { timeout: step * 3 }).not.toBe(start);
+
+    const toggle = chain.getByRole('button');
+    await toggle.focus();
+    await page.keyboard.press('Enter');
+    await expect(chain).toHaveAttribute('data-state', 'paused');
+    const held = await currentStep(page);
+    await page.waitForTimeout(step * 1.5);
+    expect(await currentStep(page)).toBe(held);
+
+    await toggle.click();
+    await expect(chain).toHaveAttribute('data-state', 'playing');
+    await expect.poll(() => currentStep(page), { timeout: step * 3 }).not.toBe(held);
+  });
+}
+
+test.describe('under prefers-reduced-motion: reduce', () => {
+  test.use({ reducedMotion: 'reduce' });
+
+  for (const p of pages) {
+    test(`the chain scene on ${p.path} does not move, and shows every step at rest`, async ({ page }) => {
+      await page.goto(p.path);
+      const chain = page.locator('.chain');
+      await chain.scrollIntoViewIfNeeded();
+      await expect(chain).not.toHaveAttribute('data-state', 'static');
+      const step = await stepMs(page);
+      const before = await currentStep(page);
+      await page.waitForTimeout(step * 2);
+      expect(await currentStep(page)).toBe(before);
+      expect(before).toBe(-1);
+      await expect(chain).toHaveAttribute('data-state', 'rest');
+      await expect(chain.getByRole('button')).toHaveCount(0);
+      for (const s of await chain.locator('.chain-step').all()) await expect(s).toBeVisible();
+    });
+  }
+});

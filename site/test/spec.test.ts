@@ -4,32 +4,104 @@ import koSource from '../../spec/iadd.ko.md?raw';
 import {
   anchors,
   findSection,
+  inline,
+  itemsOf,
   parseSpec,
+  plain,
   render,
   section,
   specHref,
+  stepsOf,
   version,
   type Lang,
 } from '../src/lib/spec';
-import { bands, meta } from '../src/content/bands';
+import {
+  bands,
+  concept,
+  conceptBand,
+  meta,
+  principlesBand,
+  principlesIn,
+  shown,
+  shownPrinciples,
+  type Band,
+} from '../src/content/bands';
 
 const sources: Record<Lang, string> = { en: enSource, ko: koSource };
 const langs: Lang[] = ['en', 'ko'];
 const base = 'https://github.com/MichaelYcJo/iadd-workflows/blob/main/spec/';
 
+// Every heading a band reads, in each language.
+function headingsOf(band: Band): Record<Lang, string>[] {
+  if (band.kind === 'read') return [];
+  if (band.kind === 'concept') return [band.heading, band.parts];
+  return [band.heading];
+}
+
 describe('a band finds its section', () => {
   for (const lang of langs) {
     for (const band of bands) {
-      if (band.kind !== 'spec') continue;
-      it(`${band.id} resolves exactly once in the ${lang} file`, () => {
-        const found = section(lang, band.heading[lang]);
-        expect(found.title).toBe(band.heading[lang]);
-        expect(anchors(lang).has(found.anchor)).toBe(true);
-        expect(found.href).toBe(specHref(lang, found.anchor));
-        expect(band.take(found.nodes).length).toBeGreaterThan(0);
-      });
+      for (const heading of headingsOf(band)) {
+        it(`${band.id} resolves "${heading[lang]}" exactly once in the ${lang} file`, () => {
+          const found = section(lang, heading[lang]);
+          expect(found.title).toBe(heading[lang]);
+          expect(anchors(lang).has(found.anchor)).toBe(true);
+          expect(found.href).toBe(specHref(lang, found.anchor));
+        });
+      }
     }
+
+    it(`every band shows something in the ${lang} file`, () => {
+      for (const band of bands) {
+        if (band.kind === 'line' || band.kind === 'section') {
+          expect(shown(lang, band).nodes.length, band.id).toBeGreaterThan(0);
+        } else if (band.kind === 'concept') {
+          const c = concept(lang, band);
+          expect(c.intro.length, band.id).toBeGreaterThan(0);
+          expect(c.after.length, band.id).toBeGreaterThan(0);
+          expect(c.intro.every((n) => n.type === 'paragraph')).toBe(true);
+          expect(c.after.some((n) => n.type === 'code')).toBe(false);
+        } else if (band.kind === 'principle' || band.kind === 'principles') {
+          expect(shownPrinciples(lang, band).items.length, band.id).toBeGreaterThan(0);
+        }
+      }
+    });
   }
+
+  it('lists every band the page shows, in its order', () => {
+    expect(bands.map((b) => b.id)).toEqual([
+      'line',
+      'workflows',
+      'concept',
+      'independent',
+      'person',
+      'first-principle',
+      'differs',
+      'principles',
+      'read',
+    ]);
+  });
+
+  it('shows the first principle alone in its band, and every principle in the principles band', () => {
+    for (const lang of langs) {
+      const first = bands.find((b) => b.id === 'first-principle');
+      expect(first?.kind).toBe('principle');
+      const all = shownPrinciples(lang, principlesBand).items;
+      const [only, ...none] = shownPrinciples(lang, first as typeof principlesBand).items;
+      expect(none).toEqual([]);
+      expect(only).toEqual(all[0]);
+      expect(all.map((p) => p.n)).toEqual(all.map((_, i) => i + 1));
+    }
+  });
+
+  it('shows the table of the workflows band and nothing else of its section', () => {
+    const workflows = bands.find((b) => b.id === 'workflows');
+    expect(workflows?.kind).toBe('section');
+    for (const lang of langs) {
+      const { nodes } = shown(lang, workflows as Parameters<typeof shown>[1]);
+      expect(nodes.map((n) => n.type)).toEqual(['table']);
+    }
+  });
 
   it('still resolves a heading whose number moved', () => {
     const moved = enSource.replace('## 9. Products', '## 10. Products');
@@ -121,6 +193,119 @@ describe('render', () => {
   it('renders the nodes of the real file', () => {
     const found = section('en', 'What IADD is');
     expect(render('en', found.nodes)).toContain('<strong>');
+  });
+
+  it('labels each body cell of a table with its column header', () => {
+    const spec = parseSpec('# T\n\n| | A `x` | B |\n|---|---|---|\n| r | 1 | 2 |\n| s | 3 | 4 |\n', 'spec/iadd.md');
+    const html = render('en', spec.tree.children.slice(1));
+    expect(html.match(/<td data-label="">/g)).toHaveLength(2);
+    expect(html.match(/<td data-label="A x">/g)).toHaveLength(2);
+    expect(html.match(/<td data-label="B">/g)).toHaveLength(2);
+    expect(html).not.toMatch(/<th[^>]*data-label/);
+  });
+
+  it('labels every body cell of the tables the page shows', () => {
+    for (const lang of langs) {
+      for (const band of bands) {
+        if (band.kind !== 'section') continue;
+        const cells = render(lang, shown(lang, band).nodes).match(/<td[\s>][^>]*>/g) ?? [];
+        expect(cells.filter((c) => !c.includes('data-label='))).toEqual([]);
+      }
+    }
+  });
+});
+
+describe('the chain scene’s steps', () => {
+  const diagram = '# T\n\n## P\n\n```\na ─▶ b c ─▶ d\n  ▲\n  └─ the caption here\n```\n\nAfter.\n';
+
+  it('splits the diagram’s first line at each arrow, and takes the └─ line as its caption', () => {
+    const spec = parseSpec(diagram, 'spec/iadd.md');
+    expect(stepsOf(findSection(spec, 'P').nodes, spec.file)).toEqual({
+      steps: ['a', 'b c', 'd'],
+      caption: 'the caption here',
+    });
+  });
+
+  it('has no caption where no └─ line stands', () => {
+    const spec = parseSpec(diagram.replace('  └─ the caption here\n', ''), 'spec/iadd.md');
+    expect(stepsOf(findSection(spec, 'P').nodes, spec.file)).toEqual({ steps: ['a', 'b c', 'd'] });
+  });
+
+  it('throws where the first line yields fewer than two steps, naming the file and the count', () => {
+    const spec = parseSpec(diagram.replace('a ─▶ b c ─▶ d', 'a alone'), 'spec/iadd.md');
+    expect(() => stepsOf(findSection(spec, 'P').nodes, spec.file)).toThrow(
+      'spec/iadd.md: the diagram’s first line yields 1 step, and at least two are needed',
+    );
+  });
+
+  it('throws where the section holds no diagram', () => {
+    const spec = parseSpec('# T\n\n## P\n\nNo diagram.\n', 'spec/iadd.md');
+    expect(() => stepsOf(findSection(spec, 'P').nodes, spec.file)).toThrow('spec/iadd.md: the section holds no diagram');
+  });
+
+  it('parses the same number of steps from both files, each with a caption', () => {
+    const [en, ko] = langs.map((lang) => concept(lang, conceptBand).steps);
+    expect(en.steps.length).toBeGreaterThan(1);
+    expect(ko.steps.length).toBe(en.steps.length);
+    for (const parsed of [en, ko]) {
+      expect(parsed.caption).toBeTruthy();
+      expect(parsed.steps.filter((s) => /[─▶▲└]/.test(s) || s !== s.trim() || s === '')).toEqual([]);
+    }
+    expect(en.steps[0]).toBe('issue');
+    expect(ko.steps[0]).toBe('이슈');
+  });
+});
+
+describe('the principles', () => {
+  const list = '# T\n\n## P\n\n1. **Lead one.** Body one.\n2. **Lead `two`.** Body [x](#a).\n\n   More of two.\n';
+
+  it('splits each item of the ordered list into its bold lead and the rest', () => {
+    const spec = parseSpec(list, 'spec/iadd.md');
+    const items = itemsOf(findSection(spec, 'P').nodes, spec.file);
+    expect(items.map((i) => i.n)).toEqual([1, 2]);
+    expect(inline('en', items[0].lead)).toBe('Lead one.');
+    expect(render('en', items[0].body)).toBe('<p>Body one.</p>');
+    expect(inline('en', items[1].lead)).toBe('Lead <code>two</code>.');
+    expect(render('en', items[1].body)).toBe(`<p>Body <a href="${base}iadd.md#a">x</a>.</p>\n<p>More of two.</p>`);
+  });
+
+  it('numbers the items from the list’s own start', () => {
+    const spec = parseSpec(list.replace('1. **Lead one.**', '3. **Lead one.**').replace('2. **Lead', '4. **Lead'), 'spec/iadd.md');
+    expect(itemsOf(findSection(spec, 'P').nodes, spec.file).map((i) => i.n)).toEqual([3, 4]);
+  });
+
+  it('throws where an item opens with no bold lead, naming the file and the item', () => {
+    const spec = parseSpec(list.replace('**Lead `two`.**', 'Lead two.'), 'spec/iadd.md');
+    expect(() => itemsOf(findSection(spec, 'P').nodes, spec.file)).toThrow(
+      'spec/iadd.md: item 2 of the list opens with no bold lead',
+    );
+  });
+
+  it('throws where the section holds no ordered list', () => {
+    const spec = parseSpec('# T\n\n## P\n\n- a\n- b\n', 'spec/iadd.md');
+    expect(() => itemsOf(findSection(spec, 'P').nodes, spec.file)).toThrow('spec/iadd.md: the section holds no ordered list');
+  });
+
+  it('reads every principle of both files, each with a lead and a body', () => {
+    const [en, ko] = langs.map((lang) => shownPrinciples(lang, principlesBand).items);
+    expect(en.length).toBeGreaterThan(1);
+    expect(ko.length).toBe(en.length);
+    for (const p of [...en, ...ko]) {
+      expect(p.leadHtml.length).toBeGreaterThan(0);
+      expect(p.leadHtml).not.toContain('<strong>');
+      expect(p.bodyHtml).toMatch(/^<p>\S/);
+    }
+  });
+
+  it('shows the changed text where principle 1 is rewritten', () => {
+    const spec = parseSpec(enSource, 'spec/iadd.md');
+    const [first] = itemsOf(findSection(spec, principlesBand.heading.en).nodes, spec.file);
+    const lead = `**${plain(first.lead)}**`;
+    const changed = enSource.replace(lead, '**A rewritten lead here.** And a rewritten body follows it.');
+    expect(changed).not.toBe(enSource);
+    const [shownFirst] = principlesIn(parseSpec(changed, 'spec/iadd.md'), 'en', principlesBand);
+    expect(shownFirst.leadHtml).toBe('A rewritten lead here.');
+    expect(shownFirst.bodyHtml.startsWith('<p>And a rewritten body follows it.')).toBe(true);
   });
 });
 
