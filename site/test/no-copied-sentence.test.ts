@@ -17,6 +17,28 @@ describe('the site copies no sentence of the specification', () => {
     expect(wanted.every((s) => s.split(' ').length >= minWords)).toBe(true);
   });
 
+  it('cuts paragraphs, list items and table cells into sentences, and leaves headings out', () => {
+    const source = [
+      '# A heading of five words',
+      '',
+      'One two three. Four five six! Too short? Seven eight nine',
+      '',
+      '- An item of words. Two words',
+      '',
+      '| Cell one here | Head |',
+      '|---|---|',
+      '| alpha beta gamma | x |',
+    ].join('\n');
+    expect(sentences(source)).toEqual([
+      'One two three',
+      'Four five six',
+      'Seven eight nine',
+      'An item of words',
+      'Cell one here',
+      'alpha beta gamma',
+    ]);
+  });
+
   it('finds none in any text file under site/', () => {
     const files = textFiles(site);
     expect(files.some((f) => f.path === 'package.json')).toBe(true);
@@ -37,9 +59,10 @@ describe('the site copies no sentence of the specification', () => {
         expect(sentence).toBeDefined();
         const dir = join(scratch, lang, 'src');
         mkdirSync(dir, { recursive: true });
-        // The sentence is broken over two lines, so the comparison has to
+        // The sentence stands between other text and is broken over two
+        // lines, so the comparison has to find a part of the file and
         // collapse whitespace to find it.
-        writeFileSync(join(dir, 'planted.md'), `${sentence!.replace(' ', '\n   ')}\n`);
+        writeFileSync(join(dir, 'planted.md'), `Before it.\n\n${sentence!.replace(' ', '\n   ')}. After it.\n`);
         writeFileSync(join(dir, 'clean.ts'), 'export const label = 1;\n');
         const found = copies(textFiles(join(scratch, lang)), wanted);
         expect(found).toContain(`src/planted.md: ${sentence}`);
