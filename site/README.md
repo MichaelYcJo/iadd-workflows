@@ -9,7 +9,7 @@ Run every command through `pnpm`, from this directory or from the repository's t
 | Command | What it does |
 |---|---|
 | `pnpm install` | installs the dependencies pinned in `pnpm-lock.yaml` |
-| `pnpm run dev` | serves the site at `http://localhost:4321/` and reloads on an edit, a specification edit included |
+| `pnpm run dev` | serves the site locally, and reloads it on an edit |
 | `pnpm run build` | writes the site to `dist/` |
 | `pnpm run preview` | serves `dist/` |
 | `pnpm run check` | type-checks the project with `astro check` |
@@ -30,7 +30,7 @@ The Pages project's build settings:
 | Build command | `pnpm run build` |
 | Build output directory | `dist` |
 
-No environment variable is required. The build reads `../spec/`, so it needs the whole repository, not this directory alone; Pages clones the whole repository before it enters the root directory.
+No environment variable is required. The build reads `../spec/`, so it needs the whole repository, not this directory alone. Pages clones the repository and runs the build command inside the root directory, so `../spec/` stands beside it. Where a Pages build fails with `UNRESOLVED_IMPORT` naming `spec/iadd.md`, the parent directory was not there: set the root directory to the repository's top level, the build command to `pnpm --dir site install --frozen-lockfile && pnpm --dir site run build`, and the build output directory to `site/dist`.
 
 Pages starts the build with its own default pnpm and Node. pnpm switches itself to the version `packageManager` names in `package.json`, and then runs the build under the Node version `devEngines.runtime` names. Where a Pages build log shows another pnpm or another Node running the build, set the project's environment variables: `PNPM_VERSION` to the version in `packageManager`, and `NODE_VERSION` to the version in `devEngines.runtime`.
 

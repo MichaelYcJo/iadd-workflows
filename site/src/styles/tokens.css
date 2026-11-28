@@ -2,7 +2,7 @@
  * The site's design tokens: every colour, font stack, type size, space,
  * radius and motion duration, each named by its role. Nothing else in the
  * site sets a colour or a font family, so a sibling site can import this
- * file whole and look the same.
+ * file whole and share the site's colours and type.
  */
 :root {
   color-scheme: dark;
@@ -26,6 +26,7 @@
   --text-lg: 1.25rem;
   --text-xl: clamp(1.5rem, 1.2rem + 1.5vw, 2rem);
   --text-display: clamp(2rem, 1.4rem + 3.2vw, 3.5rem);
+  --text-code: 0.92em;
   --leading-tight: 1.2;
   --leading-body: 1.7;
   --weight-regular: 400;
@@ -41,6 +42,9 @@
   --space-12: 3rem;
   --space-16: 4rem;
   --space-24: 6rem;
+  --space-code-y: 0.1em;
+  --space-code-x: 0.35em;
+  --space-focus: 3px;
   --content-width: 46rem;
   --gutter: 1rem;
 
