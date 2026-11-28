@@ -134,6 +134,11 @@ export default function Chain({ steps, caption, at, pause, resume }: Props) {
 }
 ```
 
+```iadd
+verdict: fixed a231e40
+answer: Built to Scope item 7 as the framer folded it at 6b54f46, with the paste-ready fix read against it and applied in substance. One departure: the column count is a local `columns` arrow inside the body of `stepsOf`, not a module-level function, so the fix adds no unit the frame does not hold (skills/implement/fix-pass.md, the stop on a unit the frame does not name); `Steps.at` is the frame's (Data & interfaces). `stepsOf` returns `at`, and throws `<file>: the diagram’s caption marker stands under no step` where a caption stands and its marker is under no step or absent. `Chain.tsx` marks that step with `data-caption-at` and `aria-describedby="chain-caption"`, the figcaption carries `id="chain-caption"`, `ConceptBand.astro` passes `at`, and `site.css` draws the marker on both. The fixture of `splits the diagram’s first line` puts its marker at column 5 and expects `at: 1`. New cases: the Hangul two-column case, with a second fixture at column 12 under the third step that pins each arrow's two columns (b4938c7); the marker-under-no-step case (under the arrow, and absent); `routing` and `라우팅` read from both real files; and the end-to-end case `the chain scene's caption is tied to the step <step> alone` on `/` and `/ko/`. Seen red, executed: at 6b54f46 the four unit cases failed (`expected { steps: [ 'a', 'b c', 'd' ], …(1) } to deeply equal …(2)`, `expected undefined to be 'routing'`). agentic mutate on spec.ts against `pnpm --dir site exec vitest run test/spec.test.ts --bail 1`: 6 mutants, 5 red, 1 SURVIVED (each arrow counted as three columns). After b4938c7 that mutant went red at `test/spec.test.ts:292`, the column-12 assertion. agentic mutate on Chain.tsx with `sh -c 'pnpm --dir site run build >/dev/null 2>&1 && pnpm --dir site exec playwright test -g "caption is tied" -x'`: 3 mutants, 3 red (aria-describedby on step 0, data-caption-at on every step, no id on the figcaption). The built `<figure class="chain">` of site/dist/index.html holds `data-caption-at="" aria-describedby="chain-caption"` on `routing` alone (executed: the build, then grep).
+```
+
 ### 2. The concept band still builds where it would show only the chain scene, and the issue's part on context over model would leave the page
 
 ```iadd
@@ -192,6 +197,11 @@ expect(() => conceptIn(lineOnly, 'en', conceptBand)).toThrow(
 
 The fix pass also owes the sentence of `frame/design.md:54` that limits the rule to one section, which is the framer's to widen, and the `gaps.md:22` row, which it closes in place.
 
+```iadd
+verdict: fixed a231e40
+answer: Built to Scope item 4 as the framer widened it at 6b54f46. The paste-ready `conceptIn` is a new module-level name the frame holds nowhere, so the fix pass did not add it (skills/implement/fix-pass.md, the stop on a unit the frame does not name). It wrote the guard into the existing body of `concept`, which the frame holds (Data & interfaces), and gave `concept` an optional third parameter, `spec`, defaulting to the language's own file, so the call the frame names is unchanged and a case can hand it an altered copy, as `shownIn` and `principlesIn` take one. Each pick, the paragraphs after the line and what follows the diagram, throws `<file>: the band "concept" keeps no node of the section "<heading>"` where it keeps none, through a local `keeps` in the body. The case `throws where a band’s pick keeps no node, naming the file, the heading and the band` gains the round's line-only fixture in English and a nothing-after-the-diagram fixture in Korean. Seen red, executed: at 6b54f46 the case failed `expected [Function] to throw an error`, because `concept` ignored the third argument. agentic mutate on bands.ts with `pnpm --dir site exec vitest run test/spec.test.ts --bail 1`: 5 mutants, 3 red, 2 SURVIVED. The survivors were the two section links built without their anchor, since `concept` now builds them from `findSection` where it once took `section`. 9820222 added the assertions that `concept`'s `section` and `parts` equal `section(lang, heading)`, and both mutants then went red. gaps.md:22 is closed in place at 32962e3, with the word `closed` and what closed it.
+```
+
 ### 3. Between 375px and about 480px, the widths of most phones held upright, the four-column table reads about one word to a line
 
 ```iadd
@@ -217,6 +227,11 @@ Why it matters: `gaps.md:14` asks the proofer whether the specification's tables
 
 The `frame/questions.md:22` Q3 row's Status names 375px. The orchestrator writes that cell, and the fix pass names the new value for it.
 
+```iadd
+verdict: fixed a231e40
+answer: Applied as the round wrote it: `site.css` stacks tables under `@media (width < 480px)` with the round's comment, and the end-to-end width case runs at 320, 390 and 480px. The new value for Q3's Status cell is 480px. It is measured, not the default: on 2026-11-28 at a231e40's tree, in Chrome, the tables of *How IADD differs* render as labelled rows at 390 and 479px on `/` and `/ko/`, and as tables from 480px, the English one with columns 73, 105, 140 and 130px and 737px tall, the Korean one with 80, 85, 150 and 133px and 610px tall (executed: a probe `test_tmp_q3.spec.ts`, run once and removed). That matches the round's own 480px measurement of the English table. Q3's default, the narrowest width at which the columns fit, was 375px and is replaced by the width of phones held upright, as finding 3 argues. The width case alone could not fail on the breakpoint: agentic mutate moving it back to 375px stayed SURVIVED against `-g "right edge at 390px"`, since the unstacked table fits at 390px. 928f5cd adds the case `the specification's tables on <page> show as <display> at <width>px` at 390, 479 (block) and 480px (table), beyond Scope item 9's list. With it, the mutants `width < 375px` and `width < 481px` each went red, run as `sh -c 'pnpm --dir site run build >/dev/null 2>&1 && pnpm --dir site exec playwright test -g "tables on" -x'` (executed). trail/phases/phase-2.md:11 records the 375px decision as it was made, and stays as history.
+```
+
 ### 4. The records say the link check reaches every page and that each link to the specification uses an anchor the specification's own links use; neither holds
 
 ```iadd
@@ -238,6 +253,11 @@ Why it matters: the inspector and the release notes' reader act on these sentenc
 `.github/workflows/site.yml` runs the type check, the unit suite, the build, a link check of every page the home pages link to with its anchors, stylesheets and fonts, and the end-to-end suite in Google Chrome on each pull request that touches `spec/`, `site/`, the workflow or `agentory/config.json`.
 ```
 
+```iadd
+verdict: fixed b4e4848
+answer: The framer folded the two sentences of frame/design.md, Scope item 10 and the row *No broken link*, at 6b54f46, and the plan's link-check row with them. b4e4848 applies the changelog clause as the round wrote it. The finding's searches, run again at 32962e3 (executed): `git grep -n -i -F 'every page' -- agentory/threads/ site/` prints changelog.md:2, design.md:72 and :100, and plan.md:105, each now saying the pages the home pages link to or quoting the finding. It also prints phase-1.md:34 (a lang case on every page, unrelated), Base.astro:2 (a comment on the document around every page, unrelated) and lines of this record. `git grep -n -F 'anchor the specification' -- agentory/threads/ site/` prints plan.md:105, which quotes the finding, and this record alone.
+```
+
 ### 5. `site/README.md` states as settled that Pages clones the whole repository, which `frame/questions.md` Q1 holds open, and phase 1 claims the sentence was taken out
 
 ```iadd
@@ -256,6 +276,11 @@ No environment variable is required. The build reads `../spec/`, so it needs the
 It says that the build reads `../spec/` and so needs the whole repository, and what to set where a Pages build cannot see `../spec/` (`frame/questions.md` Q1).
 ```
 
+```iadd
+verdict: fixed b4e4848
+answer: b4e4848 applies the README sentence as the round wrote it. The framer folded Scope item 11's sentence at 6b54f46. trail/phases/phase-1.md:40 is phase 1's record of what its range read corrected. A fix pass writes no phase record, and the build's phases keep theirs (skills/implement/fix-pass.md, the close blocks). So this block, not that line, carries the correction: the claim at phase-1.md:40 that site/README.md no longer names how Pages lays out its clone did not hold at 2b60c64, where the sentence was reworded and kept. It left the README at b4e4848. The finding's search, run again at 32962e3 (executed): `git grep -n -F 'Pages clones' -- .` prints plan.md:105, which quotes the finding, and lines of this record. It prints no line of site/ and no line of the frame's Scope.
+```
+
 ### 6. Scope item 13 places the README lines at `:26`, and line 26 of each README is blank at the target
 
 ```iadd
@@ -268,6 +293,11 @@ Why it matters: Scope item 13 states what the work does, so it is read against t
 
 ```markdown
 13. **The root READMEs.** The `site/` line of `README.md` *Repository layout* and of `README.ko.md` *저장소 구조* says that the site is built from `spec/`, links `site/README.md`, and drops the phrase that waited for the specification.
+```
+
+```iadd
+verdict: fixed 6b54f46
+answer: The orchestrator's framer fold at 6b54f46 rewrote Scope item 13 as the round wrote it. The finding located only that frame line, so the fix pass changed nothing for it. The finding's search, run again at 32962e3 (executed): `git grep -n -F '.md:26' -- agentory/threads/` prints frame/design.md:19 and :45. Both stand in *Grounding*, dated to 73742f8, as the finding says. It also prints lines of this record.
 ```
 
 ### 7. The README and the changelog say the site holds no copy of the specification's text, and `bands.ts` holds its headings verbatim
@@ -286,6 +316,11 @@ The build reads `spec/iadd.md` and `spec/iadd.ko.md` and renders the parts each 
 
 <!-- changelog.md:1, the sentence on copies -->
 The site holds no copy of the specification's sentences, only the headings it reads, and a test fails where a sentence of three words or more from either file stands in a file under `site/`.
+```
+
+```iadd
+verdict: fixed b4e4848
+answer: b4e4848 applies both sentences as the round wrote them. The finding's search, run again at 32962e3 (executed): `git grep -n -i -e 'no copy of the specification' -e 'holds no copy' -- .` prints changelog.md:1 and site/README.md:3, each now saying "no copy of the specification's sentences" and naming the headings, and lines of this record. The narrow set ran at b4e4848 from the repository's top level (all executed): `pnpm --dir site exec vitest run` passed 60 cases in 2 files; `pnpm --dir site run build && pnpm --dir site run linkcheck` exited 0 and scanned 100 links; `pnpm --dir site exec playwright test` passed 22 cases. Both searches of frame/plan.md *Phases* row 3 printed nothing. 32962e3 changed only gaps.md, which no test reads. The account of the read of the range ran at 32962e3, the closing memo's commit after the last fix commit b4e4848. The command `agentic range agentory/threads/1795856365-the-site-introduces-iadd --from cdf7c51 --out <scratchpad>/1795856365-the-site-introduces-iadd/fix-1/range.txt` printed `agentic range: cdf7c518ce2a9a5a6308cc0a49a481d8dba5d7c2..32962e301509135eb0445257891b8dc97624baf2` and `wrote: …/fix-1/range.txt, 1747 lines`, and the file was read to its last line. The read made no correction, so no command printed a correction's hunk. Its record part equals routing.md, the frame files, gaps.md and changelog.md at HEAD (executed: diff -q, exit 0). The sample, `git grep -n -e '375' -- . ':!site/pnpm-lock.yaml' ':!agentory/threads/1795856365-the-site-introduces-iadd/trail/rounds'` and `git grep -n -i -e 'as its caption' -e 'line as its caption' -- . ':!agentory/threads/1795856365-the-site-introduces-iadd/trail/rounds'`, printed the following, each left standing. frame/questions.md:22, Q3's Status of 375px, is the orchestrator's to rewrite to 480px (finding 3's block). gaps.md:14 is the closed row, which keeps its question as asked. trail/phases/phase-2.md:11 is history. tokens.css:24 is unrelated. spec.test.ts:279 still holds, because the caption is still the text of the └─ line. The comment in site.css above `.prose th`, that a table stacks below the breakpoint rather than overflow, still holds at 480px and stands. The sample reached the tree outside the round records. Spellings of the old breakpoint or caption rule in other words were not searched. Frame lines HEAD outgrows, for the orchestrator to fold: frame/design.md Scope item 9 and the row *Phone width* name the width cases at 320 and 390px, and the suite now also runs 480px, the table-display cases and the caption case. Data & interfaces names `concept(lang, band)`, which now takes an optional `spec` (finding 2's block).
 ```
 
 ## Confirmations
