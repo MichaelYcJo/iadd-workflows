@@ -50,13 +50,11 @@
 
   --duration-fast: 120ms;
   --duration-base: 240ms;
-  --duration-step: 1600ms;
 }
 
 @media (prefers-reduced-motion: reduce) {
   :root {
     --duration-fast: 0s;
     --duration-base: 0s;
-    --duration-step: 0s;
   }
 }
