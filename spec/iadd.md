@@ -1,6 +1,6 @@
 # IADD: Independent AI-Driven Development
 
-*Specification 0.1.0 · English · [한국어](./iadd.ko.md)*
+*Specification 0.2.0 · English · [한국어](./iadd.ko.md)*
 
 This document is the source definition of IADD. It defines the method itself, the parent of every product that runs it. It does not define what any one product needs. Two products run IADD today: the Claude Code plugin `agentic` (MichaelYcJo/AgenticSeal) and the app Owlery (MichaelYcJo/owlery). Each product states, in its own definition, the version of this document it follows and where it departs ([Products](#9-products)). The owner set its content on 2026-11-28, from a comparison of the two products' own definitions (MichaelYcJo/owlery#353).
 
@@ -8,7 +8,7 @@ This document is the source definition of IADD. It defines the method itself, th
 
 **IADD — Independent AI-Driven Development.** *Zero Self-Approval: no AI approves its own work.*
 
-The AIs that frame, build, review and inspect a piece of work are independent of one another, and none leans on another's judgment. At the outset of the work, the AI asks the person everything only a person can answer, in one batch. After that it does not ask the person first. The person may speak at any point, and their word is recorded in the work's records as ground for the next judgment. Every other judgment, the frame, each review round, the orchestrator's verification and the inspection, is made by independent AIs, each on work it did not do, and each judgment is a record that the next party reads. The final verdict, the inspection, is decided by an AI independent of the builders, bound to one commit and shown to everyone as a pull request check. The person merges on it.
+The AIs that frame, build, review and inspect a piece of work are independent of one another, and none leans on another's judgment. At the outset of the work, the AI asks the person everything only a person can answer, in one batch. After that no question holds the work: the AI decides it, records it and goes on, and the person reads and answers it when they choose. The person may watch the work at any point and step in to change it, and their word is recorded in the work's records and followed. Otherwise the AIs carry the work to its end. Every other judgment, the frame, each review round, the orchestrator's verification and the inspection, is made by independent AIs, each on work it did not do, and each judgment is a record that the next party reads. The final verdict, the inspection, is decided by an AI independent of the builders, bound to one commit and shown to everyone as a pull request check. The person merges on it.
 
 *Independent* is meant as in an independent audit: a party apart from the one that did the work. It does not mean that the AI acts on its own. IADD is always written in capitals.
 
@@ -19,14 +19,14 @@ An independent AI is a separate session that starts from the records, not one se
 ```
 issue ─▶ routing ─▶ frame ─▶ build ─▶ review rounds ⇄ fixes ─▶ checks ─▶ inspection ─▶ pull request, or the branch ─▶ the person merges
             ▲                                                                                              
-            └─ the person answers once, here, and may speak at any later point
+            └─ the person answers once, here, and may step in at any later point
 ```
 
 Every arrow passes through the thread's records ([Names](#7-names)). No part receives another part's context. It receives what the records hold. Which parts a work item needs is decided at the routing, and the workflow says how each part runs ([Products](#9-products)). A run ends at a pull request, or at the branch where the person asked for the branch back, and each product says which it offers.
 
 ## 2. Why
 
-**An AI that writes the code and then reports it done has approved its own work.** A person who must re-check every step pays the cost that the AI was meant to save. IADD exists for efficient development through a process of agents, and two things make it: judgment where judgment is needed, and the source documents a judgment is made against. Neither does it alone. An agent that judges everything spends more than the work is worth and drifts from what the source documents decided. An agent that only runs scripts adds nothing a script would not. IADD's verification buys time and stability, and this value decides between two designs that break no rule below.
+**An AI that writes the code and then reports it done has approved its own work.** A person who must re-check every step pays the cost that the AI was meant to save. IADD exists for efficient development through a process of agents, and two things make it: judgment where judgment is needed, and the source documents a judgment is made against. Neither does it alone. An agent that judges everything spends more than the work is worth and drifts from what the source documents decided. An agent that only runs scripts adds nothing a script would not. IADD's verification buys time and stability, and this value decides between two designs that break no rule below. A wrong default costs a rework, and a question that waits costs the person, who costs most, so IADD undoes rather than waits.
 
 ### Why independent AIs, not one
 
@@ -44,7 +44,7 @@ Compared on 2026-11-28 with three definitions of Agent Driven Development (agent
 
 | | ADD (the three definitions) | AI-DLC | IADD |
 |---|---|---|---|
-| When the person judges | on the result | at the stages' approval gates, which an autonomous Construction run removes for its Units | once at the outset; may speak at any point; merges on the inspection |
+| When the person judges | on the result | at the stages' approval gates, which an autonomous Construction run removes for its Units | once at the outset; may step in at any point, and no question waits on them; merges on the inspection |
 | Who judges the AI's work | the person, or the agent that built it | a separate reviewer agent, whose findings support the person's approval | at every step, an AI that did not do that step's work |
 | The final verdict | the person's, or the builder's own | the person's | an AI's that built none of the work |
 | What the verdict is bound to | not compared | artifact hashes and AI-DLC's own audit trail | one commit, shown as a pull request check |
@@ -53,7 +53,7 @@ The three ADD definitions share no workflow. AI-DLC runs separate reviewer agent
 
 ## 4. The principles
 
-1. **The AI asks once, at the outset.** Everything only a person can answer is asked in one batch, at the outset of the work, because asking a person costs more than any other step. After that the AI does not ask the person first. The person may speak at any point, and their word is recorded in the thread as a source the next judgment stands on. A question that arises later is decided from the code and the policy where they answer it, and recorded with its grounds. One that only a person can answer is recorded in the thread and put to the person after the run, never during it. When exactly the batch is asked is each product's own.
+1. **A question never holds the work.** Everything only a person can answer is asked in one batch, at the outset of the work, the one time the person is there, because a later question that waits makes the person the work's bottleneck. A question that arises later is decided by the AI from the code and the policy, or by its default, and recorded with what was asked, what was chosen and why, and the work goes on. The person reads the record when they choose. An answer that differs reverses the decision, and the work follows it. Only a decision that has no default and would be costly to undo stops the work, and then only its own work item stops while the others go on. The person may watch the work at any point and step in, their word is recorded in the thread as ground for the next judgment, and the work follows it. Otherwise the AIs carry the work to its end, talking through the records. When exactly the batch is asked is each product's own.
 2. **Whoever made it does not clear it.** No party approves its own work. The party that draws the frame does not build to it, where the workflow has a framer, and the party that inspects built none of the work.
 3. **Independent AIs judge at every step, and talk through the thread's records.** Each party reaches its result on its own target. It reads the records the others hand it as claims, never as verdicts, and leans on no other party's context. So one party's mistake does not pass through the next unread.
 4. **An inspection belongs to one commit.** Its verdict names the commit it read. It lapses once a commit that touches a file other than the closing records follows that commit. Anyone sees its state on the pull request.
@@ -81,7 +81,7 @@ A workflow is IADD only where these hold, whatever else it holds.
 
 | Party | Its part |
 |---|---|
-| the person | answers the routing and the questions at the outset, may speak at any point, and merges |
+| the person | answers the routing and the questions at the outset, may watch and step in at any point, reads when they choose the questions the AIs decided without waiting, and merges |
 | the orchestrator | the session that runs the work: it asks the person at the outset, verifies what each agent hands back, and takes the work to its end, the pull request or the branch the person asked for |
 | the framer | draws what the work is and how it is phased, before anybody builds it |
 | the crafter | builds each phase against the frame, and fixes what a round finds |
@@ -196,7 +196,7 @@ A round is one file, `trail/rounds/round-N.md`, holding what the proofer found. 
 - at most one `original:` line;
 - one `Verdict:` line, written exactly as `cleared`, `withheld reason: <the claim, its party, its coordinate>` or `undecided question: <the question the records do not answer>`.
 
-A product may add lines that name what else produced the verdict, and lists each one ([The invariants](#5-the-invariants-of-every-workflow), item 6). An undecided question is put to the person after the run, never during it ([The principles](#4-the-principles), item 1). Who answers it first, and where the answer is recorded, is each product's ([Products](#9-products)). The inspector then runs again at the new head and appends its block.
+A product may add lines that name what else produced the verdict, and lists each one ([The invariants](#5-the-invariants-of-every-workflow), item 6). An undecided question waits for the person at the end of its run, and holds no other work ([The principles](#4-the-principles), item 1). Who answers it first, and where the answer is recorded, is each product's ([Products](#9-products)). The inspector then runs again at the new head and appends its block.
 
 ### 8.6 The gate record
 
