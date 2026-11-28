@@ -13,7 +13,7 @@ This repository holds the method's source document, the principles every product
 | [`agentic`](https://github.com/MichaelYcJo/AgenticSeal) | a Claude Code plugin |
 | [Owlery](https://github.com/MichaelYcJo/owlery) | a desktop app's daemon |
 
-Each product defines its own workflow and records, and states how it follows the specification.
+Each product takes from the specification what serves it, and defines its own workflow and records.
 
 ## Documents
 
