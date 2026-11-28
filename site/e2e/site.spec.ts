@@ -46,6 +46,22 @@ for (const p of pages) {
       expect(await pastRightEdge(page)).toEqual([]);
     });
   }
+
+  // Phones held upright read the specification's tables as labelled rows;
+  // from 480px the tables keep their columns.
+  for (const [width, display] of [
+    [390, 'block'],
+    [479, 'block'],
+    [480, 'table'],
+  ] as const) {
+    test(`the specification's tables on ${p.path} show as ${display} at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 720 });
+      await page.goto(p.path);
+      const displays = await page.$$eval('.prose table', (all) => all.map((t) => getComputedStyle(t).display));
+      expect(displays.length).toBeGreaterThan(0);
+      expect([...new Set(displays)]).toEqual([display]);
+    });
+  }
 }
 
 // The chain scene's step duration as `tokens.css` sets it on `:root`,
