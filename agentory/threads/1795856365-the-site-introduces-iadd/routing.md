@@ -26,3 +26,4 @@ Rules the owner gave in this run's request, which bind every party:
 
 - `spec/` is the IADD specification and is not this repository's policy root. No party moves or edits it; a party that finds `spec/` needs a change names it in its hand-back, and the orchestrator puts it to the owner before anything changes there.
 - No party writes to the owlery repository or the AgenticSeal repository. The owner lifted this once on 2026-11-28, for the orchestrator to file MichaelYcJo/AgenticSeal#1677 from phase 1's finding on `agentic mutate`.
+- No file the work writes names another product, company's product or site as a reference for the site's look. The owner gave this on 2026-11-28, after the stack question, in answer to the line that named three product landing pages in issue #3, which the orchestrator then removed from the issue.
