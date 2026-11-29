@@ -344,6 +344,31 @@ for (const p of pages) {
     expect([...new Set(await cells.evaluateAll((all) => all.map((td) => getComputedStyle(td).display)))]).toEqual(['table-cell']);
   });
 
+  // At 900px and below each part drawn in two columns stands in one: its
+  // first two parts start at the same left edge, one above the other.
+  test(`at 390px each two-column part of ${p.path} stacks`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 900 });
+    await page.goto(p.path);
+    for (const parts of [
+      '#how .undo > *',
+      '#why .versus > *',
+      '#why .pair > .ctxbox',
+      '#why .reasons > li',
+      '#commit .commit-head, #commit .states, #commit .graph',
+      '#invariants .inv-grid > li',
+      '#invariants .plist > li',
+      '#products .prods > li',
+      '#faq .faq > *',
+    ]) {
+      const boxes = await page.locator(parts).evaluateAll((all) => all.map((el) => el.getBoundingClientRect()));
+      expect(boxes.length, parts).toBeGreaterThan(1);
+      for (const [a, b] of boxes.slice(1).map((box, i) => [boxes[i], box])) {
+        expect(Math.round(b.left), parts).toBe(Math.round(a.left));
+        expect(b.top, parts).toBeGreaterThanOrEqual(a.bottom - 1);
+      }
+    }
+  });
+
   test(`at 390px ${p.path} leaves out the reasons' bodies and the principles' sentences, and shows them at 1280px`, async ({
     page,
   }) => {

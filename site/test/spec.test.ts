@@ -567,6 +567,15 @@ describe('Why', () => {
       expect(why.reasons.length).toBeGreaterThan(1);
     });
 
+    it(`reads the ${lang} reasons from the sub-section, not from a list that stands before it`, () => {
+      const { reasons } = whyPart(lang);
+      const lead = whyPart(lang).heading.join('');
+      const before = sources[lang].replace(`**${lead}**`, `**${lead}**\n\n1. **An earlier list.** Its body.\n\nAfter the list.`);
+      expect(before).not.toBe(sources[lang]);
+      const read = whyPart(lang, parseSpec(before, files[lang])).reasons;
+      expect(read.map((r) => plain(r.body))).toEqual(reasons.map((r) => plain(r.body)));
+    });
+
     it(`fails the ${lang} heading where the specification drops or repeats its declared words`, () => {
       const lead = whyPart(lang).heading.join('');
       const dropped = sources[lang].replace(`**${lead}**`, `**${whyPart(lang).heading[0]}reworded.**`);
@@ -636,6 +645,8 @@ describe('the names row and the states', () => {
     const spec = parseSpec(table('| a | x |\n| a | y |'), 'spec/iadd.md');
     expect(() => rowOf(spec, 'a')).toThrow('spec/iadd.md: the row "a" matched 2 rows, and exactly one must match');
     expect(() => rowOf(spec, 'b')).toThrow('spec/iadd.md: the row "b" matched 0 rows, and exactly one must match');
+    // A header is not a row.
+    expect(() => rowOf(spec, 'Name')).toThrow('spec/iadd.md: the row "Name" matched 0 rows, and exactly one must match');
   });
 
   it('reads three states, each opened by an italic name and a colon', () => {
