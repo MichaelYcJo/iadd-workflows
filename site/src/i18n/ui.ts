@@ -363,7 +363,7 @@ export const ui: Record<Lang, Strings> = {
       strong: 'Every stage, from framing to inspection, is checked by someone who didn’t do it',
       after: ', and nothing stalls on a question. The merge is yours.',
     },
-    under: { before: 'Independent AI-Driven Development · runs today in ', after: '' },
+    under: { before: 'Runs today in ', after: '' },
     stats: [
       { value: '0', label: 'self-approvals' },
       { value: '1', label: 'batch of questions' },
@@ -833,7 +833,7 @@ export const ui: Record<Lang, Strings> = {
       strong: '설계부터 검수까지 모든 단계는 그 일을 하지 않은 쪽이 확인하고',
       after: ' 질문 때문에 작업이 멈추지 않습니다. 머지는 사람의 몫입니다.',
     },
-    under: { before: 'Independent AI-Driven Development · 지금 ', after: '에서 쓸 수 있습니다' },
+    under: { before: '지금 ', after: '에서 쓸 수 있습니다' },
     stats: [
       { value: '0', label: '셀프 승인' },
       { value: '1', label: '질문은 처음 한 번' },
