@@ -24,6 +24,7 @@ import {
   type Lang,
 } from '../src/lib/spec';
 import {
+  asksPart,
   differsPart,
   headings,
   howPart,
@@ -566,6 +567,20 @@ describe('Why', () => {
       );
       const twice = sources[lang].replace(`**${lead}**`, `**${lead} ${tones.why[lang]}**`);
       expect(() => whyPart(lang, parseSpec(twice, files[lang]))).toThrow('which the line holds 2 times');
+    });
+  }
+});
+
+describe('Your part', () => {
+  for (const lang of langs) {
+    // The section's own copy restates the sub-section, and reads its heading
+    // for the link's anchor alone.
+    it(`links the ${lang} sub-section on what IADD asks of the person, in the file of its language`, () => {
+      const { section: found } = asksPart(lang);
+      expect(found).toEqual(section(lang, headings.asks[lang]));
+      expect(found.number).toBeNull();
+      expect(anchors(lang).has(found.anchor)).toBe(true);
+      expect(found.href).toBe(`${base}${files[lang].replace('spec/', '')}#${found.anchor}`);
     });
   }
 });

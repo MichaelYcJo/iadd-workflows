@@ -36,7 +36,15 @@ const t = ui[lang].faq;
         t.items.map((item, i) => (
           <details open={i === 0}>
             <summary>{item.q}</summary>
-            <p>{item.a}</p>
+            <p>
+              {item.a}
+              {item.yourPart && (
+                <>
+                  <a href="#your-part">{item.yourPart.text}</a>
+                  {item.yourPart.after}
+                </>
+              )}
+            </p>
           </details>
         ))
       }

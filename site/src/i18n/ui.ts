@@ -69,6 +69,20 @@ export interface Strings {
   stripSpec: string;
   how: How;
   why: Why;
+  // Your part, after Why: an own heading in two tones, and a body that says
+  // what the person's part becomes: a line beside the heading, each part
+  // with its title, and how the part grows.
+  yourPart: {
+    nav: string;
+    eyebrow: string;
+    heading: [string, string];
+    body: {
+      intro: string;
+      parts: { title: string; text: string }[];
+      grows: { lead: string; text: string };
+    };
+    specLink: string;
+  };
   commit: Commit;
   differs: Head;
   invariants: Counted & { keyChip: string };
@@ -276,7 +290,9 @@ export interface Faq {
   // The sub-line: `before`, a link to each file of the specification by its
   // language's name, joined by `between`, then `after`.
   sub: { before: string; between: string; after: string };
-  items: { q: string; a: string }[];
+  // An answer that points to Your part in place of restating it ends in a
+  // link to the section: `yourPart.text`, then `yourPart.after`.
+  items: { q: string; a: string; yourPart?: { text: string; after: string } }[];
 }
 
 // The illustrative run's commit. It names no commit of this repository.
@@ -651,6 +667,28 @@ export const ui: Record<Lang, Strings> = {
       },
       gap: ['no shared context', 'records', 'the tree at a commit'],
     },
+    yourPart: {
+      nav: 'Your part',
+      eyebrow: 'Your part',
+      heading: ['AI takes what it does better. ', 'You get better at handing it over.'],
+      body: {
+        intro: 'Handing the work over doesn’t shrink your part. It moves to two places: what every session starts from, and the one call no session makes.',
+        parts: [
+          { title: 'The issue', text: 'What you want and why, written for a session that has none of your context.' },
+          { title: 'The answers up front', text: 'One batch, one sitting. What you settle there, no session has to guess at later.' },
+          {
+            title: 'The source documents',
+            text: 'Your policy and your rules. Every call in the run rests on them, so the sharper they are, the better each run lands.',
+          },
+          { title: 'The merge', text: 'The records and the inspection are in front of you. Whether it merges is your call.' },
+        ],
+        grows: {
+          lead: 'It grows with what you learn.',
+          text: 'A sharper issue, guidance a session can act on, a closer read of what a run left behind: each one is learned. Keep learning, and what you hand over comes back better.',
+        },
+      },
+      specLink: 'What the specification asks of you',
+    },
     commit: {
       nav: 'One commit',
       eyebrow: 'One commit',
@@ -751,7 +789,8 @@ export const ui: Record<Lang, Strings> = {
         },
         {
           q: 'If an AI gives the final verdict, what is left for me?',
-          a: 'The merge, and what every judgment stands on: the issue, your answers at the outset, and the policy and rules the run is held to. Those set the quality of the whole run. Your part moves there; it does not get smaller.',
+          a: 'The merge, which no session makes for you, and more: see ',
+          yourPart: { text: 'Your part', after: '.' },
         },
         {
           q: 'Can the inspector fix what it finds?',
@@ -1096,6 +1135,28 @@ export const ui: Record<Lang, Strings> = {
       },
       gap: ['맥락 공유 없음', '기록', '커밋 하나의 트리'],
     },
+    yourPart: {
+      nav: '사람의 몫',
+      eyebrow: '사람의 몫',
+      heading: ['AI에게는 더 잘하는 일을, ', '사람은 더 잘 맡기는 법을.'],
+      body: {
+        intro: '일을 맡긴다고 사람의 몫이 줄지는 않습니다. 그 몫은 두 곳으로 옮겨 갑니다. 하나는 모든 세션이 출발점으로 삼는 것이고, 다른 하나는 어떤 세션도 대신 내리지 않는 마지막 결정입니다.',
+        parts: [
+          { title: '이슈', text: '무엇을 왜 원하는지, 사람의 맥락을 전혀 모르는 세션이 읽어도 알 수 있게 적습니다.' },
+          { title: '처음의 답', text: '질문은 한 번에 모아서 한자리에서 답합니다. 여기서 정해 둔 것은 뒤에 오는 어느 세션도 짐작하지 않아도 됩니다.' },
+          {
+            title: '원천 문서',
+            text: '실행 안의 판단은 모두 정책과 규칙 위에서 내려집니다. 그 문서를 단단하게 써 둘수록 모든 실행이 나아집니다.',
+          },
+          { title: '머지', text: '기록과 검수가 눈앞에 놓여 있습니다. 머지할지 말지는 사람이 정합니다.' },
+        ],
+        grows: {
+          lead: '이 몫은 배우는 만큼 넓어집니다.',
+          text: '더 또렷한 이슈, 세션이 그대로 따를 수 있는 가이드, 실행이 남긴 것을 정확히 읽어 내는 눈. 모두 배워서 얻는 것입니다. 배우기를 멈추지 않으면, 맡긴 일은 더 나아져서 돌아옵니다.',
+        },
+      },
+      specLink: '명세에서 사람의 몫 보기',
+    },
     commit: {
       nav: '커밋 하나',
       eyebrow: '커밋 하나',
@@ -1196,7 +1257,8 @@ export const ui: Record<Lang, Strings> = {
         },
         {
           q: '마지막 판정을 AI가 내린다면, 사람에게는 무엇이 남나요?',
-          a: '머지, 그리고 모든 판단이 기대는 것들입니다. 이슈, 처음에 한 답, 실행이 따르는 정책과 규칙이 실행 전체의 질을 정합니다. 사람의 일은 줄지 않고 그쪽으로 옮겨 갑니다.',
+          a: '머지가 남습니다. 어떤 세션도 대신해 주지 않습니다. 나머지는 ',
+          yourPart: { text: '사람의 몫', after: '에서 볼 수 있습니다.' },
         },
         {
           q: '검수자가 찾은 것을 직접 고칠 수 있나요?',

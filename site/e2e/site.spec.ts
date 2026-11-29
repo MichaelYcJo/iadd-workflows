@@ -308,6 +308,61 @@ for (const p of pages) {
     expect(unbalanced).toEqual([]);
   });
 
+  // Your part is a section of its own, directly after Why and at the weight
+  // of the other main sections. The navigation links it between Why and One
+  // commit, and the FAQ's answer on what is left for the person links it in
+  // place of restating it.
+  test(`Your part on ${p.path} follows Why at its weight, is linked from the navigation between Why and One commit, and from the FAQ`, async ({
+    page,
+  }) => {
+    await page.goto(p.path);
+    const t = ui[p.lang as Lang].yourPart;
+    const order = await page.locator('main > section[id]').evaluateAll((all) => all.map((s) => s.id));
+    expect(order[order.indexOf('why') + 1]).toBe('your-part');
+    const nav = await page.locator('.nav-links a').evaluateAll((all) => all.map((a) => a.getAttribute('href')));
+    const why = nav.indexOf('#why');
+    expect(nav.slice(why, why + 3)).toEqual(['#why', '#your-part', '#commit']);
+    await expect(page.locator('.nav-links a[href="#your-part"]')).toHaveText(t.nav);
+    const heading = page.locator('#your-part-heading');
+    await expect(heading).toHaveText(t.heading.join(''));
+    await expect(heading.locator('.soft')).toHaveText(t.heading[1]);
+    const style = (selector: string) =>
+      page.locator(selector).evaluate((el) => {
+        const s = getComputedStyle(el);
+        return [s.paddingTop, s.paddingBottom, s.fontSize];
+      });
+    expect(await style('#your-part')).toEqual(await style('#why'));
+    expect(await style('#your-part-heading')).toEqual(await style('#why-heading'));
+    const parts = page.locator('#your-part .yours li');
+    await expect(parts).toHaveCount(t.body.parts.length);
+    for (const [k, part] of t.body.parts.entries()) {
+      await expect(parts.nth(k).locator('h3')).toHaveText(part.title);
+      await expect(parts.nth(k).locator('p')).toHaveText(part.text);
+    }
+    await expect(page.locator('#your-part .grows')).toHaveText(`${t.body.grows.lead} ${t.body.grows.text}`);
+    await expect(page.locator('#your-part .more')).toHaveAttribute(
+      'href',
+      p.lang === 'ko' ? /\/spec\/iadd\.ko\.md#.+$/ : /\/spec\/iadd\.md#.+$/,
+    );
+    await expect(page.locator('#faq a[href="#your-part"]')).toHaveCount(1);
+  });
+
+  // From the width where the navigation shows its links up to the one where
+  // the hero stacks, every label of the navigation keeps to one line and
+  // nothing ends past the right edge.
+  for (const width of [901, 1000, 1080]) {
+    test(`at ${width}px the navigation on ${p.path} keeps each label on one line`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 720 });
+      await page.goto(p.path);
+      await expect(page.locator('.nav-links')).toBeVisible();
+      const broken = await page
+        .locator('.nav-links a, .nav-right > a')
+        .evaluateAll((all) => all.filter((a) => a.getClientRects().length > 1).map((a) => a.textContent?.trim()));
+      expect(broken).toEqual([]);
+      expect(await pastRightEdge(page)).toEqual([]);
+    });
+  }
+
   // At phone width the hero's card keeps its title, its sessions in one row,
   // its checks and its merge row, and leaves out its row for the outset.
   test(`the hero's card on ${p.path} is shortened at 390px and whole at 1280px`, async ({ page }) => {

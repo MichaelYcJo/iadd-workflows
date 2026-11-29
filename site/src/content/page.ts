@@ -48,6 +48,8 @@ export const headings = {
   why: { en: 'Why', ko: '왜' },
   // Why: the reasons, the items of the section's first sub-section.
   reasons: { en: 'Why independent AIs, not one', ko: '왜 하나의 AI가 아니라 독립된 AI들인가' },
+  // Your part: the sub-section it restates in own copy and links.
+  asks: { en: 'What IADD asks of the person', ko: 'IADD가 사람에게 바라는 것' },
   // How IADD differs: the table and the paragraph before it.
   differs: { en: 'How IADD differs', ko: 'IADD는 무엇이 다른가' },
   // The principles, and principle 1's lead in How it works.
@@ -194,6 +196,13 @@ export function whyPart(lang: Lang, spec: Spec = specOf(lang)): WhyPart {
   const heading = tonesOf(leadOf(section.nodes, spec.file), tones.why[lang], spec.file, 'why');
   const reasons = itemsOf(findSection(spec, headings.reasons[lang]).nodes, spec.file);
   return { section, heading, reasons };
+}
+
+// Your part: the sub-section of *Why* on what IADD asks of the person,
+// which the section links. The section's text is own copy, so the part
+// reads the heading for the link's anchor alone.
+export function asksPart(lang: Lang, spec: Spec = specOf(lang)): { section: Section } {
+  return { section: located(spec, lang, headings.asks[lang]) };
 }
 
 export interface DiffersPart {
