@@ -486,6 +486,8 @@ describe('the first sentence of an item', () => {
     '',
     '   A second paragraph.',
     '',
+    '5. **Five.** Runs on.`x` past a stop that touches code. Then more.',
+    '',
   ].join('\n');
   const items = () => {
     const spec = parseSpec(list, 'spec/iadd.md');
@@ -494,6 +496,8 @@ describe('the first sentence of an item', () => {
 
   it('cuts the body at its first full stop that ends a sentence, with inline code kept', () => {
     expect(inline('en', items()[0].first)).toBe('Costs 2.5 units, kept <code>a.b</code> whole.');
+    // A full stop with no space after it, before the next node, ends nothing.
+    expect(inline('en', items()[4].first)).toBe('Runs on.<code>x</code> past a stop that touches code.');
   });
 
   it('takes the whole opening paragraph where it holds no full stop, and nothing where the item holds no body', () => {
