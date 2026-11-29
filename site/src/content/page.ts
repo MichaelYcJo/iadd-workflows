@@ -91,7 +91,7 @@ export const stations: Record<Lang, Station[]> = {
     { kind: 'ai', steps: ['review rounds ⇄ fixes'] },
     { kind: 'script', steps: ['checks'] },
     { kind: 'ai', steps: ['inspection'] },
-    { kind: 'you', steps: ['pull request, or the branch', 'the person merges'] },
+    { kind: 'you', steps: ['pull request, or the branch', 'the person merges, or a party merges where the person delegated it'] },
   ],
   ko: [
     { kind: 'you', steps: ['이슈', '라우팅'] },
@@ -100,7 +100,7 @@ export const stations: Record<Lang, Station[]> = {
     { kind: 'ai', steps: ['리뷰 라운드 ⇄ 수정'] },
     { kind: 'script', steps: ['검사'] },
     { kind: 'ai', steps: ['검수'] },
-    { kind: 'you', steps: ['PR 또는 브랜치', '사람이 머지'] },
+    { kind: 'you', steps: ['PR 또는 브랜치', '사람이 머지하거나, 사람이 위임한 곳에서는 workflow의 쪽이 머지'] },
   ],
 };
 
