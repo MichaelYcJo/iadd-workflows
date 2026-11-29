@@ -35,7 +35,9 @@ export interface Strings {
   readSpecShort: string;
   readSpec: string;
   viewOnGithub: string;
-  // The hero.
+  // The hero. Its headline, in its two tones, is the final call to
+  // action's too.
+  headline: [string, string];
   pillTag: string;
   lede: { before: string; strong: string; after: string };
   // The line under the hero's buttons: `under.before`, each product's name
@@ -334,6 +336,7 @@ export const ui: Record<Lang, Strings> = {
     readSpecShort: 'Read the spec',
     readSpec: 'Read the specification',
     viewOnGithub: 'View on GitHub',
+    headline: ['Hand it over. ', 'Independent AI sessions take it to the PR.'],
     pillTag: 'A method, not a tool',
     lede: {
       before: 'IADD is a way to build software with AI. ',
@@ -780,6 +783,7 @@ export const ui: Record<Lang, Strings> = {
     readSpecShort: '명세 읽기',
     readSpec: '명세 읽기',
     viewOnGithub: 'GitHub에서 보기',
+    headline: ['이슈를 맡기면, ', '서로 독립된 AI가 PR까지 완주합니다.'],
     pillTag: '도구가 아니라 방법',
     lede: {
       before: 'IADD는 AI와 함께 소프트웨어를 만드는 방법입니다. 변경마다 ',

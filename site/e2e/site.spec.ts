@@ -1,4 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
+import { ui } from '../src/i18n/ui';
+import type { Lang } from '../src/lib/spec';
 
 const site = 'https://iadd.akmaios.com';
 
@@ -281,6 +283,17 @@ for (const p of pages) {
       expect.arrayContaining(['Geist Mono Variable', 'Geist Variable', 'Pretendard Variable']),
     );
     expect(elsewhere).toEqual([]);
+  });
+
+  // The hero's headline is the site's own copy, in its two tones, and the
+  // final call to action repeats it.
+  test(`the hero and the final call to action on ${p.path} draw the own headline in its two tones`, async ({ page }) => {
+    await page.goto(p.path);
+    const [first, second] = ui[p.lang as Lang].headline;
+    for (const heading of [page.locator('#hero-heading'), page.locator('#final-heading')]) {
+      await expect(heading).toHaveText(first + second);
+      await expect(heading.locator('.soft')).toHaveText(second);
+    }
   });
 
   // At phone width the hero's card keeps its title, its sessions in one row,

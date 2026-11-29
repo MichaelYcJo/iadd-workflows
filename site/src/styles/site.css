@@ -331,13 +331,6 @@ a:hover > .arrow {
   letter-spacing: -0.05em;
 }
 
-/* The headline is the rest of the specification's line, which opens in
- * lower case; the page raises its first letter. */
-.hero h1::first-letter,
-.final h2::first-letter {
-  text-transform: uppercase;
-}
-
 .hero h1 .soft,
 .final h2 .soft {
   display: block;

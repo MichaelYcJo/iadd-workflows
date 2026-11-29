@@ -35,7 +35,7 @@ type Text = Record<Lang, string>;
 
 // The heading each part reads, in each language.
 export const headings = {
-  // The hero, the final call to action, the footer and the page's title.
+  // The hero's pill, the footer, and the page's title and description.
   line: { en: 'What IADD is', ko: 'IADD란' },
   // The stat row counts its items, and the invariants section reads them.
   invariants: { en: 'The invariants of every workflow', ko: '모든 workflow의 불변식' },
@@ -56,7 +56,6 @@ export const headings = {
 
 // Where the second tone of a two-tone line begins.
 export const tones = {
-  line: { en: 'its own work.', ko: '자기 작업을 스스로 승인하지 않는다.' },
   why: { en: 'has approved its own work.', ko: '자기 작업을 스스로 승인한 것입니다.' },
 } satisfies Record<string, Text>;
 
@@ -122,12 +121,10 @@ export interface LinePart {
   lead: string;
   // The name before the italic line's colon, as the hero's pill.
   name: string;
-  // The claim after it, as the headline, in its two tones.
-  claim: [string, string];
 }
 
-// The first paragraph of *What IADD is*, the line the hero, the final call to
-// action, the footer and the page's title read.
+// The first paragraph of *What IADD is*, the line the hero's pill, the
+// footer, and the page's title and description read.
 export function linePart(lang: Lang, spec: Spec = specOf(lang)): LinePart {
   const heading = headings.line[lang];
   const section = located(spec, lang, heading);
@@ -137,7 +134,7 @@ export function linePart(lang: Lang, spec: Spec = specOf(lang)): LinePart {
     heading,
     section.nodes.filter((n): n is Paragraph => n.type === 'paragraph').slice(0, 1),
   );
-  const { name, claim } = lineOf([paragraph], spec.file);
+  const { name } = lineOf([paragraph], spec.file);
   const strong = paragraph.children.find((n) => n.type === 'strong');
   const text = plain([paragraph]);
   return {
@@ -145,7 +142,6 @@ export function linePart(lang: Lang, spec: Spec = specOf(lang)): LinePart {
     text,
     lead: (strong ? plain([strong]) : text).replace(/\.$/, ''),
     name,
-    claim: tonesOf(claim, tones.line[lang], spec.file, 'line'),
   };
 }
 

@@ -205,25 +205,16 @@ describe('the line', () => {
   });
 
   for (const lang of langs) {
-    it(`reads the ${lang} line: a name, and a claim in two tones that end with the declared words`, () => {
+    it(`reads the ${lang} line: its paragraph as plain text, its lead, and the name before its colon`, () => {
       const line = linePart(lang);
       expect(line.name.length).toBeGreaterThan(0);
       expect(line.name).not.toContain(':');
-      expect(line.claim[1]).toBe(tones.line[lang]);
-      expect(line.claim[0].length).toBeGreaterThan(0);
-      expect(line.text).toContain(`${line.name}: ${line.claim.join('')}`);
+      expect(line.text).toContain(`${line.name}: `);
       expect(line.text.startsWith(line.lead)).toBe(true);
       expect(line.text).not.toMatch(/[*_<>]/);
       expect(line.section).toEqual(section(lang, headings.line[lang]));
     });
   }
-
-  it('shows the changed claim where the specification rewrites it', () => {
-    const { name, claim } = linePart('en');
-    const changed = enSource.replace(`*${name}: ${claim.join('')}*`, `*${name}: a rewritten claim of ${tones.line.en}*`);
-    expect(changed).not.toBe(enSource);
-    expect(linePart('en', parseSpec(changed, 'spec/iadd.md')).claim).toEqual(['a rewritten claim of ', tones.line.en]);
-  });
 
   it('throws where the line’s section holds no paragraph, naming the file, the heading and the part', () => {
     const heading = headings.line.ko;
@@ -248,20 +239,6 @@ describe('the two tones', () => {
       'spec/iadd.ko.md: the part "line" splits its line at “a b”, which the line holds 2 times, and exactly once is needed',
     );
   });
-
-  for (const lang of langs) {
-    it(`fails the ${lang} line where the specification drops or repeats its declared words`, () => {
-      const { name, claim } = linePart(lang);
-      const whole = claim.join('');
-      const dropped = sources[lang].replace(`*${name}: ${whole}*`, `*${name}: ${claim[0]}reworded.*`);
-      expect(dropped).not.toBe(sources[lang]);
-      expect(() => linePart(lang, parseSpec(dropped, files[lang]))).toThrow(
-        `${files[lang]}: the part "line" splits its line at “${tones.line[lang]}”, which the line holds 0 times`,
-      );
-      const twice = sources[lang].replace(`*${name}: ${whole}*`, `*${name}: ${whole} ${tones.line[lang]}*`);
-      expect(() => linePart(lang, parseSpec(twice, files[lang]))).toThrow('which the line holds 2 times');
-    });
-  }
 });
 
 describe('the counts', () => {
