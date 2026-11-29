@@ -2,7 +2,7 @@
 
 The orchestrator's picks, which override the deck below where they differ (2026-11-29):
 
-- The hero headline is own copy in both languages: English [Hand it over. | Independent AI sessions take it to the PR.]; Korean [이슈를 맡기면, | 서로 독립된 AI가 PR까지 완주합니다.]. The deck's English option A runs to 61 characters, about five lines at 390px, so it is shortened; *sessions* keeps §1's sense of *independent*, of one another, which a bare *Independent AI* loses (an AI acting on its own, which §1 denies). Where a row of section 2 or section 1 differs from these picks (the `headline` key's wording, the final call read from §1, `tones.line` kept), the picks govern.
+- The hero headline is own copy in both languages: English [Hand it over. | Separate AI sessions take it to a PR.]; Korean [이슈를 맡기면, | 서로 독립된 AI가 PR까지 완주합니다.]. The deck's English option A runs to 61 characters, about five lines at 390px, so it is shortened; *sessions* keeps §1's sense of *independent*, of one another, which a bare *Independent AI* loses (an AI acting on its own, which §1 denies). Where a row of section 2 or section 1 differs from these picks (the `headline` key's wording, the final call read from §1, `tones.line` kept), the picks govern.
 - The final call to action repeats the hero headline in both languages, so the page makes one promise top and bottom; the specification's line stays read in the pill (*Zero Self-Approval*), the page title, the meta description and the footer.
 - A section *Your part* / *사람의 몫* follows *Why* (`frame/plan.md` *Judgments of the run*, the row on the person's part): heading English [AI takes what it does better. | You get better at handing it over.], Korean [AI에게는 더 잘하는 일을, | 사람은 더 잘 맡기는 법을.]; its body is written by the build under Scope item 5's test; `faq.items[3].a` is shortened to the merge and a link to the section, in place of the deck's *keep*.
 - Every other row of section 2 is taken as written, and section 3's compromises stand.
@@ -11,7 +11,7 @@ The orchestrator's picks, which override the deck below where they differ (2026-
 
 # IADD landing page: copy deck
 
-Source of the current strings: `site/src/i18n/ui.ts` in `/Users/yc/Documents/GitHub/iadd-workflows-feat-3`, read whole, with `spec/iadd.md` and `spec/iadd.ko.md`. Nothing in the repository was edited.
+Source of the current strings: `site/src/i18n/ui.ts` at `0f936bd`, read whole, with `spec/iadd.md` and `spec/iadd.ko.md`. Nothing in the repository was edited.
 
 Direction: lead with the outcome (hand the work over, independent AI sessions take it to a pull request, the person merges). Zero Self-Approval becomes the rule that explains the outcome, not the hook.
 
