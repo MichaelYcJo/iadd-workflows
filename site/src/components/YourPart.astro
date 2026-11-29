@@ -1,0 +1,47 @@
+---
+// Your part: an own heading in two tones, the own body that says what the
+// person's part becomes, part by part, and how it grows, and a link to the
+// sub-section of *Why* it restates. The page reads that sub-section's
+// heading for the link's anchor alone, and shows none of its text.
+import { asksPart } from '../content/page';
+import { ui } from '../i18n/ui';
+import type { Lang } from '../lib/spec';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = ui[lang].yourPart;
+const { section } = asksPart(lang);
+const number = (n: number) => String(n).padStart(2, '0');
+---
+
+<section class="section" id="your-part" aria-labelledby="your-part-heading">
+  <div class="wrap">
+    <div class="head rv">
+      <div>
+        <p class="eyebrow">{t.eyebrow}</p>
+        <h2 id="your-part-heading">{t.heading[0]}<span class="soft">{t.heading[1]}</span></h2>
+      </div>
+      <div>
+        <p class="sub">{t.body.intro}</p>
+        <a class="more" href={section.href} hreflang={lang}>{t.specLink} <span class="arrow" aria-hidden="true">→</span></a>
+      </div>
+    </div>
+    <ol class="yours rv">
+      {
+        t.body.parts.map((part, i) => (
+          <li>
+            <span class="n" aria-hidden="true">
+              {number(i + 1)}
+            </span>
+            <h3>{part.title}</h3>
+            <p>{part.text}</p>
+          </li>
+        ))
+      }
+    </ol>
+    <p class="grows rv"><b>{t.body.grows.lead}</b> {t.body.grows.text}</p>
+  </div>
+</section>

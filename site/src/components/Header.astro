@@ -1,0 +1,63 @@
+---
+// The sticky navigation: the logo, a link to each section the page draws,
+// the language switch, the repository, and the specification in the page's
+// language.
+import { homePath, ui } from '../i18n/ui';
+import { langs, specHref, type Lang } from '../lib/spec';
+import Logo from './Logo.astro';
+
+export interface NavLink {
+  id: string;
+  label: string;
+}
+
+interface Props {
+  lang: Lang;
+  // The page's own sections, in order. The 404 page has none.
+  sections?: NavLink[];
+  // The home page's language, which the switch marks as current. The 404
+  // page is neither home page.
+  current?: Lang;
+  logoHref: string;
+}
+
+const { lang, sections = [], current, logoHref } = Astro.props;
+const t = ui[lang];
+---
+
+<a class="skip-link" href="#main">{t.skipToContent}</a>
+<nav class="nav" aria-label={t.primaryNav}>
+  <div class="wrap">
+    <Logo href={logoHref} />
+    {
+      sections.length > 0 && (
+        <ul class="nav-links">
+          {sections.map((s) => (
+            <li>
+              <a href={`#${s.id}`}>{s.label}</a>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+    <div class="nav-right">
+      <div class="lang" role="group" aria-label={t.switchLanguage}>
+        {
+          langs.map((l) => (
+            <a
+              href={homePath[l]}
+              lang={l}
+              hreflang={l}
+              aria-current={l === current ? 'page' : undefined}
+              data-lang-switch={current !== undefined && l !== current ? '' : undefined}
+            >
+              {ui[l].languageShort}
+            </a>
+          ))
+        }
+      </div>
+      <a class="gh" href="https://github.com/MichaelYcJo/iadd-workflows">{t.github}</a>
+      <a class="btn btn-sm btn-primary" href={specHref(lang)} hreflang={lang}>{t.readSpecShort}</a>
+    </div>
+  </div>
+</nav>

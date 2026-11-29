@@ -1,0 +1,18 @@
+---
+// The mark beside the word IADD, drawn for the eye: the word is the link's
+// name, so the mark is hidden from assistive technology.
+interface Props {
+  href: string;
+}
+
+const { href } = Astro.props;
+---
+
+<a class="logo" href={href}>
+  <svg class="mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+    <rect class="mark-tile" x=".5" y=".5" width="23" height="23" rx="6.5"></rect>
+    <circle class="mark-open" cx="8" cy="12" r="2.6"></circle>
+    <circle class="mark-full" cx="16" cy="12" r="2.6"></circle>
+    <path class="mark-rule" d="M12 5v14"></path>
+  </svg>IADD</a
+>

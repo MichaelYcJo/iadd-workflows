@@ -1,0 +1,61 @@
+---
+// The final call to action: the outcome line as its heading, in its two tones, the
+// own buttons, and a list that leads to both files of the specification and
+// then to each product with its harness.
+import { productsPart } from '../content/page';
+import { ui } from '../i18n/ui';
+import { langs, specHref, type Lang } from '../lib/spec';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = ui[lang];
+const { products } = productsPart(lang);
+const number = (n: number) => String(n).padStart(2, '0');
+---
+
+<section class="final" aria-labelledby="final-heading">
+  <div class="wrap">
+    <div class="rv">
+      <h2 id="final-heading">{t.headline[0]}<span class="soft">{t.headline[1]}</span></h2>
+      <div class="cta">
+        <a class="btn btn-primary" href={specHref(lang)} hreflang={lang}>{t.readSpec}</a>
+        <a class="btn btn-ghost" href="https://github.com/MichaelYcJo/iadd-workflows">{t.viewOnGithub}</a>
+      </div>
+    </div>
+    <ol class="rv">
+      <li>
+        <span class="n" aria-hidden="true">{number(1)}</span>
+        <a class="go" href={specHref(lang)} hreflang={lang}>{t.finalRead}</a>
+        <small
+          >{t.finalReadNote} ·{' '}
+          {
+            langs.map((l, i) => (
+              <>
+                {i > 0 && ' / '}
+                <a href={specHref(l)} hreflang={l} lang={l}>
+                  {ui[l].languageShort}
+                </a>
+              </>
+            ))
+          }
+        </small>
+      </li>
+      {
+        products.map((p, i) => (
+          <li>
+            <span class="n" aria-hidden="true">
+              {number(i + 2)}
+            </span>
+            <a class="go" href={p.href}>
+              {p.name}
+            </a>
+            <small>{p.harness}</small>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
