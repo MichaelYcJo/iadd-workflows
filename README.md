@@ -2,7 +2,7 @@
 
 *English · [한국어](./README.ko.md)*
 
-**IADD, Independent AI-Driven Development.** *Zero Self-Approval: no AI approves its own work.* Independent AIs frame, build, review and inspect a piece of work, each judging work it did not do and talking through the records they leave. No question holds the work: the AI asks the person once at the outset, and after that decides, records and goes on, while the person may watch and step in at any point. An AI that built none of the work decides the final verdict, bound to one commit and shown as a pull request check, and a person merges on it.
+**IADD, Independent AI-Driven Development.** *Zero Self-Approval: no AI approves its own work.* Independent AIs frame, build, review and inspect a piece of work, each judging work it did not do and talking through the records they leave. No question holds the work: the AI asks the person once at the outset, and after that decides, records and goes on, while the person may watch and step in at any point. An AI that built none of the work decides the final verdict, bound to one commit and shown as a pull request check, and a person merges on it, or hands over in advance the merge into a branch that gathers work, such as a release branch.
 
 This repository holds the method's source document, the principles every product built on IADD follows. It holds no product, and links each one.
 

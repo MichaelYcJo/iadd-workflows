@@ -17,7 +17,7 @@ An independent AI is a separate session that starts from the records, not one se
 ### The parts, in order
 
 ```
-issue ─▶ routing ─▶ frame ─▶ build ─▶ review rounds ⇄ fixes ─▶ checks ─▶ inspection ─▶ pull request, or the branch ─▶ the person merges
+issue ─▶ routing ─▶ frame ─▶ build ─▶ review rounds ⇄ fixes ─▶ checks ─▶ inspection ─▶ pull request, or the branch ─▶ the person merges, or a party merges where the person delegated it
             ▲                                                                                              
             └─ the person answers once, here, and may step in at any later point
 ```
@@ -44,7 +44,7 @@ Compared on 2026-11-28 with three definitions of Agent Driven Development (agent
 
 | | ADD (the three definitions) | AI-DLC | IADD |
 |---|---|---|---|
-| When the person judges | on the result | at the stages' approval gates, which an autonomous Construction run removes for its Units | once at the outset; may step in at any point, and no question waits on them; merges on the inspection |
+| When the person judges | on the result | at the stages' approval gates, which an autonomous Construction run removes for its Units | once at the outset; may step in at any point, and no question waits on them; merges on the inspection, or delegates the merge into a branch that gathers work |
 | Who judges the AI's work | the person, or the agent that built it | a separate reviewer agent, whose findings support the person's approval | at every step, an AI that did not do that step's work |
 | The final verdict | the person's, or the builder's own | the person's | an AI's that built none of the work |
 | What the verdict is bound to | not compared | artifact hashes and AI-DLC's own audit trail | one commit, shown as a pull request check |
@@ -75,13 +75,13 @@ A workflow is IADD only where these hold, whatever else it holds.
 4. **The links no party skips are held by a mechanism.** A rule that only asks a party to keep a link is guidance, not an invariant.
 5. **The checks the workflow declares pass at the inspected commit.** Their passing runs stand in the thread's records.
 6. **The inspection names what produced it.** Its record names the commit it read and its base. Each product states what else its record names of what produced the verdict, such as the sessions that built the work, the session that inspected it and its model, and lists each line it adds ([Products](#8-products)).
-7. **No pull request without a cleared inspection, and a person merges.** The verdict shows as a pull request check. No party of the workflow merges.
+7. **No pull request without a cleared inspection, and a person merges or hands the merge over in advance.** The verdict shows as a pull request check. At the outset a person may delegate the merge into a branch that gathers work, such as a release branch; a party of the workflow then merges only a pull request whose inspection cleared at its head. The merge that makes a release stays the person's, and no party merges where the person delegated nothing.
 
 ## 6. The parties
 
 | Party | Its part |
 |---|---|
-| the person | answers the routing and the questions at the outset, may watch and step in at any point, reads when they choose the questions the AIs decided without waiting, and merges |
+| the person | answers the routing and the questions at the outset, may watch and step in at any point, reads when they choose the questions the AIs decided without waiting, and merges, or delegates at the outset the merge into a branch that gathers work |
 | the orchestrator | the session that runs the work: it asks the person at the outset, verifies what each agent hands back, and takes the work to its end, the pull request or the branch the person asked for |
 | the framer | draws what the work is and how it is phased, before anybody builds it |
 | the crafter | builds each phase against the frame, and fixes what a round finds |
