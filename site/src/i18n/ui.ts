@@ -3,7 +3,9 @@
 // draws as illustration: the hero's pull request, How it works' run, Why's
 // two panels and One commit's graph. A line that says what IADD is or does
 // restates the specification as merged into this branch and copies no
-// sentence of it.
+// sentence of it. Nor does it keep a sentence's clause order with no more
+// than two content words changed, or repeat one of its clauses of five
+// words or more: it says the thing in a structure of its own.
 // No string states how many items the specification holds: the page counts
 // them and writes the number through `count`. No string names a version.
 // The Korean object is written as Korean is written, and keeps record
@@ -367,7 +369,7 @@ export const ui: Record<Lang, Strings> = {
         { name: 'inspection', state: `cleared @ ${hash}`, key: true },
       ],
       merge: 'Merge pull request',
-      mine: 'No agent of the run merges. This one is yours.',
+      mine: "The run's agents stop here. This one is yours.",
     },
     stripLead: (n) => `Built on IADD today: ${count('en', n)} ${n === 1 ? 'product' : 'products'}`,
     stripSpec: 'The specification is open on GitHub',
@@ -585,7 +587,7 @@ export const ui: Record<Lang, Strings> = {
       pause: 'Pause',
       play: 'Play',
       undo: {
-        after: 'IADD undoes rather than waits.',
+        after: 'Reversing a choice costs less than waiting on one.',
         paragraphs: [
           {
             lead: 'A later question is decided, not parked.',
@@ -593,7 +595,7 @@ export const ui: Record<Lang, Strings> = {
           },
           {
             lead: 'Nothing stops. One kind of action waits.',
-            text: ' A choice that would be hard to undo is not put off either: the AI takes the option easiest to reverse and flags it for you to read before you merge. Only actions that leave your machine wait for you: deploying, publishing, writing to an outside service, sending a message, pushing to a branch you merge. The AI gets each one ready and leaves it in your hands, and the work carries on to its pull request.',
+            text: ' A choice that would be hard to undo is not put off either: the AI takes the option easiest to reverse and flags it for you to read before you merge. Only actions that leave your machine wait for you: deploying, publishing, writing to an outside service, sending a message, pushing to a branch you merge. Each is set up for you to carry out yourself, while the rest of the work goes ahead to its pull request.',
           },
         ],
       },
@@ -719,7 +721,7 @@ export const ui: Record<Lang, Strings> = {
     products: {
       nav: 'Products',
       eyebrow: 'Products',
-      heading: (n) => ['A method first. ', `${sentenceStart(count('en', n))} ${n === 1 ? 'product builds' : 'products build'} on it today.`],
+      heading: (n) => ['A method first. ', `So far, ${count('en', n)} ${n === 1 ? 'product has' : 'products have'} been made from it.`],
       sub: 'Each picks its own harness, workflow and records, and writes them down in its own documents.',
       specLink: 'The products in the specification',
       note: 'Beyond the invariants, each product decides for itself what to adopt, and an edit to the specification obliges none of them to follow.',
@@ -1029,7 +1031,7 @@ export const ui: Record<Lang, Strings> = {
       pause: '멈춤',
       play: '재생',
       undo: {
-        after: 'IADD는 기다리지 않고 되돌립니다.',
+        after: '기다리는 것보다 되돌리는 쪽이 비용이 덜 듭니다.',
         paragraphs: [
           {
             lead: '나중에 생긴 질문은 미뤄 두지 않고 정합니다.',
@@ -1037,7 +1039,7 @@ export const ui: Record<Lang, Strings> = {
           },
           {
             lead: '멈추는 일은 없습니다. 기다리는 행동이 한 가지 있을 뿐입니다.',
-            text: ' 되돌리기 어려운 결정이라도 미루지 않습니다. 가장 쉽게 되돌릴 수 있는 쪽을 고르고, 머지 전에 눈에 띄게 표시해 둡니다. 배포하기, 공개하기, 외부 서비스에 쓰기, 메시지 보내기, 사람이 머지할 브랜치로 push하기처럼 머신 바깥에 닿는 행동만 사람을 기다립니다. AI는 이런 일을 준비해 두고 사람에게 맡기며, 작업은 그대로 PR까지 갑니다.',
+            text: ' 되돌리기 어려운 결정이라도 미루지 않습니다. 가장 쉽게 되돌릴 수 있는 쪽을 고르고, 머지 전에 눈에 띄게 표시해 둡니다. 배포하기, 공개하기, 외부 서비스에 쓰기, 메시지 보내기, 사람이 머지할 브랜치로 push하기처럼 머신 바깥에 닿는 행동만 사람을 기다립니다. 이런 일은 사람이 직접 하도록 준비만 해 두고, 나머지 작업은 멈추지 않고 PR까지 이어집니다.',
           },
         ],
       },
