@@ -717,6 +717,24 @@ describe('the headings that state a count', () => {
   }
 });
 
+describe('the Korean copy', () => {
+  // The Korean page addresses the reader without a pronoun, or as 사람, as
+  // the specification writes, and never as 당신 (`frame/plan.md`
+  // *Judgments of the run*, the row on round 4).
+  it('addresses the reader without 당신', () => {
+    const strings: string[] = [];
+    const walk = (value: unknown): void => {
+      if (typeof value === 'string') strings.push(value);
+      else if (typeof value === 'function') walk(value(2));
+      else if (Array.isArray(value)) value.forEach(walk);
+      else if (value && typeof value === 'object') Object.values(value).forEach(walk);
+    };
+    walk(ui.ko);
+    expect(strings.length).toBeGreaterThan(300);
+    expect(strings.filter((s) => s.includes('당신'))).toEqual([]);
+  });
+});
+
 describe('meta', () => {
   it('takes the title from the line’s bold lead and the description from its paragraph', () => {
     for (const lang of langs) {

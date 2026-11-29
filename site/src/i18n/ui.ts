@@ -367,7 +367,7 @@ export const ui: Record<Lang, Strings> = {
       merge: 'Merge pull request',
       mine: 'No agent of the run merges. This one is yours.',
     },
-    stripLead: (n) => `${sentenceStart(count('en', n))} ${n === 1 ? 'product runs' : 'products run'} IADD today`,
+    stripLead: (n) => `Built on IADD today: ${count('en', n)} ${n === 1 ? 'product' : 'products'}`,
     stripSpec: 'The specification is open on GitHub',
     how: {
       nav: 'How it works',
@@ -554,7 +554,7 @@ export const ui: Record<Lang, Strings> = {
             [passed('done'), ` the checks the run declares: passing at ${hash}`],
             [passed('done'), ' nothing edited but this record'],
             [],
-            [dim('Two other verdicts exist: withhold, with the reason, and leave undecided, with the open question.')],
+            [dim('Clearing is not the only verdict: a withheld verdict carries its reason, and an undecided one its open question.')],
           ],
         },
         {
@@ -698,7 +698,7 @@ export const ui: Record<Lang, Strings> = {
     },
     differs: {
       eyebrow: 'How IADD differs',
-      heading: ['An AI gives the final verdict. ', 'One that built none of the work.'],
+      heading: ['An AI gives the final verdict. ', 'Not the one that wrote the code.'],
       sub: 'Other methods leave the last call to you, or to the agent that wrote the code. IADD hands it to a session that took no part in the build, and leaves the merge to you.',
       specLink: 'The comparison in the specification',
     },
@@ -717,7 +717,7 @@ export const ui: Record<Lang, Strings> = {
     products: {
       nav: 'Products',
       eyebrow: 'Products',
-      heading: (n) => ['A method first. ', `${sentenceStart(count('en', n))} ${n === 1 ? 'product runs' : 'products run'} it today.`],
+      heading: (n) => ['A method first. ', `${sentenceStart(count('en', n))} ${n === 1 ? 'product builds' : 'products build'} on it today.`],
       sub: 'Each picks its own harness, workflow and records, and writes them down in its own documents.',
       specLink: 'The products in the specification',
       note: 'Beyond the invariants, each product decides for itself what to adopt, and an edit to the specification obliges none of them to follow.',
@@ -730,7 +730,7 @@ export const ui: Record<Lang, Strings> = {
       items: [
         {
           q: 'Does “independent” mean the AI acts on its own?',
-          a: 'No. Think of an independent audit: the party that judges is not the party that did the work. You can watch at any point and step in, and what you say is recorded and followed.',
+          a: 'No. Think of an independent audit: the party that judges is not the party that did the work. You can look in on the run whenever you like and redirect it. Your word goes into the records, and the run follows it.',
         },
         {
           q: 'Do the sessions need different models?',
@@ -746,7 +746,7 @@ export const ui: Record<Lang, Strings> = {
         },
         {
           q: 'Can the inspector fix what it finds?',
-          a: 'No. Whoever reviews or inspects leaves the tree as it found it and adds only its record. The inspector clears the work, withholds it and says why, or leaves it undecided and names the question the records leave open.',
+          a: 'No. Whoever reviews or inspects leaves the tree as it found it and adds only its record. What the inspector hands back is a verdict: the work cleared, or a reason or an open question that keeps it from being cleared.',
         },
         {
           q: 'Is IADD a tool I install?',
@@ -788,7 +788,7 @@ export const ui: Record<Lang, Strings> = {
     ],
     invariantsLabel: '불변식',
     card: {
-      alt: `IADD로 끝까지 간 PR입니다. 처음에 질문 세 개에 답했고, 서로 다른 네 세션이 변경을 설계하고, 만들고, 리뷰하고, 검수했습니다. 검수 검사는 커밋 ${hash}에서 합격입니다. 머지는 당신이 합니다.`,
+      alt: `IADD로 끝까지 간 PR입니다. 처음에 질문 세 개에 답했고, 서로 다른 네 세션이 변경을 설계하고, 만들고, 리뷰하고, 검수했습니다. 검수 검사는 커밋 ${hash}에서 합격입니다. 머지는 사람이 직접 합니다.`,
       top: 'pull request #43',
       branch: 'feat/42-add-rate-limit → main',
       title: 'feat: rate-limit the public API per key',
@@ -811,14 +811,14 @@ export const ui: Record<Lang, Strings> = {
         { name: '검수', state: `합격 @ ${hash}`, key: true },
       ],
       merge: 'Merge pull request',
-      mine: '실행에 참여한 에이전트는 머지하지 않습니다. 누르는 건 당신입니다.',
+      mine: '실행에 참여한 에이전트는 머지하지 않습니다. 버튼은 직접 누릅니다.',
     },
     stripLead: (n) => `IADD를 바탕으로 만든 제품 ${count('ko', n)} 가지`,
     stripSpec: '명세는 GitHub에 공개되어 있습니다',
     how: {
       nav: '진행 방식',
       eyebrow: '진행 방식',
-      heading: ['양 끝에는 당신이 있습니다. ', '그 사이는 AI가 맡습니다.'],
+      heading: ['처음과 끝에는 사람이 있습니다. ', '그 사이는 AI가 맡습니다.'],
       sub: '어떤 세션도 자기 맥락을 다음 세션에 넘기지 않습니다. 세션마다 기록을 남기고, 다음 세션은 그 기록에서 출발합니다. 단계를 하나 골라 무엇을 읽고 무엇을 남기는지 보세요.',
       specLink: '명세에서 단계 보기',
       railLabel: 'IADD 실행의 단계, 순서대로',
@@ -831,7 +831,7 @@ export const ui: Record<Lang, Strings> = {
         {
           role: '사람',
           title: '시작',
-          line: '라우팅을 정하고, 당신이 답해야 할 질문에 한자리에서 모두 답합니다.',
+          line: '라우팅을 정하고, 직접 답해야 할 질문에 한자리에서 모두 답합니다.',
           record: '답',
           io: ['writes'],
         },
@@ -873,7 +873,7 @@ export const ui: Record<Lang, Strings> = {
         {
           role: '사람',
           title: 'PR',
-          line: '검수 결과가 PR에 검사로 뜨고, 머지 버튼은 당신이 누릅니다.',
+          line: '검수 결과가 PR에 검사로 뜨고, 머지 버튼은 사람이 직접 누릅니다.',
           record: 'PR 검사',
           io: ['reads'],
         },
@@ -893,7 +893,7 @@ export const ui: Record<Lang, Strings> = {
         { name: '통과한 실행', at: 4 },
         { name: '검수', at: 5 },
       ],
-      sideNew: '새로',
+      sideNew: '신규',
       sideYou: '사람',
       ctxReads: '읽음',
       ctxWrites: '씀',
@@ -1000,7 +1000,7 @@ export const ui: Record<Lang, Strings> = {
             [passed('확인'), ` 이 실행이 정한 검사가 ${hash}에서 통과함`],
             [passed('확인'), ' 이 기록 말고는 아무것도 고치지 않음'],
             [],
-            [dim('판정은 둘 더 있습니다. 까닭을 함께 적는 보류와, 열린 질문을 함께 적는 정하지 못함입니다.')],
+            [dim('판정에는 합격만 있는 것이 아닙니다. 보류에는 까닭이, 정하지 못함에는 열린 질문이 함께 적힙니다.')],
           ],
         },
         {
@@ -1017,7 +1017,7 @@ export const ui: Record<Lang, Strings> = {
               { name: '검수', state: `합격 @ ${hash}`, key: true },
             ],
             merge: 'Merge pull request',
-            mine: '누르는 건 당신입니다.',
+            mine: '버튼은 직접 누릅니다.',
           },
           lines: [[dim('검수가 합격이어야 PR이 열립니다. 코드 커밋을 하나 더 올리면 검수는 효력을 잃습니다.')]],
         },
@@ -1035,7 +1035,7 @@ export const ui: Record<Lang, Strings> = {
           },
           {
             lead: '멈추는 일은 없습니다. 기다리는 행동이 한 가지 있을 뿐입니다.',
-            text: ' 되돌리기 어려운 결정이라도 미루지 않습니다. 가장 쉽게 되돌릴 수 있는 쪽을 고르고, 머지 전에 눈에 띄게 표시해 둡니다. 배포하기, 공개하기, 외부 서비스에 쓰기, 메시지 보내기, 당신이 머지할 브랜치로 push하기처럼 머신 바깥에 닿는 행동만 당신을 기다립니다. AI는 이런 일을 준비해 당신 손에 넘기고, 작업은 그대로 PR까지 갑니다.',
+            text: ' 되돌리기 어려운 결정이라도 미루지 않습니다. 가장 쉽게 되돌릴 수 있는 쪽을 고르고, 머지 전에 눈에 띄게 표시해 둡니다. 배포하기, 공개하기, 외부 서비스에 쓰기, 메시지 보내기, 사람이 머지할 브랜치로 push하기처럼 머신 바깥에 닿는 행동만 사람을 기다립니다. AI는 이런 일을 준비해 두고 사람에게 맡기며, 작업은 그대로 PR까지 갑니다.',
           },
         ],
       },
@@ -1142,8 +1142,8 @@ export const ui: Record<Lang, Strings> = {
     },
     differs: {
       eyebrow: '무엇이 다른가',
-      heading: ['마지막 판정은 AI가 내립니다. ', '그 작업을 만들지 않은 AI가 내립니다.'],
-      sub: '다른 방법은 마지막 판단을 사람에게 두거나, 코드를 쓴 에이전트에게 맡깁니다. IADD는 그 판단을 만드는 데 끼지 않은 세션에 맡기고, 머지는 당신에게 남깁니다.',
+      heading: ['마지막 판정은 AI가 내립니다. ', '코드를 쓴 AI는 아닙니다.'],
+      sub: '다른 방법은 마지막 판단을 사람에게 두거나, 코드를 쓴 에이전트에게 맡깁니다. IADD는 그 판단을 만드는 데 끼지 않은 세션에 맡기고, 머지는 사람에게 남깁니다.',
       specLink: '명세에서 비교 보기',
     },
     invariants: {
@@ -1161,7 +1161,7 @@ export const ui: Record<Lang, Strings> = {
     products: {
       nav: '제품',
       eyebrow: '제품',
-      heading: (n) => ['먼저 방법이 있습니다. ', `그 위에서 지금 제품 ${count('ko', n)} 가지가 돌아갑니다.`],
+      heading: (n) => ['방법이 먼저입니다. ', `지금은 그 위에서 제품 ${count('ko', n)} 가지가 돌아갑니다.`],
       sub: '제품마다 harness와 workflow, 기록을 스스로 고르고, 자기 문서에 적어 둡니다.',
       specLink: '명세에서 제품 보기',
       note: '불변식 말고는 무엇을 가져갈지 제품마다 스스로 정합니다. 명세가 바뀌어도 제품이 그에 맞춰 바뀌어야 하는 것은 아닙니다.',
@@ -1174,23 +1174,23 @@ export const ui: Record<Lang, Strings> = {
       items: [
         {
           q: '“독립”이라는 말은 AI가 혼자 움직인다는 뜻인가요?',
-          a: '아닙니다. 독립 감사를 떠올리면 됩니다. 판단하는 쪽이 작업한 쪽과 다르다는 뜻입니다. 언제든 지켜보다 끼어들 수 있고, 당신이 한 말은 기록되어 그대로 반영됩니다.',
+          a: '아닙니다. 독립 감사를 떠올리면 됩니다. 판단하는 쪽이 작업한 쪽과 다르다는 뜻입니다. 진행 중인 작업은 언제든 들여다보고 방향을 바꿀 수 있습니다. 그때 한 말은 기록에 남고, 작업은 그 말을 따릅니다.',
         },
         {
           q: '세션마다 다른 모델을 써야 하나요?',
-          a: '아닙니다. 세션마다 기록에서 새로 시작하므로, 독립을 만드는 것은 모델이 아니라 나누지 않는 맥락입니다. 어느 단계를 다른 모델에 맡기면 그 모델의 독립이 하나 더 붙습니다.',
+          a: '아닙니다. 세션마다 기록에서 새로 시작하므로, 독립을 만드는 것은 모델이 아니라 나누지 않는 맥락입니다. 한 단계를 다른 모델로 돌리면, 모델이 다르다는 점이 독립에 더해집니다.',
         },
         {
           q: 'AI가 나중에 생긴 질문을 잘못 정하면요?',
-          a: '질문과 고른 답, 그 이유가 기록에 남습니다. 다르게 답하면 그 결정은 되돌아가고, 작업은 당신의 답을 따릅니다. 틀린 기본값을 다시 하는 편이 답을 기다리며 작업을 세워 두는 것보다 쌉니다.',
+          a: '질문과 고른 답, 그 이유가 기록에 남습니다. 다르게 답하면 그 결정은 되돌아가고, 작업은 새 답을 따릅니다. 틀린 기본값을 바로잡는 비용이 답을 기다리며 작업을 세워 두는 비용보다 적습니다.',
         },
         {
-          q: '마지막 판정을 AI가 내린다면, 나는 무엇을 하나요?',
-          a: '머지, 그리고 모든 판단이 기대는 것들입니다. 이슈, 처음에 한 답, 실행이 따르는 정책과 규칙이 실행 전체의 질을 정합니다. 당신의 일은 줄지 않고 그쪽으로 옮겨 갑니다.',
+          q: '마지막 판정을 AI가 내린다면, 사람에게는 무엇이 남나요?',
+          a: '머지, 그리고 모든 판단이 기대는 것들입니다. 이슈, 처음에 한 답, 실행이 따르는 정책과 규칙이 실행 전체의 질을 정합니다. 사람의 일은 줄지 않고 그쪽으로 옮겨 갑니다.',
         },
         {
           q: '검수자가 찾은 것을 직접 고칠 수 있나요?',
-          a: '아닙니다. 리뷰하거나 검수하는 쪽은 트리를 그대로 두고 자기 기록만 더합니다. 검수자는 작업을 합격시키거나, 까닭을 밝혀 보류하거나, 기록으로는 답이 나오지 않는 질문을 남기고 정하지 못한 채로 둡니다.',
+          a: '아닙니다. 리뷰하거나 검수하는 쪽은 트리를 그대로 두고 자기 기록만 더합니다. 검수자가 내놓는 것은 판정 하나입니다. 합격이거나, 합격을 막는 까닭이나 아직 답이 없는 질문입니다.',
         },
         {
           q: 'IADD는 설치하는 도구인가요?',
