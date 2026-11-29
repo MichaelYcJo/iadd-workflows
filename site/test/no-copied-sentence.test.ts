@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { afterAll, describe, expect, it } from 'vitest';
 import enSource from '../../spec/iadd.md?raw';
 import koSource from '../../spec/iadd.ko.md?raw';
-import { copies, minWords, sentences, textFiles } from './copied';
+import { copies, minWords, namesOf, sentences, textFiles } from './copied';
 
 const site = fileURLToPath(new URL('..', import.meta.url));
 const wanted = [...sentences(enSource), ...sentences(koSource)];
@@ -44,6 +44,31 @@ describe('the site copies no sentence of the specification', () => {
     expect(files.some((f) => f.path === 'package.json')).toBe(true);
     expect(files.some((f) => f.path.startsWith('node_modules'))).toBe(false);
     expect(copies(files, wanted)).toEqual([]);
+  });
+
+  describe('passes a name of the method and fails a sentence beside it', () => {
+    const scratch = mkdtempSync(join(tmpdir(), 'iadd-site-names-'));
+    afterAll(() => rmSync(scratch, { recursive: true, force: true }));
+
+    for (const [lang, source] of [
+      ['en', enSource],
+      ['ko', koSource],
+    ] as const) {
+      it(`plants a ${lang} name of three words or more, and a sentence`, () => {
+        // The names are the first cells of the table whose header opens with
+        // `Name` or `이름`, read from the specification at run time.
+        const name = namesOf(source).find((n) => n.split(' ').length >= minWords);
+        expect(name).toBeDefined();
+        const sentence = sentences(source).at(-1)!;
+        const dir = join(scratch, lang);
+        mkdirSync(dir, { recursive: true });
+        writeFileSync(join(dir, 'name.ts'), `export const label = '${name}';\n`);
+        writeFileSync(join(dir, 'sentence.ts'), `export const line = '${sentence}.';\n`);
+        const found = copies(textFiles(dir), wanted);
+        expect(found).toContain(`sentence.ts: ${sentence}`);
+        expect(found.filter((c) => c.startsWith('name.ts'))).toEqual([]);
+      });
+    }
   });
 
   describe('fails on a sentence planted at run time', () => {

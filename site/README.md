@@ -1,6 +1,6 @@
 # The IADD site
 
-The site served at `iadd.akmaios.com`. It is an Astro project with static output, and it shows parts of the specification in `../spec/`. The build reads `spec/iadd.md` and `spec/iadd.ko.md` and renders the parts each page shows, so the site holds no copy of the specification's sentences. The only text of the specification in the site's source is the headings `src/content/bands.ts` reads.
+The site served at `iadd.akmaios.com`. It is an Astro project with static output: one landing page in English at `/` and in Korean at `/ko/`. The build reads `spec/iadd.md` and `spec/iadd.ko.md` and renders the parts of them each page shows, so the site holds no copy of the specification's sentences. The only text of the specification in the site's source is what `src/content/page.ts` names to find it: the headings the parts read, and the words where a two-tone line's second tone begins. Around those parts the site writes its own copy, in `src/i18n/ui.ts`.
 
 ## Commands
 
@@ -38,23 +38,26 @@ Pages starts the build with its own default pnpm and Node. pnpm switches itself 
 
 | To change | Edit |
 |---|---|
-| colours, fonts, type sizes, spaces, radii and motion durations | `src/styles/tokens.css`. No other file sets a colour or a font family, so another site can import this file whole |
-| the layout | `src/styles/site.css` |
-| the words the site writes itself: navigation, labels, language names, the footer and the 404 page | `src/i18n/ui.ts`, one object per language |
-| which parts of the specification the page shows, in which order, and which heading each reads | `src/content/bands.ts` |
-| how the specification is read: finding a heading, its anchor, the links | `src/lib/spec.ts` |
+| colours, fonts, type sizes, spaces, radii, shadows and motion durations | `src/styles/tokens.css`. No other file sets a colour or a font family, so another site can import this file whole. Its header says how each colour token's name gives its kind, which `test/tokens.test.ts` reads to check the contrast of each pair |
+| the layout and its breakpoints | `src/styles/site.css` |
+| the words the site writes itself: the navigation, the hero's lede, buttons, stat labels and illustrative pull request, the strip's lead, the footer's headings and the 404 page | `src/i18n/ui.ts`, one object per language |
+| which heading each part of the page reads, and where a two-tone line's second tone begins | `src/content/page.ts` |
+| how the specification is read: finding a heading, its anchor, the links, and each shape a part reads, such as the line, a list's items or the products table | `src/lib/spec.ts` |
 | the markup | `src/components/`, and the pages in `src/pages/` |
 
 ## When the specification changes
 
-The next build shows the new text. Nothing in this directory needs to change for an edited sentence, a moved section or a renumbered heading, because a band finds its section by the heading's text with the section number removed.
+The next build shows the new text of every part read from the specification. Nothing in this directory needs to change for an edited sentence, a moved section or a renumbered heading, because a part finds its section by the heading's text with the section number removed. A number the page states of the specification's items, such as the invariants' in the hero's stat row or the products' in the strip, is counted from the list at each build.
 
-A heading that a band reads and that is renamed fails the build. The error names the file and the heading, as `spec/iadd.md: the heading "<text>" matched 0 headings, and exactly one must match`. The build fails the same way where two headings read the same text. Change the heading's text in `src/content/bands.ts` to the new one.
+The build fails, naming what it missed, until `src/content/page.ts` is changed to match:
 
-The build also fails, naming the file, where a part the page draws loses its shape: an item of the principles that no longer opens with a bold lead, or a first line of the diagram under *The parts, in order* that splits at its `─▶` arrows into fewer than two steps, or a caption under that diagram whose `▲` marker stands under no step. The scene ties the caption to the step the marker stands under, counting a Hangul syllable as two columns, as a monospace font lays the diagram out. `src/lib/spec.ts` reads these shapes.
+- A heading that a part reads is renamed, or two headings read the same text. The error names the file and the heading, as `spec/iadd.md: the heading "<text>" matched 0 headings, and exactly one must match`.
+- The line under *What IADD is* no longer holds, exactly once, the words `page.ts` declares for its second tone. The error names the file, the part and the words.
+- A shape a part reads no longer parses: the line's italic part loses its colon, an item of a counted list no longer opens with a bold lead, or a row of the products table loses its link or its harness. The error names the file and what it missed.
+- A part would show nothing, as `spec/iadd.md: the part "products" keeps no node of the section "Products"` where *Products* no longer holds its table.
 
-A band that would show nothing fails the build too, naming the file, the heading and the band, as `spec/iadd.md: the band "workflows" keeps no node of the section "Products"`: a *Products* section that no longer holds its table, a section a band shows whole left empty, or a concept band with no paragraph after the line or nothing after the diagram. `src/content/bands.ts` says what each band takes from its section.
+The site's own copy restates the specification and does not follow it. A change to what a line of `src/i18n/ui.ts` restates, such as who merges, fails no build, so a person reads that file against the changed specification and rewrites the line.
 
 ## Fonts
 
-The site serves Pretendard (the `pretendard` package) and JetBrains Mono (the `@fontsource-variable/jetbrains-mono` package) from its own build, so a page sends no request to a font service. Both are licensed under the SIL Open Font License 1.1.
+The site serves Geist and Geist Mono (the `@fontsource-variable/geist` and `@fontsource-variable/geist-mono` packages), which draw the Latin, and Pretendard (the `pretendard` package), which draws the Hangul, from its own build, so a page sends no request to a font service or to any other origin. All three are licensed under the SIL Open Font License 1.1.

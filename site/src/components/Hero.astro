@@ -1,0 +1,121 @@
+---
+// The hero: the line's name as a pill, the rest of the line as the
+// headline in two tones, the own lede and buttons, the stat row, and the
+// pull request an illustrative run ends in, drawn as one image.
+import { invariantCount, linePart, productsPart } from '../content/page';
+import { listSeparator, ui } from '../i18n/ui';
+import { specHref, type Lang } from '../lib/spec';
+
+interface Props {
+  lang: Lang;
+  // The section the second button leads to, where the page draws one.
+  next?: { id: string; label: string };
+}
+
+const { lang, next } = Astro.props;
+const t = ui[lang];
+const c = t.card;
+const line = linePart(lang);
+const { products } = productsPart(lang);
+const stats = [...t.stats, { value: String(invariantCount(lang)), label: t.invariantsLabel }];
+---
+
+<section class="hero" id="top" aria-labelledby="hero-heading">
+  <div class="grid-bg" aria-hidden="true"></div>
+  <div class="wrap">
+    <div class="intro">
+      <a class="pill" href={line.section.href} hreflang={lang}
+        ><b>{line.name}</b> {t.pillTag} <span class="arrow" aria-hidden="true">→</span></a
+      >
+      <h1 id="hero-heading">{line.claim[0]}<span class="soft">{line.claim[1]}</span></h1>
+      <p class="lede">{t.lede.before}<strong>{t.lede.strong}</strong>{t.lede.after}</p>
+      <div class="cta">
+        <a class="btn btn-primary" href={specHref(lang)} hreflang={lang}>{t.readSpec}</a>
+        {
+          next && (
+            <a class="btn btn-ghost" href={`#${next.id}`}>
+              {next.label} <span class="arrow" aria-hidden="true">→</span>
+            </a>
+          )
+        }
+      </div>
+      <p class="under">
+        {t.under.before}{
+          products.map((p, i) => (
+            <>
+              <a href={p.href}>{p.name}</a>
+              {listSeparator(lang, i, products.length)}
+            </>
+          ))
+        }{t.under.after}
+      </p>
+    </div>
+    <ul class="stats">
+      {
+        stats.map((s) => (
+          <li class="stat">
+            <span class="v">{s.value}</span>
+            <span class="k">{s.label}</span>
+          </li>
+        ))
+      }
+    </ul>
+    <div class="pr" role="img" aria-label={c.alt}>
+      <div class="pr-top">
+        <span class="dots"><i></i><i></i><i></i></span><span>{c.top}</span><span class="r">{c.branch}</span>
+      </div>
+      <div class="pr-body">
+        <div class="pr-title">{c.title} <span>{c.number}</span></div>
+        <div class="pr-sub">{c.sub}</div>
+        <div class="seg seg-outset stage" style="--i:0">
+          <div class="seg-h">{c.outsetHead}</div>
+          <div class="you-row">
+            <span class="tag">{c.you}</span>{c.outset}<span class="r">{c.outsetAfter}</span>
+          </div>
+        </div>
+        <div class="seg seg-sessions">
+          <div class="seg-h stage" style="--i:1">{c.sessionsHead}</div>
+          <ol class="chain">
+            {
+              c.sessions.map((s, i) => (
+                <li class="stage" style={`--i:${i + 2}`}>
+                  <span class="who">{s.role}</span>
+                  <span class="did">
+                    {s.did}
+                    <small>{s.not}</small>
+                  </span>
+                  <span class="sid">{s.id}</span>
+                </li>
+              ))
+            }
+          </ol>
+        </div>
+        <div class="seg seg-checks stage" style="--i:7">
+          <div class="seg-h">{c.checksHead}</div>
+          <div class="checks">
+            {
+              c.checks.map((k) => (
+                <div class:list={['ck', { key: k.key }]}>
+                  <span class="tick">
+                    <svg viewBox="0 0 12 12">
+                      <path d="M2.5 6.3l2.4 2.4 4.6-5" />
+                    </svg>
+                  </span>
+                  {k.name}
+                  <span class="r">{k.state}</span>
+                </div>
+              ))
+            }
+          </div>
+        </div>
+        <div class="merge stage" style="--i:9">
+          <span class="mbtn">{c.merge}</span>
+          <span class="mine"
+            ><svg viewBox="0 0 16 16"><path d="M3 8h9M8.5 4.5L12 8l-3.5 3.5" transform="rotate(180 8 8)"></path></svg
+            >{c.mine}</span
+          >
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,17 +1,78 @@
 ---
-import { ui } from '../i18n/ui';
-import type { Lang } from '../lib/spec';
+// The footer: the line's paragraph as plain text, columns that lead to both
+// files of the specification, the products and the repository, and a last
+// line with the domain and both pages.
+import { linePart, productsPart } from '../content/page';
+import { homePath, ui } from '../i18n/ui';
+import { langs, specHref, type Lang } from '../lib/spec';
+import Logo from './Logo.astro';
 
 interface Props {
   lang: Lang;
+  logoHref: string;
 }
 
-const { lang } = Astro.props;
+const { lang, logoHref } = Astro.props;
 const t = ui[lang];
+const line = linePart(lang);
+const { products } = productsPart(lang);
+const repository = 'https://github.com/MichaelYcJo/iadd-workflows';
 ---
 
-<footer class="site-footer">
+<footer class="footer">
   <div class="wrap">
-    <a href="https://github.com/MichaelYcJo/iadd-workflows">{t.footerSource}</a>
+    <div class="cols">
+      <div>
+        <Logo href={logoHref} />
+        <p class="footer-line">{line.text}</p>
+      </div>
+      <div>
+        <h2>{t.footerSpec}</h2>
+        <ul>
+          {
+            langs.map((l) => (
+              <li>
+                <a href={specHref(l)} hreflang={l} lang={l}>
+                  {ui[l].languageName}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+      <div>
+        <h2>{t.footerProducts}</h2>
+        <ul>
+          {
+            products.map((p) => (
+              <li>
+                <a href={p.href}>{p.name}</a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+      <div>
+        <h2>{t.footerRepository}</h2>
+        <ul>
+          <li><a href={repository}>{t.github}</a></li>
+          <li><a href={`${repository}/issues`}>{t.issues}</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="fine">
+      <span
+        >{t.domain}{
+          langs.map((l) => (
+            <>
+              {' · '}
+              <a href={homePath[l]} hreflang={l} lang={l}>
+                {ui[l].languageName}
+              </a>
+            </>
+          ))
+        }</span
+      >
+    </div>
   </div>
 </footer>

@@ -2,10 +2,9 @@ import { expect, test, type Page } from '@playwright/test';
 
 const site = 'https://iadd.akmaios.com';
 
-// `captionAt` is the step the specification's diagram puts its marker under.
 const pages = [
-  { path: '/', lang: 'en', other: '/ko/', otherLang: 'ko', captionAt: 'routing' },
-  { path: '/ko/', lang: 'ko', other: '/', otherLang: 'en', captionAt: '라우팅' },
+  { path: '/', lang: 'en', other: '/ko/', otherLang: 'ko' },
+  { path: '/ko/', lang: 'ko', other: '/', otherLang: 'en' },
 ];
 
 // Every element whose box ends past the viewport's right edge, leaving out
@@ -32,8 +31,9 @@ for (const p of pages) {
     );
   });
 
-  test(`the language switch on ${p.path} leads to ${p.other}`, async ({ page }) => {
+  test(`the language switch on ${p.path} leads to ${p.other}, and marks ${p.path} as current`, async ({ page }) => {
     await page.goto(p.path);
+    await expect(page.locator('.lang [aria-current="page"]')).toHaveAttribute('href', p.path);
     await page.locator('[data-lang-switch]').click();
     await expect(page).toHaveURL(p.other);
     await expect(page.locator('html')).toHaveAttribute('lang', p.otherLang);
@@ -47,91 +47,50 @@ for (const p of pages) {
     });
   }
 
-  // Phones held upright read the specification's tables as labelled rows;
-  // from 480px the tables keep their columns.
-  for (const [width, display] of [
-    [390, 'block'],
-    [479, 'block'],
-    [480, 'table'],
-  ] as const) {
-    test(`the specification's tables on ${p.path} show as ${display} at ${width}px`, async ({ page }) => {
-      await page.setViewportSize({ width, height: 720 });
-      await page.goto(p.path);
-      const displays = await page.$$eval('.prose table', (all) => all.map((t) => getComputedStyle(t).display));
-      expect(displays.length).toBeGreaterThan(0);
-      expect([...new Set(displays)]).toEqual([display]);
+  test(`no request from ${p.path} leaves the site's origin`, async ({ page, baseURL }) => {
+    const origin = new URL(baseURL!).origin;
+    const elsewhere: string[] = [];
+    page.on('request', (request) => {
+      const url = new URL(request.url());
+      if (url.protocol !== 'data:' && url.origin !== origin) elsewhere.push(request.url());
     });
-  }
-}
-
-// The chain scene's step duration as `tokens.css` sets it on `:root`,
-// outside the reduced-motion block, in milliseconds.
-async function stepMs(page: Page): Promise<number> {
-  return page.evaluate(() => {
-    for (const sheet of [...document.styleSheets]) {
-      for (const rule of [...sheet.cssRules]) {
-        if (!(rule instanceof CSSStyleRule) || rule.selectorText !== ':root') continue;
-        const value = rule.style.getPropertyValue('--duration-step').trim();
-        const match = /^(\d+(?:\.\d+)?)(ms|s)$/.exec(value);
-        if (match) return Number(match[1]) * (match[2] === 's' ? 1000 : 1);
-      }
-    }
-    throw new Error('no --duration-step on :root');
-  });
-}
-
-// The position of the current step among the scene's steps, or -1.
-async function currentStep(page: Page): Promise<number> {
-  return page.$$eval('.chain-step', (steps) => steps.findIndex((s) => s.getAttribute('aria-current') === 'step'));
-}
-
-for (const p of pages) {
-  test(`on ${p.path} the chain scene's caption is tied to the step ${p.captionAt} alone`, async ({ page }) => {
-    await page.goto(p.path);
-    const chain = page.locator('.chain');
-    await chain.scrollIntoViewIfNeeded();
-    await expect(chain).not.toHaveAttribute('data-state', 'static');
-    const caption = chain.locator('figcaption');
-    const id = await caption.getAttribute('id');
-    expect(id).toBeTruthy();
-    const described = chain.locator(`.chain-step[aria-describedby="${id}"]`);
-    await expect(described).toHaveCount(1);
-    await expect(described).toHaveText(p.captionAt);
-    await expect(chain.locator('.chain-step[data-caption-at]')).toHaveText([p.captionAt]);
-    // The marker is drawn for the eye, so no accessible text holds it: not
-    // the figure's name, the step's text, or the step's description.
-    const text = (await caption.textContent()) ?? '';
-    await expect(page.getByRole('figure', { name: text, exact: true })).toHaveCount(1);
-    expect(await described.ariaSnapshot()).toBe(`- listitem: ${p.captionAt}`);
-    await expect(described).toHaveAccessibleDescription(text);
-    // The eye still sees the marker on the step and on the caption.
-    expect(await described.evaluate((el) => getComputedStyle(el, '::after').content)).toContain('▲');
-    expect(await caption.evaluate((el) => getComputedStyle(el, '::before').content)).toContain('▲');
+    await page.goto(p.path, { waitUntil: 'networkidle' });
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    await page.evaluate(() => document.fonts.ready.then(() => document.fonts.size));
+    await page.waitForLoadState('networkidle');
+    // The page draws text in both families, so its fonts were requested.
+    const fonts = await page.evaluate(() => [...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family));
+    expect(fonts.some((f) => f.includes('Geist'))).toBe(true);
+    expect(elsewhere).toEqual([]);
   });
 
-  test(`on ${p.path} a timer moves the chain scene's current step, and its button pauses and resumes it`, async ({
-    page,
-  }) => {
+  // At phone width the hero's card keeps its title, its sessions in one row,
+  // its checks and its merge row, and leaves out its row for the outset.
+  test(`the hero's card on ${p.path} is shortened at 390px and whole at 1280px`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 720 });
     await page.goto(p.path);
-    const chain = page.locator('.chain');
-    await chain.scrollIntoViewIfNeeded();
-    await expect(chain).toHaveAttribute('data-state', 'playing');
-    const step = await stepMs(page);
-    const start = await currentStep(page);
-    expect(start).toBeGreaterThanOrEqual(0);
-    await expect.poll(() => currentStep(page), { timeout: step * 3 }).not.toBe(start);
+    const card = page.locator('.hero .pr');
+    await expect(page.getByRole('img', { name: await card.getAttribute('aria-label') ?? '' })).toHaveCount(1);
+    for (const part of ['.pr-title', '.checks', '.merge .mbtn', '.merge .mine']) await expect(card.locator(part)).toBeVisible();
+    const sessions = card.locator('.chain li');
+    await expect(sessions).toHaveCount(4);
+    const tops = await sessions.evaluateAll((all) => all.map((li) => Math.round(li.getBoundingClientRect().top)));
+    expect(new Set(tops).size).toBe(1);
+    await expect(card.locator('.seg-outset')).toBeHidden();
+    await expect(card.locator('.pr-sub')).toBeHidden();
+    await expect(page.locator('.hero .stats')).toBeHidden();
 
-    const toggle = chain.getByRole('button');
-    await toggle.focus();
-    await page.keyboard.press('Enter');
-    await expect(chain).toHaveAttribute('data-state', 'paused');
-    const held = await currentStep(page);
-    await page.waitForTimeout(step * 1.5);
-    expect(await currentStep(page)).toBe(held);
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await expect(card.locator('.seg-outset')).toBeVisible();
+    await expect(page.locator('.hero .stats')).toBeVisible();
+  });
 
-    await toggle.click();
-    await expect(chain).toHaveAttribute('data-state', 'playing');
-    await expect.poll(() => currentStep(page), { timeout: step * 3 }).not.toBe(held);
+  test(`the merge button on ${p.path} rings three times and stops`, async ({ page }) => {
+    await page.goto(p.path);
+    const iterations = await page
+      .locator('.merge .mbtn')
+      .evaluate((el) => el.getAnimations().map((a) => (a.effect as KeyframeEffect).getComputedTiming().iterations));
+    expect(iterations).toEqual([3]);
   });
 }
 
@@ -139,19 +98,13 @@ test.describe('under prefers-reduced-motion: reduce', () => {
   test.use({ reducedMotion: 'reduce' });
 
   for (const p of pages) {
-    test(`the chain scene on ${p.path} does not move, and shows every step at rest`, async ({ page }) => {
+    test(`the hero on ${p.path} runs no animation, and its card stands whole`, async ({ page }) => {
       await page.goto(p.path);
-      const chain = page.locator('.chain');
-      await chain.scrollIntoViewIfNeeded();
-      await expect(chain).not.toHaveAttribute('data-state', 'static');
-      const step = await stepMs(page);
-      const before = await currentStep(page);
-      await page.waitForTimeout(step * 2);
-      expect(await currentStep(page)).toBe(before);
-      expect(before).toBe(-1);
-      await expect(chain).toHaveAttribute('data-state', 'rest');
-      await expect(chain.getByRole('button')).toHaveCount(0);
-      for (const s of await chain.locator('.chain-step').all()) await expect(s).toBeVisible();
+      const running = await page.evaluate(() => document.getAnimations().length);
+      expect(running).toBe(0);
+      const opacities = await page.locator('.hero .stage').evaluateAll((all) => all.map((el) => getComputedStyle(el).opacity));
+      expect(opacities.length).toBeGreaterThan(0);
+      expect([...new Set(opacities)]).toEqual(['1']);
     });
   }
 });

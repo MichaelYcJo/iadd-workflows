@@ -2,7 +2,7 @@
 // The two files are imported relative to this module, so a build that
 // cannot see `../spec/` fails with the path named rather than rendering
 // an empty page.
-import type { Code, Heading, List, PhrasingContent, Root, RootContent } from 'mdast';
+import type { Code, Emphasis, Heading, Link, List, Paragraph, PhrasingContent, Root, RootContent, Table } from 'mdast';
 import GithubSlugger from 'github-slugger';
 import { toString } from 'mdast-util-to-string';
 import rehypeStringify from 'rehype-stringify';
@@ -100,45 +100,82 @@ export function specOf(lang: Lang): Spec {
   return specs[lang];
 }
 
-export interface Steps {
-  steps: string[];
-  caption?: string;
-  // The index of the step the caption's marker `▲` stands under, where a
-  // caption stands.
-  at?: number;
-}
-
 // The steps of the first diagram among the nodes: its first line split at
-// each `─▶`, the text after `└─` on a later line as the caption, and the
-// step the caption's marker `▲` stands under. The diagram is laid out for a
-// monospace font, so the marker's place is counted in display columns, where
-// a Hangul or Han character takes two.
-export function stepsOf(nodes: readonly RootContent[], file: string): Steps {
+// each `─▶`.
+export function stepsOf(nodes: readonly RootContent[], file: string): string[] {
   const diagram = nodes.find((n): n is Code => n.type === 'code');
   if (!diagram) throw new Error(`${file}: the section holds no diagram`);
-  const columns = (text: string) =>
-    [...text].reduce((n, ch) => n + (/[\p{Script=Hangul}\p{Script=Han}]/u.test(ch) ? 2 : 1), 0);
-  const [first, ...rest] = diagram.value.split('\n');
-  const spans: { step: string; from: number; to: number }[] = [];
-  let column = 0;
-  for (const part of first.split('─▶')) {
-    const width = columns(part);
-    if (part.trim()) spans.push({ step: part.trim(), from: column, to: column + width });
-    column += width + columns('─▶');
-  }
-  const steps = spans.map((s) => s.step);
+  const [first] = diagram.value.split('\n');
+  const steps = first
+    .split('─▶')
+    .map((part) => part.trim())
+    .filter(Boolean);
   if (steps.length < 2) {
     const count = `${steps.length} step${steps.length === 1 ? '' : 's'}`;
     throw new Error(`${file}: the diagram’s first line yields ${count}, and at least two are needed`);
   }
-  const below = rest.find((line) => line.includes('└─'));
-  const caption = below?.slice(below.indexOf('└─') + 2).trim();
-  if (!caption) return { steps };
-  const marker = rest.find((line) => line.includes('▲'));
-  const markerAt = marker === undefined ? -1 : columns(marker.slice(0, marker.indexOf('▲')));
-  const at = spans.findIndex((s) => markerAt >= s.from && markerAt < s.to);
-  if (at < 0) throw new Error(`${file}: the diagram’s caption marker stands under no step`);
-  return { steps, caption, at };
+  return steps;
+}
+
+export interface Line {
+  // The words before the first colon of the italic line.
+  name: string;
+  // The words after it.
+  claim: string;
+}
+
+// The italic line of the section's first paragraph, cut at its first colon.
+export function lineOf(nodes: readonly RootContent[], file: string): Line {
+  const paragraph = nodes.find((n): n is Paragraph => n.type === 'paragraph');
+  const italic = paragraph?.children.find((n): n is Emphasis => n.type === 'emphasis');
+  if (!italic) throw new Error(`${file}: the section’s first paragraph holds no italic line`);
+  const text = toString(italic).replace(/\s+/g, ' ').trim();
+  const colon = text.indexOf(':');
+  if (colon < 0) throw new Error(`${file}: the italic line “${text}” holds no colon`);
+  const name = text.slice(0, colon).trim();
+  const claim = text.slice(colon + 1).trim();
+  if (!name || !claim) throw new Error(`${file}: the italic line “${text}” is not cut into a name and a claim at its colon`);
+  return { name, claim };
+}
+
+// A line cut where `words` begins, for the two tones the page draws it in.
+// The line must hold `words` exactly once, so a reworded line fails the
+// build, naming the part and the words, rather than shading other words.
+export function tonesOf(text: string, words: string, file: string, part: string): [string, string] {
+  const at = text.indexOf(words);
+  const times = at < 0 ? 0 : text.split(words).length - 1;
+  if (times !== 1) {
+    throw new Error(
+      `${file}: the part "${part}" splits its line at “${words}”, which the line holds ${times} times, and exactly once is needed`,
+    );
+  }
+  return [text.slice(0, at), text.slice(at)];
+}
+
+export interface Product {
+  name: string;
+  href: string;
+  harness: string;
+  // The row's last cell, the product's own definition.
+  definition: PhrasingContent[];
+}
+
+// The rows of the first table among the nodes, each a product: its name and
+// link from the first cell, its harness from the second, and its own
+// definition from the third. Where the nodes hold no table it returns no
+// product, which the part that reads it refuses. A row whose first cell
+// holds no link, or whose second cell is empty, throws.
+export function productsOf(nodes: readonly RootContent[], file: string): Product[] {
+  const table = nodes.find((n): n is Table => n.type === 'table');
+  if (!table) return [];
+  return table.children.slice(1).map((row, i) => {
+    const [first, second, third] = row.children;
+    const link = first?.children.find((n): n is Link => n.type === 'link');
+    if (!link) throw new Error(`${file}: row ${i + 1} of the products table names no link`);
+    const harness = second ? toString(second).trim() : '';
+    if (!harness) throw new Error(`${file}: row ${i + 1} of the products table names no harness`);
+    return { name: toString(first).trim(), href: link.url, harness, definition: third ? third.children : [] };
+  });
 }
 
 export interface Item {

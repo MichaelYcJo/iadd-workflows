@@ -1,16 +1,14 @@
 ---
-// A home page, in one language: the bands of `bands.ts`, in their order.
+// A home page, in one language: the navigation, the hero, the product strip,
+// the page's sections, the final call to action and the footer.
 import Base from '../layouts/Base.astro';
-import { bands, meta } from '../content/bands';
+import { meta } from '../content/page';
 import type { Lang } from '../lib/spec';
+import Final from './Final.astro';
 import Footer from './Footer.astro';
-import Header from './Header.astro';
-import ConceptBand from './ConceptBand.astro';
-import FirstPrincipleBand from './FirstPrincipleBand.astro';
-import LineBand from './LineBand.astro';
-import PrinciplesBand from './PrinciplesBand.astro';
-import ReadBand from './ReadBand.astro';
-import SectionBand from './SectionBand.astro';
+import Header, { type NavLink } from './Header.astro';
+import Hero from './Hero.astro';
+import Strip from './Strip.astro';
 
 interface Props {
   lang: Lang;
@@ -18,31 +16,19 @@ interface Props {
 
 const { lang } = Astro.props;
 const { title, description } = meta(lang);
+
+// The sections between the strip and the final call to action, in order,
+// each with the label the navigation gives it. The hero's second button
+// leads to the first of them.
+const sections: NavLink[] = [];
 ---
 
 <Base lang={lang} title={title} description={description} home>
-  <Header lang={lang} />
+  <Header lang={lang} sections={sections} current={lang} logoHref="#top" />
   <main id="main">
-    {
-      bands.map((band) => {
-        switch (band.kind) {
-          case 'line':
-            return <LineBand lang={lang} />;
-          case 'section':
-            return <SectionBand lang={lang} band={band} />;
-          case 'concept':
-            return <ConceptBand lang={lang} band={band} />;
-          case 'principle':
-            return <FirstPrincipleBand lang={lang} band={band} />;
-          case 'principles':
-            return <PrinciplesBand lang={lang} band={band} />;
-          case 'read':
-            return <ReadBand lang={lang} />;
-          default:
-            throw new Error(`no component draws the band "${(band as { id: string }).id}"`);
-        }
-      })
-    }
+    <Hero lang={lang} next={sections[0]} />
+    <Strip lang={lang} />
+    <Final lang={lang} />
   </main>
-  <Footer lang={lang} />
+  <Footer lang={lang} logoHref="#top" />
 </Base>

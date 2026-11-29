@@ -1,9 +1,9 @@
 # Builds and checks the site on a pull request that can change it: one that
 # touches the specification the site reads, the site itself, this file, or
 # the configuration the last step reads its command from.
-# A specification edit that renames a heading a band reads, or leaves a band
-# with nothing to show, fails here before the merge, naming the heading,
-# rather than at the Cloudflare Pages build after it.
+# A specification edit that renames a heading a part of the page reads, or
+# leaves a part with nothing to show, fails here before the merge, naming
+# it, rather than at the Cloudflare Pages build after it.
 #
 # The last step runs the repository's broad command, read from the
 # `Broad gate` key of `agentory/config.json` so that the command has one
