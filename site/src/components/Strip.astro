@@ -1,0 +1,29 @@
+---
+// The strip under the hero: how many products *Products* lists, each
+// product's name and link, and a link to the specification.
+import { productsPart } from '../content/page';
+import { ui } from '../i18n/ui';
+import { specHref, type Lang } from '../lib/spec';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = ui[lang];
+const { products } = productsPart(lang);
+---
+
+<div class="strip">
+  <div class="wrap">
+    <span>{t.stripLead(products.length)}</span>
+    {
+      products.map((p) => (
+        <a href={p.href}>
+          <b>{p.name}</b>
+        </a>
+      ))
+    }
+    <a class="sp" href={specHref(lang)} hreflang={lang}>{t.stripSpec} <span class="arrow" aria-hidden="true">→</span></a>
+  </div>
+</div>

@@ -1,0 +1,61 @@
+---
+// The document around every page: language, head tags, fonts and styles.
+// Geist draws the Latin and Pretendard the Hangul, each served from the
+// site's own build.
+import '@fontsource-variable/geist';
+import '@fontsource-variable/geist-mono';
+import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css';
+import '../styles/tokens.css';
+import '../styles/site.css';
+import { homePath } from '../i18n/ui';
+import { langs, type Lang } from '../lib/spec';
+
+interface Props {
+  lang: Lang;
+  title: string;
+  description: string;
+  // A home page names its canonical URL and its other language; the 404
+  // page is neither.
+  home?: boolean;
+}
+
+const { lang, title, description, home = false } = Astro.props;
+const site = Astro.site ?? new URL('https://iadd.akmaios.com');
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {home && <link rel="canonical" href={new URL(homePath[lang], site).href} />}
+    {home && langs.map((l) => <link rel="alternate" hreflang={l} href={new URL(homePath[l], site).href} />)}
+    {home && <link rel="alternate" hreflang="x-default" href={new URL(homePath.en, site).href} />}
+  </head>
+  <body>
+    <slot />
+    <script>
+      // The reveal on scroll. `js` on the root is what hides each part
+      // marked `rv` in `site.css`, and this script sets it, so a page whose
+      // script does not run hides nothing. Each part is revealed once, as it
+      // enters the view. Under reduced motion `site.css` shows every part
+      // whatever this script does.
+      if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (!entry.isIntersecting) continue;
+              entry.target.classList.add('in');
+              observer.unobserve(entry.target);
+            }
+          },
+          { rootMargin: '0px 0px -8% 0px' },
+        );
+        document.documentElement.classList.add('js');
+        document.querySelectorAll('.rv').forEach((part) => observer.observe(part));
+      }
+    </script>
+  </body>
+</html>

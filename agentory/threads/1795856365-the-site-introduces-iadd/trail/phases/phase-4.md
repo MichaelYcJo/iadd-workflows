@@ -1,0 +1,66 @@
+# Phase 4: 1795856365-the-site-introduces-iadd
+
+## What this phase found
+
+### The frame, judged before the build
+
+The frame holds for this phase, with the readings and departures below. This phase changes no file of `spec/`, so the specification is the one merged at `148b7a9`. Every heading this phase reads resolves once in both of its files: *What IADD is* / *IADD란*, *The invariants of every workflow* / *모든 workflow의 불변식* and *Products* / *제품* (the cases `a part finds its section`, executed at `d1adb29`). The §1 line holds `its own work.` and `자기 작업을 스스로 승인하지 않는다.` once each, as `frame/design.md` *Grounding* states (the two-tone cases, executed at `d1adb29`). The removal search of `frame/plan.md` row 4 printed the files *Grounding* lists at `148b7a9` (executed), so it could fail.
+
+Two lines of `frame/design.md` *Data & interfaces* cannot hold beside Scope item 4, and the build renamed them, as that section allows:
+
+- `productsOf(lang)` would have to name the heading *Products* inside `src/lib/spec.ts`, and Scope item 4 keeps every heading text in `src/content/page.ts`. So `productsOf(nodes, file)` reads a section's nodes, and `productsPart(lang, spec?)` in `page.ts` finds the section and refuses an empty pick. The same split gives `linePart` and `invariantCount`.
+- `tonesOf(text, words, file)` cannot name the part, and Scope item 4 asks that the error name the file, the part and the words. It takes a fourth argument, `part`.
+- `stepsOf` now returns the steps as a `string[]`. The `Steps` type went with the caption and its marker (*Removes*).
+
+### Decisions, with their grounds
+
+- **The navigation and the hero link only the sections the page draws.** Scope item 4 gives the navigation a link to each section and the hero a second button to *How it works*. Phases 5 and 6 draw those sections, and the link check, with `checkFragments` on, fails on a link to an anchor that does not stand. `Home.astro` holds the list of drawn sections, each with its navigation label, and it is empty at this phase. `Header.astro` draws one link per entry, and the hero's second button leads to the first entry. With the list empty the navigation shows the logo, the language switch, the repository and the specification, and the hero shows one button. Judged against Scope items 4 and 10.
+- **The pill, the strip and the hero's line link outward.** The mockup links the pill to the invariants and the product names to the products section, which this phase does not draw. The pill links to the section of the specification the line is read from, which Scope item 4 asks of a part that restates a section. The strip's last link and the hero's first button lead to the specification in the page's language, as Scope item 4 states. The product names in the strip and under the hero link to each product's own link from §8. Judged against Scope item 4.
+- **Every value is a token, on scales.** Scope item 2 asks that every type size, space and radius be a token. The mockup writes about forty raw sizes. `tokens.css` holds a type scale named by step, a space scale of quarter rems (`--space-N` is N × 4px), and a radius scale. Odd spaces of the mockup (3, 5, 7, 9, 11, 13 and 15px) take the nearest step. Colours the mockup sets outside `:root` became tokens: the card's gradient runs from `--color-surface` to `--color-bg-2` in place of `#131417` to `#0e0f11`, and the window dots, the logo, the glows, the ring and the primary button's ink are tokens. Line widths, the sizes of drawn marks, column tracks, line heights and letter spacing stay in `site.css`, as its header states. Judged against Scope item 2.
+- **`tokens.test.ts` reads each colour's kind from its name.** The header of `tokens.css` states the kinds: backgrounds (`--color-bg*`, `--color-surface*`), tints, fills, inks (`--color-<name>-ink` drawn on `--color-<name>` and its `-hover`), marks (`-line`, `-glow`, `-ring`, `-outline`, `--color-dot-*`, `--color-logo-*`) and text, which is every other colour. A tint is laid over `--color-bg`, `--color-bg-2` and `--color-surface`, where the mockup draws its tints. Laid over `--color-surface-3`, the red reaches 4.31 on the accent's tint (executed), and no part draws a tint there. Judged against Scope items 2, 9 and 15.
+- **At 560px and below, the navigation's button is not shown.** At 320px the logo wrapped to `IAD` / `D` and the language switch to one letter a line, with the button beside them (seen in a screenshot, executed). The hero's first button leads to the same file. The mockup keeps the button and its breakpoints; no breakpoint was added. Judged against Scope item 8, the layout holding from 320px.
+- **The card's four sessions in one row.** The mockup at 560px keeps one row per session; Scope item 8 asks for the four in one row. A quarter of the card at 320px is about 53px wide, so each session draws its role in the sans face at 11px with no dot, and its line at 11px. In Geist Mono `inspector` broke into `inspect` / `or` (seen in a screenshot, executed). The end-to-end card case checks that the four sessions share one top at 390px.
+- **Reduced motion: one guard per motion.** `tokens.css` sets every duration to 0 under `prefers-reduced-motion: reduce`. That alone stops the merge button's ring: a 0s animation finishes at once and leaves `getAnimations()`. The card's entrance needs `animation: none` in `site.css`, because a 0s animation that fills `forwards` stays among the page's animations. An earlier draft held the ring in both files, and a mutant that removed the `site.css` rule survived; the rule for the ring went, and each guard was then shown red alone (below).
+- **The footer's column heading.** *Removes* takes out the string `footerSource`. The footer's new column heading, *Source* / *소스*, is the label `footerRepository`.
+- **The 404 page.** It draws the navigation with no current language and no `data-lang-switch`, and the English footer. Its switch and the footer's last line lead to both home pages, as Scope item 6 asks.
+- **The reveal on scroll is not built.** Scope item 15 places it on every section, and phase 7 holds Scope item 15 across every section. The final call to action stands without it.
+- **The Korean copy.** The Korean object of `ui.ts` was written as Korean, not from the English. The card keeps the agent types `framer`, `crafter`, `proofer` and `inspector`, as `spec/iadd.ko.md` *한국어 이름* keeps agent types English, and names the inspection 검수 and its state 합격. The strip's lead reads `IADD를 바탕으로 만든 제품 두 가지`, so it does not restate the Korean sentence `지금 IADD를 실행하는 제품은 둘입니다` nearly word for word. `gaps.md` names who reads the Korean.
+
+### Cases beyond the list in Scope item 9
+
+- `spec.test.ts` also checks the line's shape on fixtures (no italic part, no colon, nothing after the colon), the products' shape (no link, no harness), the counts and the list separator of `ui.ts`, a changed claim followed into the page, and the line's two tones failing where the specification drops or repeats the declared words. Its cases read every heading from `page.ts`, and its fixtures name none.
+- The end-to-end suite also checks that the switch marks the current page, that the hero's card is whole at 1280px and shortened at 390px, that the merge button rings three times, and that under reduced motion the hero runs no animation and its card stands at full opacity.
+- Removed with what they pinned: the chain scene's cases, the cases on tables below 480px, the band cases, the caption and marker cases, the real-file steps case, and the changed-principle case. Phase 5 reads the diagram and phase 6 the principles, so their real-file cases return with the parts that read them.
+
+### Seen red
+
+- `tokens.test.ts` with the mockup's values went red on 25 pairs of `--color-dim` (2.08 to 3.36), on `--color-fill-merge-ink` on `#2a9d6c` (3.42), and on the outline at 35% (executed). With `#8d8d97`, `#24855b` and 45% it passed 4 cases (executed).
+- The names case went red before `copied.ts` left the names out: `name.ts: the thread's records` and `name.ts: framer, crafter, proofer, tracer, 검수자(inspector)` (executed).
+- `agentic mutate` against `sh -c 'pnpm --dir site exec vitest run test/spec.test.ts --bail 1'`: `src/lib/spec.ts`, 11 mutants, 11 red (the colon at the last place, each of the four throws removed, a tone check that refuses only twice or only never, the cut returning the whole line, the header row read as a product, fewer than one step allowed, the name taken from the link); `src/content/page.ts`, 7 mutants, 7 red (no empty-pick refusal, the English words for both languages, the part named `hero` or `strip`, the lead's full stop kept, the count off by one, the title taken as the whole paragraph); `src/i18n/ui.ts`, 4 mutants, 4 red (all executed).
+- `agentic mutate test/copied.ts` against `test/no-copied-sentence.test.ts`: 3 mutants, 2 red and 1 `SURVIVED` (executed). The survivor took the names from the second column. The case now checks that its planted name opens a row of the specification, and the same mutant then went red (executed).
+- `agentic mutate src/styles/site.css` against `sh -c 'pnpm --dir site run build >/dev/null 2>&1 && pnpm --dir site exec playwright test -x'`: 6 mutants, 5 red (the outset row shown at 390px, the ring repeated forever, the sessions in two columns, the stat row shown, the navigation's button shown) and 1 `SURVIVED` (the ring's reduced-motion rule, held also by the tokens; see the decisions). After that rule went, removing the card's reduced-motion rule, or only its `animation: none`, went red 2 of 2, and removing the ring's two 0s durations from `tokens.css`, or only its delay, went red 2 of 2 (all executed).
+- `agentic mutate src/components/Header.astro`: `aria-current` on the other language and `data-lang-switch` on the current one, 2 of 2 red (executed).
+- `agentic mutate src/layouts/Base.astro` against the request case: a stylesheet from another origin went red; removing the Geist import survived, because the case asked only for a family whose name holds `Geist`, and Geist Mono loaded. The case now asks for `Geist Variable`, `Geist Mono Variable` and `Pretendard Variable` by name, and the same mutant then went red (executed).
+- The new cases of `spec.test.ts` and the end-to-end suite were written after the code they cover. Each was shown red by the mutant that removes its one guard, as listed above, and not against the phase 3 tree.
+- **A run that leaves a mutant behind.** `agentic mutate` restores the file it broke, but a `--tests` command that builds leaves `dist/` built from the last mutant. A later run that reads `dist/` without building tests that mutant: the request case failed once that way, on a Geist import the source still held. Each command that reads `dist/` after a mutation run here built first.
+
+### The phase boundary run
+
+At `5ea8fa0`, the *Verified by* commands of `frame/plan.md` row 4 ran from the repository's top level (all executed). `pnpm --dir site install --frozen-lockfile` exited 0. The removal search printed nothing and exited 1. `pnpm --dir site exec vitest run` passed 61 cases in 3 files. `pnpm --dir site run build && pnpm --dir site run linkcheck` built 3 pages and scanned 106 links. `pnpm --dir site exec playwright test` passed 18 cases. `aa0135a` and `89f2fa6` then changed comments in `src/lib/spec.ts` and `src/styles/site.css` and one space token. `pnpm --dir site exec vitest run test/spec.test.ts test/no-copied-sentence.test.ts` passed, and a build followed by `pnpm --dir site exec playwright test -g "right edge"` passed 6 cases (executed at `aa0135a`'s tree before its commit). No case ran at `89f2fa6`, whose change is a comment.
+
+`pnpm exec tsc --ignoreConfig --noEmit --strict --target es2022 --lib es2023,dom,dom.iterable --module esnext --moduleResolution bundler --jsx react-jsx --skipLibCheck --types astro/client,node` ran from `site/` at `5ea8fa0` over `src/env.d.ts`, `src/lib/spec.ts`, `src/content/page.ts`, `src/i18n/ui.ts`, `test/spec.test.ts`, `test/copied.ts`, `test/no-copied-sentence.test.ts`, `test/tokens.test.ts` and `e2e/site.spec.ts`, and exited 0 (executed). It reads no `.astro` file; `astro check` is the broad gate's (`gaps.md`).
+
+A probe took full-page screenshots of `/` and `/ko/` at 1280px, 390px and 320px in Chrome under reduced motion, and each was read beside the mockup (executed). It is the source of the two layout decisions at 560px above.
+
+### For phase 5
+
+- Add `{ id: 'how', label }` to `sections` in `Home.astro`, with its label in `ui.ts`. The navigation then links it, and the hero's second button leads to it.
+- `stepsOf(nodes, file)` returns `string[]` and has no caller. `page.ts` names no diagram heading yet, and the real-file steps case returns with the stations.
+- `--duration-step` is 6500ms in `tokens.css`, and 0 under reduced motion.
+- The reveal on scroll is not built.
+
+### For phase 6
+
+- `itemsOf` returns `{ n, lead, body }`, with no `first` yet. `invariantCount` reads the invariants' list, which the invariants part will read whole.
+- `render` still adds `data-label` to each body cell, and `site.css` holds no rule that stacks a table.
+- `productsOf` already returns each product's definition as phrasing nodes, for the product cards.

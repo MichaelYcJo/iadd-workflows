@@ -25,7 +25,7 @@ Each product takes what serves it from the specification and defines its own wor
 ## Repository layout
 
 - `spec/`: the source document, in English and Korean
-- `site/`: the site at `iadd.akmaios.com`, built once the specification is settled
+- `site/`: the site at `iadd.akmaios.com`, built from `spec/` ([how it is built and deployed](site/README.md))
 
 ## License
 

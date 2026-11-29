@@ -1,0 +1,26 @@
+---
+// One of Why's boxes of context: its caption, its lines, and what it ends in.
+import type { Box } from '../i18n/ui';
+
+interface Props {
+  box: Box;
+}
+
+const { box } = Astro.props;
+---
+
+<div class="ctxbox">
+  <div class="cap">{box.cap.map((c) => <span>{c}</span>)}</div>
+  <ul>
+    {
+      box.items.map((it) => (
+        <li class:list={['it', { hot: it.hot }]}>
+          {it.before}
+          {it.code && <code>{it.code}</code>}
+          {it.after}
+        </li>
+      ))
+    }
+  </ul>
+  <div class:list={['out', box.outTone]}>{box.out}</div>
+</div>
