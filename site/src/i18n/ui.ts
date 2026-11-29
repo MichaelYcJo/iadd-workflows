@@ -361,7 +361,7 @@ export const ui: Record<Lang, Strings> = {
     lede: {
       before: 'You answer what only you can, once, at the start. ',
       strong: 'Every stage, from framing to inspection, is checked by someone who didn’t do it',
-      after: ', and nothing stalls on a question. The merge is yours.',
+      after: ', and nothing stalls on a question. The release merge is yours.',
     },
     under: { before: 'Runs today in ', after: '' },
     stats: [
@@ -406,7 +406,7 @@ export const ui: Record<Lang, Strings> = {
       specLink: 'The steps in the specification',
       railLabel: 'The steps of an IADD run, in order',
       youFirst: 'You answer once',
-      youLast: 'You merge',
+      youLast: 'You merge or delegate',
       youLine: 'watch any time, step in any time · what you say goes on record, and the work follows it',
       orchName: 'orchestrator session',
       orchLine: 'puts your questions to you first · checks each agent’s hand-back · takes the work to the pull request',
@@ -456,7 +456,7 @@ export const ui: Record<Lang, Strings> = {
         {
           role: 'you',
           title: 'Pull request',
-          line: "A check on the pull request carries the inspection's verdict. The merge button is yours.",
+          line: "A check on the pull request carries the inspection's verdict. Merging, or delegating the merge, is yours.",
           record: 'the check',
           io: ['reads'],
         },
@@ -676,7 +676,7 @@ export const ui: Record<Lang, Strings> = {
       eyebrow: 'Your part',
       heading: ['AI takes what it does better. ', 'You get better at handing it over.'],
       body: {
-        intro: 'Handing the work over doesn’t shrink your part. It moves to two places: what every session starts from, and the one call no session makes.',
+        intro: 'Handing the work over doesn’t shrink your part. It moves to two places: what every session starts from, and the release merge, which no session makes for you.',
         parts: [
           { title: 'The issue', text: 'What you want and why, written for a session that has none of your context.' },
           { title: 'The answers up front', text: 'One batch, one sitting. What you settle there, no session has to guess at later.' },
@@ -684,7 +684,7 @@ export const ui: Record<Lang, Strings> = {
             title: 'The source documents',
             text: 'Your policy and your rules. Every call in the run rests on them, so the sharper they are, the better each run lands.',
           },
-          { title: 'The merge', text: 'The records and the inspection are in front of you. Whether it merges is your call.' },
+          { title: 'The merge', text: 'The records and the inspection are in front of you, and whether it merges is your call. You can let a run merge a cleared pull request into an integration branch you named up front, but a release only ships when you merge it yourself.' },
         ],
         grows: {
           lead: 'It grows with what you learn.',
@@ -750,7 +750,7 @@ export const ui: Record<Lang, Strings> = {
     differs: {
       eyebrow: 'How IADD differs',
       heading: ['An AI has the last word. ', 'Just not the one that wrote the code.'],
-      sub: 'In the methods compared here, the last call lands on you, or on the agent that wrote the code. IADD gives it to a session that took no part in the build. You keep the merge.',
+      sub: 'In the methods compared here, the last call lands on you, or on the agent that wrote the code. IADD gives it to a session that took no part in the build. Releases still go out only when you merge.',
       specLink: 'The comparison in the specification',
     },
     invariants: {
@@ -793,7 +793,7 @@ export const ui: Record<Lang, Strings> = {
         },
         {
           q: 'If an AI gives the final verdict, what is left for me?',
-          a: 'The merge, which no session makes for you, and more: see ',
+          a: 'What’s left is the merge into a release. No session makes it for you. More in ',
           yourPart: { text: 'Your part', after: '.' },
         },
         {
@@ -831,7 +831,7 @@ export const ui: Record<Lang, Strings> = {
     lede: {
       before: '처음에 한 번, 사람만 답할 수 있는 질문에 답하면 됩니다. ',
       strong: '설계부터 검수까지 모든 단계는 그 일을 하지 않은 쪽이 확인하고',
-      after: ' 질문 때문에 작업이 멈추지 않습니다. 머지는 사람의 몫입니다.',
+      after: ' 질문 때문에 작업이 멈추지 않습니다. 릴리스 머지는 사람의 몫입니다.',
     },
     under: { before: '지금 ', after: '에서 쓸 수 있습니다' },
     stats: [
@@ -876,7 +876,7 @@ export const ui: Record<Lang, Strings> = {
       specLink: '명세에서 단계 보기',
       railLabel: 'IADD 실행의 단계, 순서대로',
       youFirst: '처음 한 번만 답함',
-      youLast: '직접 머지',
+      youLast: '머지 또는 위임',
       youLine: '보고 싶을 때 보고, 필요하면 끼어듦 · 한 말은 기록에 남고 작업은 그 말을 따라감',
       orchName: 'orchestrator 세션',
       orchLine: '처음에 질문을 모아 묻고 · 에이전트가 넘긴 것을 확인하고 · PR까지 작업을 끌고 감',
@@ -926,7 +926,7 @@ export const ui: Record<Lang, Strings> = {
         {
           role: '사람',
           title: 'PR',
-          line: 'PR에 뜬 검사 하나가 검수 결과를 알려 줍니다. 머지 버튼은 사람 몫입니다.',
+          line: 'PR에 뜬 검사 하나가 검수 결과를 알려 줍니다. 머지는 사람이 하거나 미리 위임합니다.',
           record: 'PR 검사',
           io: ['reads'],
         },
@@ -1144,7 +1144,7 @@ export const ui: Record<Lang, Strings> = {
       eyebrow: '사람의 몫',
       heading: ['AI에게는 더 잘하는 일을, ', '사람은 더 잘 맡기는 법을.'],
       body: {
-        intro: '일을 맡긴다고 사람의 몫이 줄지는 않습니다. 그 몫은 두 곳으로 옮겨 갑니다. 하나는 모든 세션이 출발점으로 삼는 것이고, 다른 하나는 어떤 세션도 대신 내리지 않는 마지막 결정입니다.',
+        intro: '일을 맡긴다고 사람의 몫이 줄지는 않습니다. 그 몫은 두 곳으로 옮겨 갑니다. 하나는 모든 세션이 출발점으로 삼는 것이고, 다른 하나는 릴리스로 나가는 머지입니다. 이 결정은 어떤 세션도 대신 내리지 않습니다.',
         parts: [
           { title: '이슈', text: '무엇을 왜 원하는지, 사람의 맥락을 전혀 모르는 세션이 읽어도 알 수 있게 적습니다.' },
           { title: '처음의 답', text: '질문은 한 번에 모아서 한자리에서 답합니다. 여기서 정해 둔 것은 뒤에 오는 어느 세션도 짐작하지 않아도 됩니다.' },
@@ -1152,7 +1152,7 @@ export const ui: Record<Lang, Strings> = {
             title: '원천 문서',
             text: '실행 안의 판단은 모두 정책과 규칙 위에서 내려집니다. 그 문서를 단단하게 써 둘수록 모든 실행이 나아집니다.',
           },
-          { title: '머지', text: '기록과 검수가 눈앞에 놓여 있습니다. 머지할지 말지는 사람이 정합니다.' },
+          { title: '머지', text: '기록과 검수가 눈앞에 놓여 있고, 머지할지 말지는 사람이 정합니다. 처음에 정해 둔 통합 브랜치라면 검수가 합격한 PR을 실행이 머지하게 맡길 수 있지만, 릴리스로 나가는 머지는 사람이 직접 누릅니다.' },
         ],
         grows: {
           lead: '이 몫은 배우는 만큼 넓어집니다.',
@@ -1218,7 +1218,7 @@ export const ui: Record<Lang, Strings> = {
     differs: {
       eyebrow: '무엇이 다른가',
       heading: ['최종 판정도 AI가 합니다. ', '단, 코드를 쓴 그 AI는 아닙니다.'],
-      sub: '아래 비교한 방법들은 마지막 판단을 사람에게 넘기거나 코드를 쓴 에이전트에게 맡깁니다. IADD에서는 만드는 데 끼지 않은 세션이 판정하고, 머지는 사람이 쥡니다.',
+      sub: '아래 비교한 방법들은 마지막 판단을 사람에게 넘기거나 코드를 쓴 에이전트에게 맡깁니다. IADD에서는 만드는 데 끼지 않은 세션이 판정하고, 릴리스로 나가는 머지는 여전히 사람이 쥡니다.',
       specLink: '명세에서 비교 보기',
     },
     invariants: {
@@ -1261,7 +1261,7 @@ export const ui: Record<Lang, Strings> = {
         },
         {
           q: '마지막 판정을 AI가 내린다면, 사람에게는 무엇이 남나요?',
-          a: '머지가 남습니다. 어떤 세션도 대신해 주지 않습니다. 나머지는 ',
+          a: '릴리스로 나가는 머지가 남습니다. 이 머지는 어떤 세션도 대신하지 않습니다. 나머지는 ',
           yourPart: { text: '사람의 몫', after: '에서 볼 수 있습니다.' },
         },
         {
