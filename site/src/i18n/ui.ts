@@ -875,7 +875,7 @@ export const ui: Record<Lang, Strings> = {
       sub: '세션끼리는 맥락을 주고받지 않습니다. 각자 기록을 남기고, 다음 세션은 그 기록에서 새로 시작합니다. 단계를 눌러 무엇을 읽고 무엇을 남기는지 확인해 보세요.',
       specLink: '명세에서 단계 보기',
       railLabel: 'IADD 실행의 단계, 순서대로',
-      youFirst: '처음에 한 번 답함',
+      youFirst: '처음 한 번만 답함',
       youLast: '직접 머지',
       youLine: '보고 싶을 때 보고, 필요하면 끼어듦 · 한 말은 기록에 남고 작업은 그 말을 따라감',
       orchName: 'orchestrator 세션',

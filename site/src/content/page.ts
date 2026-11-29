@@ -49,7 +49,7 @@ export const headings = {
   // Why: the bold lead its heading reads.
   why: { en: 'Why', ko: '왜' },
   // Why: the reasons, the items of the section's first sub-section.
-  reasons: { en: 'Why independent AIs, not one', ko: '왜 하나의 AI가 아니라 독립된 AI들인가' },
+  reasons: { en: 'Why independent AI sessions, not one', ko: '왜 하나의 AI가 아니라 독립된 AI들인가' },
   // Your part: the sub-section it restates in own copy and links.
   asks: { en: 'What IADD asks of the person', ko: 'IADD가 사람에게 바라는 것' },
   // How IADD differs: the table and the paragraph before it.
@@ -91,7 +91,7 @@ export const stations: Record<Lang, Station[]> = {
     { kind: 'ai', steps: ['review rounds ⇄ fixes'] },
     { kind: 'script', steps: ['checks'] },
     { kind: 'ai', steps: ['inspection'] },
-    { kind: 'you', steps: ['pull request, or the branch', 'the person merges'] },
+    { kind: 'you', steps: ['pull request, or the branch', 'the person merges, or a party merges where the person delegated it'] },
   ],
   ko: [
     { kind: 'you', steps: ['이슈', '라우팅'] },
@@ -100,7 +100,7 @@ export const stations: Record<Lang, Station[]> = {
     { kind: 'ai', steps: ['리뷰 라운드 ⇄ 수정'] },
     { kind: 'script', steps: ['검사'] },
     { kind: 'ai', steps: ['검수'] },
-    { kind: 'you', steps: ['PR 또는 브랜치', '사람이 머지'] },
+    { kind: 'you', steps: ['PR 또는 브랜치', '사람이 머지하거나, 사람이 위임한 곳에서는 workflow의 쪽이 머지'] },
   ],
 };
 
