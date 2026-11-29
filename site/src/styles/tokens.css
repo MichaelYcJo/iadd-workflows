@@ -29,6 +29,14 @@
   --color-surface: #121316;
   --color-surface-2: #191a1e;
   --color-surface-3: #212227;
+  /* How it works: a selected AI station, the person's station, the person's
+   * station selected, and the person's node on their lane. */
+  --color-surface-accent: #161b19;
+  --color-surface-amber: #14110b;
+  --color-surface-amber-2: #1b160c;
+  --color-surface-amber-3: #17130b;
+  --color-wash-tint: rgba(255, 255, 255, 0.015);
+  --color-hatch-tint: rgba(255, 255, 255, 0.022);
 
   --color-line: rgba(255, 255, 255, 0.075);
   --color-line-2: rgba(255, 255, 255, 0.14);
@@ -37,11 +45,15 @@
   --color-text: #efeff1;
   --color-muted: #9c9ca6;
   --color-dim: #8d8d97;
+  /* The text of How it works' window, and the selected station's record. */
+  --color-code: #c6c6cd;
+  --color-accent-bright: #d6fbec;
 
   /* The accent marks an AI session, the amber the person, the red a fault. */
   --color-accent: #7ee0b8;
   --color-accent-ink: #06120d;
   --color-accent-tint: rgba(126, 224, 184, 0.11);
+  --color-accent-glow-3: rgba(126, 224, 184, 0.35);
   --color-accent-line: rgba(126, 224, 184, 0.34);
   --color-accent-outline: rgba(126, 224, 184, 0.45);
   --color-accent-glow: rgba(126, 224, 184, 0.13);
@@ -50,6 +62,7 @@
   --color-amber-tint: rgba(245, 194, 107, 0.09);
   --color-amber-line: rgba(245, 194, 107, 0.4);
   --color-amber-glow: rgba(245, 194, 107, 0.05);
+  --color-amber-glow-2: rgba(245, 194, 107, 0.3);
   --color-amber-ring: rgba(245, 194, 107, 0.45);
   --color-amber-ring-end: rgba(245, 194, 107, 0);
   --color-red: #f07178;
@@ -71,13 +84,20 @@
 
   --shadow-card: 0 50px 120px -30px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(0, 0, 0, 0.6),
     0 0 90px -30px var(--color-accent-glow-2);
+  --shadow-window: 0 50px 140px -30px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(0, 0, 0, 0.5);
+  --shadow-station: 0 0 0 1px var(--color-accent), 0 18px 40px -18px var(--color-accent-glow-3);
+  --shadow-station-you: 0 0 0 1px var(--color-amber), 0 18px 40px -18px var(--color-amber-glow-2);
+  --shadow-station-script: 0 0 0 1px var(--color-muted);
 
   --font-sans: 'Geist Variable', 'Pretendard Variable', system-ui, -apple-system, 'Segoe UI', 'Apple SD Gothic Neo',
     'Noto Sans KR', sans-serif;
   --font-mono: 'Geist Mono Variable', 'Pretendard Variable', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   /* Type sizes, named by step; the comment gives each at a 16px root. */
+  --text-4xs: 0.625rem; /* 10px */
+  --text-3xs: 0.65625rem; /* 10.5px */
   --text-2xs: 0.6875rem; /* 11px */
+  --text-2xs-plus: 0.71875rem; /* 11.5px */
   --text-xs: 0.75rem; /* 12px */
   --text-xs-plus: 0.78125rem; /* 12.5px */
   --text-sm: 0.8125rem; /* 13px */
@@ -85,12 +105,15 @@
   --text-md: 0.875rem; /* 14px */
   --text-md-plus: 0.9375rem; /* 15px */
   --text-base: 1rem; /* 16px */
+  --text-base-plus: 1.03125rem; /* 16.5px */
   --text-lg: 1.0625rem; /* 17px */
+  --text-lg-plus: 1.125rem; /* 18px */
   --text-xl: 1.1875rem; /* 19px */
   --text-stat-narrow: 1.875rem; /* 30px */
   --text-stat: 2.25rem; /* 36px */
   --text-display: clamp(2.875rem, 6.3vw, 5.625rem); /* 46px to 90px */
   --text-display-final: clamp(2.625rem, 6.3vw, 5.625rem); /* 42px to 90px */
+  --text-heading: clamp(2rem, 3.9vw, 3.25rem); /* 32px to 52px */
   --weight-regular: 400;
   --weight-medium: 500;
   --weight-semibold: 600;
@@ -110,17 +133,22 @@
   --space-6: 1.5rem;
   --space-6-5: 1.625rem;
   --space-7: 1.75rem;
+  --space-7-5: 1.875rem;
   --space-8: 2rem;
   --space-9: 2.25rem;
+  --space-10: 2.5rem;
   --space-11: 2.75rem;
   --space-13: 3.25rem;
   --space-14: 3.5rem;
+  --space-15: 3.75rem;
   --space-16: 4rem;
   --space-18: 4.5rem;
   --space-20: 5rem;
   --space-21: 5.25rem;
+  --space-22: 5.5rem;
   --space-24: 6rem;
   --space-26: 6.5rem;
+  --space-32: 8rem;
   --space-35: 8.75rem;
   --space-37-5: 9.375rem;
   --space-focus: 3px;
@@ -144,6 +172,12 @@
   --duration-ring-delay: 3600ms;
   /* How long How it works rests on each step. */
   --duration-step: 6500ms;
+  /* A station's change of state, and a record's in the window's sidebar. */
+  --duration-select: 250ms;
+  --duration-mark: 300ms;
+  /* Each line of a panel rises in after the one before it. */
+  --duration-line: 350ms;
+  --duration-line-stagger: 130ms;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -155,5 +189,9 @@
     --duration-ring: 0s;
     --duration-ring-delay: 0s;
     --duration-step: 0s;
+    --duration-select: 0s;
+    --duration-mark: 0s;
+    --duration-line: 0s;
+    --duration-line-stagger: 0s;
   }
 }

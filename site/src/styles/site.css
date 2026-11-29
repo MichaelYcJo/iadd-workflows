@@ -3,10 +3,12 @@
  * shadow and motion duration comes from `tokens.css`; line widths, the sizes
  * and offsets of drawn marks, column tracks, line heights, letter spacing and
  * the breakpoints stand here. The breakpoints are 1080px, at and below which
- * the hero stacks; 900px, at and below which the closing parts stack and the
+ * the hero stacks and How it works draws its stations as a list; 900px, at
+ * and below which a section's heading and the closing parts stack and the
  * navigation keeps only the logo, the language switch and its button; and
  * 560px, at and below which the navigation's button, the hero's stat row and
- * the less needed lines of its card are not shown.
+ * the less needed lines of its card are not shown, and the window's lines
+ * wrap at its edge.
  */
 *,
 *::before,
@@ -744,6 +746,717 @@ a:hover > .arrow {
   margin-left: auto;
 }
 
+/* A section of the page: its eyebrow, its heading in two tones, and the
+ * sub-line beside it. */
+.section {
+  padding: var(--space-32) 0;
+}
+
+.section + .section {
+  border-top: 1px solid var(--color-line);
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2-5);
+  margin-bottom: var(--space-5);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
+
+.eyebrow::before {
+  content: '';
+  width: 18px;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.6;
+}
+
+.head {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: var(--space-14);
+  align-items: end;
+  margin-bottom: var(--space-15);
+}
+
+.head h2 {
+  font-size: var(--text-heading);
+  font-weight: var(--weight-medium);
+  line-height: 1.04;
+  letter-spacing: -0.04em;
+}
+
+.head h2 .soft {
+  display: block;
+}
+
+.sub {
+  max-width: 540px;
+  font-size: var(--text-lg-plus);
+  line-height: 1.55;
+  color: var(--color-muted);
+}
+
+.more {
+  display: inline-block;
+  margin-top: var(--space-3);
+  font-size: var(--text-md);
+  color: var(--color-accent);
+}
+
+/* How it works */
+.how-section {
+  padding-top: var(--space-24);
+}
+
+/* The rail: the person's lane, the orchestrator's lane, the stations, their
+ * arrows and the records they leave, each a row of seven columns. */
+.lane-you,
+.tabs,
+.io-row,
+.rec-row {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--space-2-5);
+}
+
+.lane-you {
+  position: relative;
+  align-items: center;
+  min-height: 40px;
+}
+
+.lane-you::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 7%;
+  right: 7%;
+  border-top: 1px dashed var(--color-amber-line);
+}
+
+.ynode {
+  position: relative;
+  justify-self: center;
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--color-amber-line);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-amber-3);
+  font-size: var(--text-xs-plus);
+  font-weight: var(--weight-medium);
+  color: var(--color-amber);
+  white-space: nowrap;
+}
+
+.ynode.first {
+  grid-column: 1;
+}
+
+.ynode.last {
+  grid-column: 7;
+}
+
+.stepin {
+  position: relative;
+  grid-column: 2 / 7;
+  grid-row: 1;
+  justify-self: center;
+  padding: 0 var(--space-3-5);
+  background: var(--color-bg);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  line-height: 1.5;
+  text-align: center;
+  color: var(--color-amber);
+}
+
+.lane-orch {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2-5);
+  min-height: 32px;
+  margin: var(--space-3-5) 0;
+  padding: 0 var(--space-3);
+  overflow: hidden;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+  background: repeating-linear-gradient(135deg, var(--color-hatch-tint) 0 8px, transparent 8px 16px);
+  font-size: var(--text-xs-plus);
+  color: var(--color-muted);
+  text-align: center;
+}
+
+.lane-orch b {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+  color: var(--color-text);
+}
+
+.tabs .card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  min-width: 0;
+  padding: var(--space-3-5) var(--space-3-5) var(--space-4);
+  overflow: hidden;
+  border: 1px solid var(--color-line-2);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  opacity: 0.72;
+  transition:
+    opacity var(--duration-select),
+    background var(--duration-select),
+    box-shadow var(--duration-select),
+    transform var(--duration-select);
+}
+
+.tabs .card:hover {
+  opacity: 1;
+}
+
+.tabs .card.ai {
+  border-color: var(--color-accent-line);
+}
+
+.tabs .card.you {
+  border-color: var(--color-amber-line);
+  background: var(--color-surface-amber);
+}
+
+.tabs .card[aria-selected='true'] {
+  opacity: 1;
+  background: var(--color-surface-accent);
+  box-shadow: var(--shadow-station);
+  transform: translateY(-2px);
+}
+
+.tabs .card.you[aria-selected='true'] {
+  background: var(--color-surface-amber-2);
+  box-shadow: var(--shadow-station-you);
+}
+
+.tabs .card.script[aria-selected='true'] {
+  background: var(--color-surface-2);
+  box-shadow: var(--shadow-station-script);
+}
+
+.card .role {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  color: var(--color-muted);
+}
+
+.card.ai .role {
+  color: var(--color-accent);
+}
+
+.card.you .role {
+  color: var(--color-amber);
+}
+
+.card .role::before {
+  content: '';
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.card.script .role::before {
+  border-radius: 2px;
+}
+
+.card .title {
+  margin: var(--space-2-5) 0 var(--space-1-5);
+  font-size: var(--text-base);
+  font-weight: var(--weight-medium);
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  color: var(--color-text);
+}
+
+.card .line {
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  color: var(--color-muted);
+}
+
+/* The record a station leaves, inside the tab, where the rail is a list. */
+.card .rec-inline {
+  display: none;
+}
+
+/* While the run plays, the selected tab's bar fills over the step's
+ * duration, and the island selects the next station when it ends. */
+.card .bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--color-accent);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.card.you .bar {
+  background: var(--color-amber);
+}
+
+.card.script .bar {
+  background: var(--color-muted);
+}
+
+.how-rail.playing .card[aria-selected='true'] .bar {
+  animation: step-fill var(--duration-step) linear forwards;
+}
+
+.how-rail.playing.paused .card .bar {
+  animation-play-state: paused;
+}
+
+@keyframes step-fill {
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.io {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: var(--space-4);
+  height: 50px;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--color-dim);
+}
+
+.io span {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  line-height: 1.2;
+}
+
+.io svg {
+  width: 10px;
+  height: 18px;
+  fill: none;
+  stroke: var(--color-accent);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.8;
+}
+
+.io.sel {
+  color: var(--color-muted);
+}
+
+.rec-row {
+  position: relative;
+}
+
+.rec-row::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--color-accent-line);
+  border-radius: var(--radius-lg);
+  background: var(--color-accent-tint);
+}
+
+.rec {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 0 var(--space-1);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  line-height: 1.25;
+  text-align: center;
+  color: var(--color-accent);
+}
+
+.rec + .rec::before {
+  content: '';
+  position: absolute;
+  left: -5px;
+  top: 11px;
+  bottom: 11px;
+  border-left: 1px solid var(--color-accent-line);
+}
+
+.rec.sel {
+  background: var(--color-accent-tint);
+  color: var(--color-accent-bright);
+}
+
+.rail-cap {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-top: var(--space-3);
+  font-size: var(--text-sm-plus);
+  color: var(--color-dim);
+}
+
+.rail-cap b {
+  font-weight: var(--weight-medium);
+  color: var(--color-accent);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-5);
+}
+
+.legend > span {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.legend i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--color-accent);
+}
+
+.legend i.you {
+  background: var(--color-amber);
+}
+
+.legend i.script {
+  border-radius: 2px;
+  background: var(--color-muted);
+}
+
+/* The window onto the run at the selected station. */
+.window {
+  display: grid;
+  grid-template-columns: 228px minmax(0, 1fr);
+  margin-top: var(--space-9);
+  overflow: hidden;
+  border: 1px solid var(--color-line-2);
+  border-radius: var(--radius-window);
+  background: var(--color-bg-2);
+  box-shadow: var(--shadow-window);
+}
+
+.win-top {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  gap: var(--space-3-5);
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  border-bottom: 1px solid var(--color-line);
+  background: var(--color-surface);
+  font-size: var(--text-sm);
+  color: var(--color-muted);
+}
+
+.win-top .path {
+  min-width: 0;
+  overflow: hidden;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.win-top .branch {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--color-dim);
+  white-space: nowrap;
+}
+
+.side {
+  padding: var(--space-4) var(--space-2-5);
+  border-right: 1px solid var(--color-line);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs-plus);
+  line-height: 2;
+  color: var(--color-dim);
+}
+
+.side .ph {
+  margin-bottom: var(--space-2);
+  padding: 0 var(--space-2);
+  font-family: var(--font-sans);
+  font-size: var(--text-3xs);
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.side .f {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-sm);
+  transition:
+    color var(--duration-mark),
+    background var(--duration-mark);
+}
+
+.side .f.was {
+  color: var(--color-muted);
+}
+
+.side .f.on {
+  background: var(--color-surface-3);
+  color: var(--color-text);
+}
+
+.side .f .new {
+  font-size: var(--text-4xs);
+  color: var(--color-accent);
+  opacity: 0;
+}
+
+.side .f.on .new {
+  opacity: 1;
+}
+
+.side .f.you.on .new {
+  color: var(--color-amber);
+}
+
+.window .main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.ctx {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4-5);
+  min-height: 50px;
+  padding: var(--space-3) var(--space-5-5);
+  border-bottom: 1px solid var(--color-line);
+  background: var(--color-wash-tint);
+  font-size: var(--text-sm);
+  color: var(--color-muted);
+}
+
+.ctx .who {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  color: var(--color-accent);
+}
+
+.ctx .who::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.ctx.you .who {
+  color: var(--color-amber);
+}
+
+.ctx.script .who {
+  color: var(--color-muted);
+}
+
+.ctx .kv {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.ctx .kv > i {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-style: normal;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-dim);
+}
+
+.chip {
+  display: inline-block;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--color-line-2);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs-plus);
+  line-height: 1.7;
+  color: var(--color-muted);
+  white-space: nowrap;
+}
+
+.chip.ok {
+  border-color: var(--color-accent-line);
+  background: var(--color-accent-tint);
+  color: var(--color-accent);
+}
+
+.chip.warn {
+  border-color: var(--color-amber-line);
+  background: var(--color-amber-tint);
+  color: var(--color-amber);
+}
+
+.panes {
+  min-height: 330px;
+  padding: var(--space-5-5) var(--space-6) var(--space-6-5);
+  overflow: hidden;
+  font-family: var(--font-mono);
+  font-size: var(--text-sm-plus);
+  line-height: 1.8;
+  color: var(--color-code);
+}
+
+.pane:focus-visible {
+  outline-offset: var(--space-1);
+}
+
+/* Each line of the selected panel rises in after the one before it. */
+.pane .l {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  opacity: 0;
+  transform: translateY(4px);
+  animation: rise var(--duration-line) ease forwards;
+  animation-delay: calc(var(--i, 0) * var(--duration-line-stagger));
+}
+
+.c-dim {
+  color: var(--color-dim);
+}
+
+.c-mut {
+  color: var(--color-muted);
+}
+
+.c-acc {
+  color: var(--color-accent);
+}
+
+.c-amb {
+  color: var(--color-amber);
+}
+
+.c-red {
+  color: var(--color-red);
+}
+
+.c-blu {
+  color: var(--color-blue);
+}
+
+.c-txt {
+  color: var(--color-text);
+}
+
+.prmini {
+  max-width: 560px;
+  padding: var(--space-4) var(--space-4-5);
+  border: 1px solid var(--color-line-2);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  font-family: var(--font-sans);
+}
+
+.pane .prmini {
+  white-space: normal;
+}
+
+.prmini .t {
+  font-size: var(--text-base);
+  font-weight: var(--weight-medium);
+  color: var(--color-text);
+}
+
+.prmini-sub {
+  margin-top: var(--space-1);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs-plus);
+  color: var(--color-muted);
+}
+
+.prmini .checks {
+  margin-top: var(--space-3-5);
+}
+
+/* The pull request of the last panel does not ring: the hero's does. */
+.merge .mbtn.still {
+  animation: none;
+}
+
+.pane .prmini + .l {
+  margin-top: var(--space-3-5);
+}
+
+.caption {
+  margin-top: var(--space-5-5);
+  font-size: var(--text-md);
+  text-align: center;
+  color: var(--color-dim);
+}
+
+.caption b {
+  font-weight: var(--weight-medium);
+  color: var(--color-muted);
+}
+
+.how-play {
+  margin-left: var(--space-3);
+  padding: var(--space-0-5) var(--space-3);
+  border: 1px solid var(--color-line-2);
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--color-muted);
+  font: inherit;
+  cursor: pointer;
+}
+
+.how-play:hover {
+  color: var(--color-text);
+  border-color: var(--color-line-3);
+}
+
 /* The final call to action */
 .final {
   position: relative;
@@ -902,9 +1615,105 @@ a:hover > .arrow {
   .hero .stats {
     margin-top: 0;
   }
+
+  /* The rail becomes a list: one station a row, each with its record, the
+   * lanes as lines of text, and no arrows or record row. */
+  .how-rail {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1-5);
+  }
+
+  .tabs {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-1-5);
+  }
+
+  .lane-you {
+    display: block;
+    order: 99;
+    min-height: 0;
+  }
+
+  .lane-you::before,
+  .ynode,
+  .io-row,
+  .rec-row,
+  .card .line,
+  .rail-cap .legend,
+  .win-top .branch,
+  .side {
+    display: none;
+  }
+
+  .stepin {
+    justify-self: stretch;
+    padding: var(--space-0-5) var(--space-0-5) 0;
+    background: none;
+    font-size: var(--text-2xs-plus);
+    text-align: left;
+  }
+
+  .lane-orch {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: var(--space-0-5) var(--space-2-5);
+    margin: 0;
+    padding: var(--space-2) var(--space-3);
+    font-size: var(--text-xs);
+    text-align: left;
+  }
+
+  .tabs .card {
+    display: grid;
+    grid-template-columns: 88px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-2-5);
+    padding: var(--space-2-5) var(--space-3-5);
+  }
+
+  .tabs .card[aria-selected='true'] {
+    transform: none;
+  }
+
+  .card .title {
+    margin: 0;
+    font-size: var(--text-md-plus);
+  }
+
+  .card .rec-inline {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: var(--text-2xs-plus);
+    color: var(--color-accent);
+    white-space: nowrap;
+  }
+
+  .card.you .rec-inline {
+    color: var(--color-amber);
+  }
+
+  .card.script .rec-inline {
+    color: var(--color-muted);
+  }
+
+  .window {
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: var(--space-5);
+  }
 }
 
 @media (width <= 900px) {
+  .section {
+    padding: var(--space-22) 0;
+  }
+
+  .head {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-6);
+    margin-bottom: var(--space-10);
+  }
+
   .nav .wrap {
     gap: var(--space-4);
   }
@@ -1033,18 +1842,66 @@ a:hover > .arrow {
   .final ol small {
     display: none;
   }
+
+  .section,
+  .how-section {
+    padding: var(--space-15) 0;
+  }
+
+  .head {
+    margin-bottom: var(--space-7-5);
+  }
+
+  .sub {
+    font-size: var(--text-base-plus);
+  }
+
+  /* The window's lines wrap at its edge rather than keep their columns. */
+  .panes {
+    min-height: 340px;
+    padding: var(--space-4) var(--space-3-5) var(--space-5);
+    font-size: var(--text-xs-plus);
+  }
+
+  .pane .l {
+    white-space: normal;
+  }
+
+  .ctx {
+    padding: var(--space-2-5) var(--space-3-5);
+  }
+
+  /* A station keeps its role, its title and its record whole at 320px: the
+   * role is set in the narrower sans face, and the record stands under the
+   * title. */
+  .tabs .card {
+    grid-template-columns: 76px minmax(0, 1fr);
+    row-gap: 0;
+  }
+
+  .card .role {
+    grid-row: span 2;
+    font-family: var(--font-sans);
+    font-size: var(--text-xs);
+  }
+
+  .card .rec-inline {
+    grid-column: 2;
+  }
 }
 
 /* Under reduced motion `tokens.css` sets every motion duration to 0, so the
- * merge button does not ring. The card's parts do not enter: each stands in
- * its final state, with no animation left filling it there. The page does
- * not scroll smoothly either. */
+ * merge button does not ring. The card's parts and a panel's lines do not
+ * enter: each stands in its final state, with no animation left filling it
+ * there. The page does not scroll smoothly either. How it works does not
+ * play, so no bar fills. */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
 
-  .stage {
+  .stage,
+  .pane .l {
     animation: none;
     opacity: 1;
     transform: none;

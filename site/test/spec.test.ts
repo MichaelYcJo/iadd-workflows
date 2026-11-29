@@ -14,12 +14,13 @@ import {
   section,
   specHref,
   specOf,
+  stationsOf,
   stepsOf,
   tonesOf,
   type Lang,
 } from '../src/lib/spec';
-import { headings, invariantCount, linePart, meta, productsPart, tones } from '../src/content/page';
-import { count, listSeparator } from '../src/i18n/ui';
+import { headings, howPart, invariantCount, linePart, meta, productsPart, stations, tones } from '../src/content/page';
+import { count, listSeparator, ui } from '../src/i18n/ui';
 
 const sources: Record<Lang, string> = { en: enSource, ko: koSource };
 const files: Record<Lang, string> = { en: 'spec/iadd.md', ko: 'spec/iadd.ko.md' };
@@ -337,6 +338,80 @@ describe('the diagram’s steps', () => {
   it('throws where the section holds no diagram', () => {
     const spec = parseSpec('# T\n\n## P\n\nNo diagram.\n', 'spec/iadd.md');
     expect(() => stepsOf(findSection(spec, 'P').nodes, spec.file)).toThrow('spec/iadd.md: the section holds no diagram');
+  });
+});
+
+describe('the stations', () => {
+  const steps = ['a', 'b', 'c', 'd'];
+  const station = (...s: string[]) => ({ steps: s });
+
+  it('returns the stations where their steps, joined in order, are the diagram’s', () => {
+    const stations = [station('a', 'b'), station('c'), station('d')];
+    expect(stationsOf(stations, steps, 'spec/iadd.md')).toBe(stations);
+  });
+
+  it('throws on a renamed step, naming the file and the step', () => {
+    expect(() => stationsOf([station('a', 'b'), station('x'), station('d')], steps, 'spec/iadd.md')).toThrow(
+      'spec/iadd.md: the diagram’s step 3 reads “c”, and the stations name “x” there',
+    );
+  });
+
+  it('throws on a step the diagram adds, naming the file and the step', () => {
+    expect(() => stationsOf([station('a', 'b'), station('c')], steps, 'spec/iadd.ko.md')).toThrow(
+      'spec/iadd.ko.md: the diagram’s step 4 reads “d”, and no station names it',
+    );
+  });
+
+  it('throws on a step the diagram drops, naming the step', () => {
+    expect(() => stationsOf([station('a', 'b'), station('c', 'd', 'e')], steps, 'spec/iadd.md')).toThrow(
+      'spec/iadd.md: the stations name “e” after the diagram’s last step',
+    );
+  });
+
+  it('throws on steps in another order', () => {
+    expect(() => stationsOf([station('b', 'a'), station('c', 'd')], steps, 'spec/iadd.md')).toThrow(
+      'spec/iadd.md: the diagram’s step 1 reads “a”, and the stations name “b” there',
+    );
+  });
+
+  it('throws on a station that stands for no step, naming the station', () => {
+    expect(() => stationsOf([station('a', 'b'), station(), station('c', 'd')], steps, 'spec/iadd.md')).toThrow(
+      'spec/iadd.md: station 2 stands for no step of the diagram',
+    );
+  });
+
+  for (const lang of langs) {
+    it(`reads the ${lang} diagram, and its stations name its steps in order`, () => {
+      const how = howPart(lang);
+      const diagram = stepsOf(section(lang, headings.how[lang]).nodes, files[lang]);
+      expect(diagram.length).toBeGreaterThan(how.stations.length);
+      expect(how.stations.flatMap((s) => s.steps)).toEqual(diagram);
+      expect(how.section).toEqual(section(lang, headings.how[lang]));
+    });
+
+    it(`fails the ${lang} part where a step of the diagram is renamed or added`, () => {
+      const [first] = stations[lang][0].steps;
+      const renamed = sources[lang].replace(`${first} ─▶`, `${first}s ─▶`);
+      expect(renamed).not.toBe(sources[lang]);
+      expect(() => howPart(lang, parseSpec(renamed, files[lang]))).toThrow(
+        `${files[lang]}: the diagram’s step 1 reads “${first}s”, and the stations name “${first}” there`,
+      );
+      const last = stations[lang].at(-1)!.steps.at(-1)!;
+      const added = sources[lang].replace(`─▶ ${last}`, `─▶ ${last} ─▶ more`);
+      expect(added).not.toBe(sources[lang]);
+      expect(() => howPart(lang, parseSpec(added, files[lang]))).toThrow('and no station names it');
+    });
+
+    it(`gives each ${lang} station its own copy and its own panel`, () => {
+      expect(ui[lang].how.stations).toHaveLength(stations[lang].length);
+      expect(ui[lang].how.panels).toHaveLength(stations[lang].length);
+    });
+  }
+
+  it('throws where the section holds no diagram, naming the file', () => {
+    const heading = headings.how.en;
+    const spec = parseSpec(`# T\n\n## 1. A\n\n### ${heading}\n\nNo diagram.\n`, 'spec/iadd.md');
+    expect(() => howPart('en', spec)).toThrow('spec/iadd.md: the section holds no diagram');
   });
 });
 

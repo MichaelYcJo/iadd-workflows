@@ -1,9 +1,11 @@
 // What each part of the page reads from the specification. The heading
-// each part reads, and the words where a two-tone line's second tone
-// begins, stand here and nowhere else in the site's source. A renamed
-// heading fails the build, naming it, until the text here is changed to
-// match. So does a part whose pick keeps nothing, naming the part, and a
-// line that no longer holds its declared words exactly once.
+// each part reads, the words where a two-tone line's second tone begins,
+// and the diagram's steps each station of How it works stands for stand
+// here and nowhere else in the site's source. A renamed heading fails the
+// build, naming it, until the text here is changed to match. So does a part
+// whose pick keeps nothing, naming the part, a line that no longer holds its
+// declared words exactly once, and a diagram whose steps the stations no
+// longer name in order.
 import type { Paragraph } from 'mdast';
 import {
   findSection,
@@ -13,6 +15,8 @@ import {
   productsOf,
   specHref,
   specOf,
+  stationsOf,
+  stepsOf,
   tonesOf,
   type Lang,
   type Product,
@@ -30,12 +34,49 @@ export const headings = {
   invariants: { en: 'The invariants of every workflow', ko: '모든 workflow의 불변식' },
   // The product strip, the final call to action and the footer.
   products: { en: 'Products', ko: '제품' },
+  // How it works: the diagram its stations stand for.
+  how: { en: 'The parts, in order', ko: '순서대로 본 부분들' },
 } satisfies Record<string, Text>;
 
 // Where the second tone of a two-tone line begins.
 export const tones = {
   line: { en: 'its own work.', ko: '자기 작업을 스스로 승인하지 않는다.' },
 } satisfies Record<string, Text>;
+
+// Who works at a station: the person, an independent AI session, or a
+// script. The page draws each in its own colour.
+export type Kind = 'you' | 'ai' | 'script';
+
+export interface Station {
+  kind: Kind;
+  // The diagram's steps the station stands for, as the diagram writes them.
+  steps: string[];
+}
+
+// The stations of How it works, in order. Joined, their steps are the
+// diagram's first line, split at each arrow; the build fails where they are
+// not (`stationsOf`). Each station's own copy is `ui.ts`'s `how.stations`,
+// in the same order.
+export const stations: Record<Lang, Station[]> = {
+  en: [
+    { kind: 'you', steps: ['issue', 'routing'] },
+    { kind: 'ai', steps: ['frame'] },
+    { kind: 'ai', steps: ['build'] },
+    { kind: 'ai', steps: ['review rounds ⇄ fixes'] },
+    { kind: 'script', steps: ['checks'] },
+    { kind: 'ai', steps: ['inspection'] },
+    { kind: 'you', steps: ['pull request, or the branch', 'the person merges'] },
+  ],
+  ko: [
+    { kind: 'you', steps: ['이슈', '라우팅'] },
+    { kind: 'ai', steps: ['설계'] },
+    { kind: 'ai', steps: ['구현'] },
+    { kind: 'ai', steps: ['리뷰 라운드 ⇄ 수정'] },
+    { kind: 'script', steps: ['검사'] },
+    { kind: 'ai', steps: ['검수'] },
+    { kind: 'you', steps: ['PR 또는 브랜치', '사람이 머지'] },
+  ],
+};
 
 function located(spec: Spec, lang: Lang, heading: string): Section {
   const found = findSection(spec, heading);
@@ -101,6 +142,18 @@ export function productsPart(lang: Lang, spec: Spec = specOf(lang)): ProductsPar
   const heading = headings.products[lang];
   const section = located(spec, lang, heading);
   return { section, products: kept(spec, 'products', heading, productsOf(section.nodes, spec.file)) };
+}
+
+export interface HowPart {
+  section: Section;
+  stations: Station[];
+}
+
+// The diagram under *The parts, in order*, which How it works draws as its
+// stations. A section without a diagram throws in `stepsOf`, naming the file.
+export function howPart(lang: Lang, spec: Spec = specOf(lang)): HowPart {
+  const section = located(spec, lang, headings.how[lang]);
+  return { section, stations: stationsOf(stations[lang], stepsOf(section.nodes, spec.file), spec.file) };
 }
 
 // The page's `<title>` is the line's bold lead, and its description the

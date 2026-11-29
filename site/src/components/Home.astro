@@ -3,11 +3,13 @@
 // the page's sections, the final call to action and the footer.
 import Base from '../layouts/Base.astro';
 import { meta } from '../content/page';
+import { ui } from '../i18n/ui';
 import type { Lang } from '../lib/spec';
 import Final from './Final.astro';
 import Footer from './Footer.astro';
 import Header, { type NavLink } from './Header.astro';
 import Hero from './Hero.astro';
+import How from './How.astro';
 import Strip from './Strip.astro';
 
 interface Props {
@@ -16,11 +18,12 @@ interface Props {
 
 const { lang } = Astro.props;
 const { title, description } = meta(lang);
+const t = ui[lang];
 
 // The sections between the strip and the final call to action, in order,
 // each with the label the navigation gives it. The hero's second button
 // leads to the first of them.
-const sections: NavLink[] = [];
+const sections: NavLink[] = [{ id: 'how', label: t.how.nav }];
 ---
 
 <Base lang={lang} title={title} description={description} home>
@@ -28,6 +31,7 @@ const sections: NavLink[] = [];
   <main id="main">
     <Hero lang={lang} next={sections[0]} />
     <Strip lang={lang} />
+    <How lang={lang} />
     <Final lang={lang} />
   </main>
   <Footer lang={lang} logoHref="#top" />

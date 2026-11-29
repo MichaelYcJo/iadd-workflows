@@ -20,6 +20,29 @@ async function pastRightEdge(page: Page): Promise<string[]> {
   });
 }
 
+// How it works: its tabs, the panel each controls, and its button.
+const tabs = (page: Page) => page.locator('#how [role="tab"]');
+const shownPanel = (page: Page) => page.locator('#how [role="tabpanel"]:not([hidden])');
+const playButton = (page: Page) => page.locator('#how .how-play');
+
+// Brings the window into view, which hydrates the island, and waits for it.
+async function showHow(page: Page) {
+  await page.locator('#how .window').scrollIntoViewIfNeeded();
+  await page.waitForFunction(() => !document.querySelector('#how astro-island[ssr]'));
+}
+
+// The step's duration, shortened so a case sees the run advance. The rule
+// overrides the token under reduced motion too, so a case there shows that
+// the island itself does not play.
+const step = 600;
+async function shortSteps(page: Page) {
+  await page.addStyleTag({ content: `:root { --duration-step: ${step}ms !important; }` });
+}
+
+async function selectedTab(page: Page): Promise<number> {
+  return tabs(page).evaluateAll((all) => all.findIndex((t) => t.getAttribute('aria-selected') === 'true'));
+}
+
 for (const p of pages) {
   test(`${p.path} declares lang ${p.lang}, its canonical URL and its other language`, async ({ page }) => {
     await page.goto(p.path);
@@ -40,12 +63,129 @@ for (const p of pages) {
   });
 
   for (const width of [320, 390, 480]) {
-    test(`nothing on ${p.path} ends past the right edge at ${width}px`, async ({ page }) => {
+    test(`nothing on ${p.path} ends past the right edge at ${width}px, with each station selected in turn`, async ({
+      page,
+    }) => {
       await page.setViewportSize({ width, height: 720 });
       await page.goto(p.path);
       expect(await pastRightEdge(page)).toEqual([]);
+      await showHow(page);
+      const count = await tabs(page).count();
+      expect(count).toBeGreaterThan(1);
+      for (let k = 0; k < count; k++) {
+        await tabs(page).nth(k).click();
+        await expect(shownPanel(page)).toHaveAttribute('id', (await tabs(page).nth(k).getAttribute('aria-controls'))!);
+        expect(await pastRightEdge(page), `station ${k + 1}`).toEqual([]);
+      }
     });
   }
+
+  test(`the stations on ${p.path} follow the tabs pattern by keyboard`, async ({ page }) => {
+    await page.goto(p.path);
+    await showHow(page);
+    const count = await tabs(page).count();
+    const expectSelected = async (k: number) => {
+      const tab = tabs(page).nth(k);
+      await expect(tab).toHaveAttribute('aria-selected', 'true');
+      await expect(tab).toBeFocused();
+      await expect(tab).toHaveAttribute('tabindex', '0');
+      await expect(page.locator('#how [role="tab"][tabindex="0"]')).toHaveCount(1);
+      await expect(page.locator('#how [role="tab"][aria-selected="true"]')).toHaveCount(1);
+      await expect(shownPanel(page)).toHaveAttribute('id', (await tab.getAttribute('aria-controls'))!);
+    };
+    // The tablist holds the tabs alone.
+    expect(await page.locator('#how [role="tablist"] > *').evaluateAll((all) => all.map((el) => el.getAttribute('role')))).toEqual(
+      Array(count).fill('tab'),
+    );
+    await tabs(page).first().focus();
+    for (const [key, k] of [
+      ['ArrowRight', 1],
+      ['ArrowDown', 2],
+      ['ArrowLeft', 1],
+      ['ArrowUp', 0],
+      ['ArrowLeft', count - 1],
+      ['ArrowRight', 0],
+      ['End', count - 1],
+      ['Home', 0],
+      ['End', count - 1],
+    ] as const) {
+      await page.keyboard.press(key);
+      await expectSelected(k);
+    }
+    await page.keyboard.press('Tab');
+    await expect(shownPanel(page)).toBeFocused();
+  });
+
+  test(`How it works on ${p.path} plays, pauses for the pointer and the focus, and the button pauses and resumes it`, async ({
+    page,
+  }) => {
+    await page.goto(p.path);
+    await shortSteps(page);
+    await page.mouse.move(0, 0);
+    await showHow(page);
+    const count = await tabs(page).count();
+    await expect(playButton(page)).toHaveCount(1);
+    await expect(tabs(page).nth(1)).toHaveAttribute('aria-selected', 'true', { timeout: step * 5 });
+    await expect(tabs(page).nth(2)).toHaveAttribute('aria-selected', 'true', { timeout: step * 5 });
+
+    // The button pauses it, and resumes it.
+    const pauseLabel = await playButton(page).textContent();
+    await playButton(page).click();
+    await expect(playButton(page)).not.toHaveText(pauseLabel!);
+    const paused = await selectedTab(page);
+    await page.waitForTimeout(step * 3);
+    expect(await selectedTab(page)).toBe(paused);
+    await playButton(page).click();
+    await expect(playButton(page)).toHaveText(pauseLabel!);
+    await expect(tabs(page).nth((paused + 1) % count)).toHaveAttribute('aria-selected', 'true', { timeout: step * 5 });
+
+    // Focus inside the rail pauses it, and it plays again once the focus leaves.
+    await tabs(page).nth(await selectedTab(page)).focus();
+    const focused = await selectedTab(page);
+    await page.waitForTimeout(step * 3);
+    expect(await selectedTab(page)).toBe(focused);
+    await playButton(page).focus();
+    await expect(tabs(page).nth((focused + 1) % count)).toHaveAttribute('aria-selected', 'true', { timeout: step * 5 });
+
+    // The pointer over the window pauses it.
+    await page.locator('#how .window').hover();
+    const hovered = await selectedTab(page);
+    await page.waitForTimeout(step * 3);
+    expect(await selectedTab(page)).toBe(hovered);
+  });
+
+  test(`How it works on ${p.path} reads the reduced-motion preference again when it changes`, async ({ page }) => {
+    await page.goto(p.path);
+    await shortSteps(page);
+    await page.mouse.move(0, 0);
+    await showHow(page);
+    await expect(playButton(page)).toHaveCount(1);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await expect(playButton(page)).toHaveCount(0);
+    const held = await selectedTab(page);
+    await page.waitForTimeout(step * 3);
+    expect(await selectedTab(page)).toBe(held);
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await expect(playButton(page)).toHaveCount(1);
+    await expect(tabs(page).nth((held + 1) % (await tabs(page).count()))).toHaveAttribute('aria-selected', 'true', {
+      timeout: step * 5,
+    });
+  });
+
+  test(`choosing a station on ${p.path} stops the run`, async ({ page }) => {
+    await page.goto(p.path);
+    await shortSteps(page);
+    await showHow(page);
+    const pauseLabel = await playButton(page).textContent();
+    await tabs(page).nth(3).click();
+    // Neither the pointer nor the focus stays in the rail, so only the
+    // choice holds the station.
+    await page.mouse.move(0, 0);
+    await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+    await page.waitForTimeout(step * 3);
+    expect(await selectedTab(page)).toBe(3);
+    await expect(playButton(page)).not.toHaveText(pauseLabel!);
+  });
 
   test(`no request from ${p.path} leaves the site's origin`, async ({ page, baseURL }) => {
     const origin = new URL(baseURL!).origin;
@@ -91,7 +231,7 @@ for (const p of pages) {
   test(`the merge button on ${p.path} rings three times and stops`, async ({ page }) => {
     await page.goto(p.path);
     const iterations = await page
-      .locator('.merge .mbtn')
+      .locator('.hero .merge .mbtn')
       .evaluate((el) => el.getAnimations().map((a) => (a.effect as KeyframeEffect).getComputedTiming().iterations));
     expect(iterations).toEqual([3]);
   });
@@ -108,6 +248,39 @@ test.describe('under prefers-reduced-motion: reduce', () => {
       const opacities = await page.locator('.hero .stage').evaluateAll((all) => all.map((el) => getComputedStyle(el).opacity));
       expect(opacities.length).toBeGreaterThan(0);
       expect([...new Set(opacities)]).toEqual(['1']);
+    });
+
+    test(`How it works on ${p.path} does not play, draws no button, and its lines stand at once`, async ({ page }) => {
+      await page.goto(p.path);
+      // The token alone would stop it; this restores a duration, so only the
+      // island's own reading of the preference holds the station still.
+      await shortSteps(page);
+      await showHow(page);
+      await page.mouse.move(0, 0);
+      await page.waitForTimeout(step * 3);
+      expect(await selectedTab(page)).toBe(0);
+      await expect(playButton(page)).toHaveCount(0);
+      expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
+      await tabs(page).nth(2).click();
+      const lines = shownPanel(page).locator('.l');
+      expect(await lines.count()).toBeGreaterThan(1);
+      expect([...new Set(await lines.evaluateAll((all) => all.map((el) => getComputedStyle(el).opacity)))]).toEqual(['1']);
+      expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
+    });
+  }
+});
+
+test.describe('without script', () => {
+  test.use({ javaScriptEnabled: false });
+
+  for (const p of pages) {
+    test(`How it works on ${p.path} shows the first station and its panel`, async ({ page }) => {
+      await page.goto(p.path);
+      await expect(tabs(page).first()).toHaveAttribute('aria-selected', 'true');
+      await expect(page.locator('#how [role="tab"][aria-selected="true"]')).toHaveCount(1);
+      await expect(shownPanel(page)).toHaveCount(1);
+      await expect(shownPanel(page)).toHaveAttribute('id', (await tabs(page).first().getAttribute('aria-controls'))!);
+      await expect(shownPanel(page).locator('.l').first()).toBeVisible();
     });
   }
 });

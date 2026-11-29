@@ -1,0 +1,39 @@
+---
+// How it works: the own heading and sub-line, a link to the diagram the
+// stations stand for, and the island that draws the run.
+import { howPart } from '../content/page';
+import { ui } from '../i18n/ui';
+import type { Lang } from '../lib/spec';
+import HowItWorks from './HowItWorks.tsx';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = ui[lang].how;
+const { section, stations } = howPart(lang);
+// Pages runs the build alone, so a station without its own copy or its
+// panel fails the build here rather than drawing an empty tab.
+if (t.stations.length !== stations.length || t.panels.length !== stations.length) {
+  throw new Error(
+    `src/i18n/ui.ts: How it works in ${lang} holds copy for ${t.stations.length} stations and ${t.panels.length} panels, and src/content/page.ts names ${stations.length} stations`,
+  );
+}
+---
+
+<section class="section how-section" id="how" aria-labelledby="how-heading">
+  <div class="wrap">
+    <div class="head">
+      <div>
+        <p class="eyebrow">{t.eyebrow}</p>
+        <h2 id="how-heading">{t.heading[0]}<span class="soft">{t.heading[1]}</span></h2>
+      </div>
+      <div>
+        <p class="sub">{t.sub}</p>
+        <a class="more" href={section.href} hreflang={lang}>{t.specLink} <span class="arrow" aria-hidden="true">→</span></a>
+      </div>
+    </div>
+    <HowItWorks client:visible copy={t} kinds={stations.map((s) => s.kind)} />
+  </div>
+</section>

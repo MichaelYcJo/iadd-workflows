@@ -40,10 +40,10 @@ Pages starts the build with its own default pnpm and Node. pnpm switches itself 
 |---|---|
 | colours, fonts, type sizes, spaces, radii, shadows and motion durations | `src/styles/tokens.css`. No other file sets a colour or a font family, so another site can import this file whole. Its header says how each colour token's name gives its kind, which `test/tokens.test.ts` reads to check the contrast of each pair |
 | the layout and its breakpoints | `src/styles/site.css` |
-| the words the site writes itself: the navigation, the hero's lede, buttons, stat labels and illustrative pull request, the strip's lead, the footer's headings and the 404 page | `src/i18n/ui.ts`, one object per language |
-| which heading each part of the page reads, and where a two-tone line's second tone begins | `src/content/page.ts` |
-| how the specification is read: finding a heading, its anchor, the links, and each shape a part reads, such as the line, a list's items or the products table | `src/lib/spec.ts` |
-| the markup | `src/components/`, and the pages in `src/pages/` |
+| the words the site writes itself: the navigation, the hero's lede, buttons, stat labels and illustrative pull request, the strip's lead, How it works' heading, stations and illustrative run, the footer's headings and the 404 page | `src/i18n/ui.ts`, one object per language |
+| which heading each part of the page reads, where a two-tone line's second tone begins, and which steps of the diagram under *The parts, in order* each station of How it works stands for | `src/content/page.ts` |
+| how the specification is read: finding a heading, its anchor, the links, and each shape a part reads, such as the line, a list's items, the diagram's steps or the products table | `src/lib/spec.ts` |
+| the markup | `src/components/`, How it works' React island `HowItWorks.tsx` among them, and the pages in `src/pages/` |
 
 ## When the specification changes
 
@@ -53,7 +53,8 @@ The build fails, naming what it missed, until `src/content/page.ts` is changed t
 
 - A heading that a part reads is renamed, or two headings read the same text. The error names the file and the heading, as `spec/iadd.md: the heading "<text>" matched 0 headings, and exactly one must match`.
 - The line under *What IADD is* no longer holds, exactly once, the words `page.ts` declares for its second tone. The error names the file, the part and the words.
-- A shape a part reads no longer parses: the line's italic part loses its colon, an item of a counted list no longer opens with a bold lead, or a row of the products table loses its link or its harness. The error names the file and what it missed.
+- A step of the diagram under *The parts, in order* is renamed, added, dropped or moved, so the stations of How it works, joined in order, no longer name the diagram's steps. The error names the file and the first step that differs, as `spec/iadd.md: the diagram’s step 3 reads “<text>”, and the stations name “<text>” there`.
+- A shape a part reads no longer parses: the line's italic part loses its colon, an item of a counted list no longer opens with a bold lead, a row of the products table loses its link or its harness, or the diagram is gone or its first line yields fewer than two steps. The error names the file and what it missed.
 - A part would show nothing, as `spec/iadd.md: the part "products" keeps no node of the section "Products"` where *Products* no longer holds its table.
 
 The site's own copy restates the specification and does not follow it. A change to what a line of `src/i18n/ui.ts` restates, such as who merges, fails no build, so a person reads that file against the changed specification and rewrites the line.

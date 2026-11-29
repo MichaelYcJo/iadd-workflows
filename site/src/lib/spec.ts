@@ -117,6 +117,29 @@ export function stepsOf(nodes: readonly RootContent[], file: string): string[] {
   return steps;
 }
 
+// Stations that each stand for one or more of the diagram's steps, returned
+// as given where their steps, joined in order, are the diagram's steps in
+// order. Otherwise it throws, naming the file and the first step that
+// differs, so a step renamed, added, dropped or moved in the specification
+// fails the build until the stations follow it.
+export function stationsOf<S extends { steps: readonly string[] }>(
+  stations: S[],
+  steps: readonly string[],
+  file: string,
+): S[] {
+  stations.forEach((s, k) => {
+    if (s.steps.length === 0) throw new Error(`${file}: station ${k + 1} stands for no step of the diagram`);
+  });
+  const named = stations.flatMap((s) => s.steps);
+  const differs = steps.findIndex((step, i) => named[i] !== step);
+  const at = differs >= 0 ? differs : named.length > steps.length ? steps.length : -1;
+  if (at < 0) return stations;
+  const [want, got] = [steps[at], named[at]];
+  if (want === undefined) throw new Error(`${file}: the stations name “${got}” after the diagram’s last step`);
+  if (got === undefined) throw new Error(`${file}: the diagram’s step ${at + 1} reads “${want}”, and no station names it`);
+  throw new Error(`${file}: the diagram’s step ${at + 1} reads “${want}”, and the stations name “${got}” there`);
+}
+
 export interface Line {
   // The words before the first colon of the italic line.
   name: string;
