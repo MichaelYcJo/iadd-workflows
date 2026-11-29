@@ -1,0 +1,73 @@
+---
+// The products: an own heading that counts the rows of the specification's
+// *Products* table, and one card per row, its harness as the tag, its name
+// as the title and link, and its own definition as the line. Each card's
+// picture is the same neutral window, which shows the product's name and
+// the path of its definition, and nothing else of the product.
+import { productsPart } from '../content/page';
+import { ui } from '../i18n/ui';
+import { inline, type Lang } from '../lib/spec';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = ui[lang].products;
+const { section, products } = productsPart(lang);
+const heading = t.heading(products.length);
+// The repository a product's link names, as `owner/name`.
+const repository = (href: string) => new URL(href).pathname.replace(/^\/|\/$/g, '');
+---
+
+<section class="section" id="products" aria-labelledby="products-heading">
+  <div class="wrap">
+    <div class="head">
+      <div>
+        <p class="eyebrow">{t.eyebrow}</p>
+        <h2 id="products-heading">{heading[0]}<span class="soft">{heading[1]}</span></h2>
+      </div>
+      <div>
+        <p class="sub">{t.sub}</p>
+        <a class="more" href={section.href} hreflang={lang}>{t.specLink} <span class="arrow" aria-hidden="true">→</span></a>
+      </div>
+    </div>
+    <ul class="prods">
+      {
+        products.map((p) => (
+          <li class="prod">
+            <div class="shot" aria-hidden="true">
+              <div class="mini">
+                <div class="bar">
+                  <span class="dots">
+                    <i />
+                    <i />
+                    <i />
+                  </span>
+                  {p.name}
+                </div>
+                <div class="in">
+                  {p.path && <div class="path">{p.path}</div>}
+                  <i class="ph" />
+                  <i class="ph" />
+                  <i class="ph" />
+                </div>
+              </div>
+            </div>
+            <div class="txt">
+              <span class="tag">{p.harness}</span>
+              <h3>
+                <a href={p.href}>{p.name}</a>
+              </h3>
+              <p set:html={inline(lang, p.definition)} />
+              <span class="go" aria-hidden="true">
+                {repository(p.href)} <span class="arrow">→</span>
+              </span>
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+    <p class="prod-note">{t.note}</p>
+  </div>
+</section>

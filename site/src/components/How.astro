@@ -1,9 +1,11 @@
 ---
 // How it works: the own heading and sub-line, a link to the diagram the
-// stations stand for, and the island that draws the run.
-import { howPart } from '../content/page';
+// stations stand for, the island that draws the run, and the block on
+// principle 1: its lead in the first tone, an own line in the second, and
+// two own paragraphs.
+import { howPart, principlesPart } from '../content/page';
 import { ui } from '../i18n/ui';
-import type { Lang } from '../lib/spec';
+import { inline, type Lang } from '../lib/spec';
 import HowItWorks from './HowItWorks.tsx';
 
 interface Props {
@@ -16,6 +18,8 @@ const t = ui[lang].how;
 // stations `page.ts` names; `test/spec.test.ts` checks that both hold one
 // for each station.
 const { section, stations } = howPart(lang);
+const principles = principlesPart(lang);
+const [principle] = principles.items;
 ---
 
 <section class="section how-section" id="how" aria-labelledby="how-heading">
@@ -31,5 +35,20 @@ const { section, stations } = howPart(lang);
       </div>
     </div>
     <HowItWorks client:visible copy={t} kinds={stations.map((s) => s.kind)} />
+    <div class="undo">
+      <blockquote cite={principles.section.href}>
+        <Fragment set:html={inline(lang, principle.lead)} />{' '}<span class="soft">{t.undo.after}</span>
+      </blockquote>
+      <div>
+        {
+          t.undo.paragraphs.map((p) => (
+            <p>
+              <b>{p.lead}</b>
+              {p.text}
+            </p>
+          ))
+        }
+      </div>
+    </div>
   </div>
 </section>

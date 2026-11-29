@@ -1,16 +1,24 @@
 ---
 // A home page, in one language: the navigation, the hero, the product strip,
-// the page's sections, the final call to action and the footer.
+// How it works, Why, One commit, How IADD differs, the invariants and the
+// principles, the products, the FAQ, the final call to action and the
+// footer.
 import Base from '../layouts/Base.astro';
 import { meta } from '../content/page';
 import { ui } from '../i18n/ui';
 import type { Lang } from '../lib/spec';
+import Commit from './Commit.astro';
+import Contract from './Contract.astro';
+import Differs from './Differs.astro';
+import Faq from './Faq.astro';
 import Final from './Final.astro';
 import Footer from './Footer.astro';
 import Header, { type NavLink } from './Header.astro';
 import Hero from './Hero.astro';
 import How from './How.astro';
+import Products from './Products.astro';
 import Strip from './Strip.astro';
+import Why from './Why.astro';
 
 interface Props {
   lang: Lang;
@@ -20,10 +28,18 @@ const { lang } = Astro.props;
 const { title, description } = meta(lang);
 const t = ui[lang];
 
-// The sections between the strip and the final call to action, in order,
-// each with the label the navigation gives it. The hero's second button
-// leads to the first of them.
-const sections: NavLink[] = [{ id: 'how', label: t.how.nav }];
+// The sections the navigation links, in the page's order, each with its
+// label. The hero's second button leads to the first of them. *How IADD
+// differs* stands between One commit and the invariants, unlinked, as the
+// mockup's navigation leaves it out.
+const sections: NavLink[] = [
+  { id: 'how', label: t.how.nav },
+  { id: 'why', label: t.why.nav },
+  { id: 'commit', label: t.commit.nav },
+  { id: 'invariants', label: t.invariants.nav },
+  { id: 'products', label: t.products.nav },
+  { id: 'faq', label: t.faq.nav },
+];
 ---
 
 <Base lang={lang} title={title} description={description} home>
@@ -32,6 +48,12 @@ const sections: NavLink[] = [{ id: 'how', label: t.how.nav }];
     <Hero lang={lang} next={sections[0]} />
     <Strip lang={lang} />
     <How lang={lang} />
+    <Why lang={lang} />
+    <Commit lang={lang} />
+    <Differs lang={lang} />
+    <Contract lang={lang} />
+    <Products lang={lang} />
+    <Faq lang={lang} />
     <Final lang={lang} />
   </main>
   <Footer lang={lang} logoHref="#top" />

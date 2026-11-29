@@ -1,0 +1,45 @@
+---
+// The FAQ: own questions, each answer restating the specification, and a
+// sub-line that links both files of the specification. The first answer
+// stands open.
+import { ui } from '../i18n/ui';
+import { langs, specHref, type Lang } from '../lib/spec';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = ui[lang].faq;
+---
+
+<section class="section" id="faq" aria-labelledby="faq-heading">
+  <div class="wrap faq">
+    <div>
+      <p class="eyebrow">{t.eyebrow}</p>
+      <h2 id="faq-heading">{t.heading}</h2>
+      <p class="sub">
+        {t.sub.before}{
+          langs.map((l, i) => (
+            <>
+              {i > 0 && t.sub.between}
+              <a href={specHref(l)} hreflang={l} lang={l}>
+                {ui[l].languageName}
+              </a>
+            </>
+          ))
+        }{t.sub.after}
+      </p>
+    </div>
+    <div class="qa">
+      {
+        t.items.map((item, i) => (
+          <details open={i === 0}>
+            <summary>{item.q}</summary>
+            <p>{item.a}</p>
+          </details>
+        ))
+      }
+    </div>
+  </div>
+</section>

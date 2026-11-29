@@ -2,7 +2,20 @@
 // The two files are imported relative to this module, so a build that
 // cannot see `../spec/` fails with the path named rather than rendering
 // an empty page.
-import type { Code, Emphasis, Heading, Link, List, Paragraph, PhrasingContent, Root, RootContent, Table } from 'mdast';
+import type {
+  Code,
+  Emphasis,
+  Heading,
+  InlineCode,
+  Link,
+  List,
+  Paragraph,
+  PhrasingContent,
+  Root,
+  RootContent,
+  Table,
+  TableCell,
+} from 'mdast';
 import GithubSlugger from 'github-slugger';
 import { toString } from 'mdast-util-to-string';
 import rehypeStringify from 'rehype-stringify';
@@ -181,13 +194,16 @@ export interface Product {
   harness: string;
   // The row's third cell, the product's own definition.
   definition: PhrasingContent[];
+  // The first path the definition names as inline code, or null.
+  path: string | null;
 }
 
 // The rows of the first table among the nodes, each a product: its name and
 // link from the first cell, its harness from the second, and its own
-// definition from the third. Where the nodes hold no table it returns no
-// product, which the part that reads it refuses. A row whose first cell
-// holds no link, or whose second cell is empty, throws.
+// definition from the third, with the first path it names. Where the nodes
+// hold no table it returns no product, which the part that reads it
+// refuses. A row whose first cell holds no link, or whose second cell is
+// empty, throws.
 export function productsOf(nodes: readonly RootContent[], file: string): Product[] {
   const table = nodes.find((n): n is Table => n.type === 'table');
   if (!table) return [];
@@ -197,7 +213,9 @@ export function productsOf(nodes: readonly RootContent[], file: string): Product
     if (!link) throw new Error(`${file}: row ${i + 1} of the products table names no link`);
     const harness = second ? toString(second).trim() : '';
     if (!harness) throw new Error(`${file}: row ${i + 1} of the products table names no harness`);
-    return { name: toString(first).trim(), href: link.url, harness, definition: third ? third.children : [] };
+    const definition = third ? third.children : [];
+    const code = definition.find((n): n is InlineCode => n.type === 'inlineCode');
+    return { name: toString(first).trim(), href: link.url, harness, definition, path: code ? code.value : null };
   });
 }
 
@@ -205,10 +223,38 @@ export interface Item {
   n: number;
   lead: PhrasingContent[];
   body: RootContent[];
+  // The body up to the end of its first sentence: a full stop followed by a
+  // space or by the paragraph's end. The whole opening paragraph where it
+  // holds no such full stop, and nothing where the item holds no body.
+  first: PhrasingContent[];
+}
+
+// A full stop that ends a sentence inside a text node: one followed by
+// whitespace, or the last character of the paragraph's last node.
+function sentenceEnd(text: string, last: boolean): number {
+  const match = /\.(?=\s)/.exec(text);
+  if (match) return match.index;
+  return last && text.endsWith('.') ? text.length - 1 : -1;
+}
+
+// The phrasing of a paragraph up to its first sentence's end. Only text
+// nodes are cut, so a full stop inside inline code, a link or an emphasis
+// does not end the sentence, and those nodes are kept whole.
+function firstSentence(children: readonly PhrasingContent[]): PhrasingContent[] {
+  const kept: PhrasingContent[] = [];
+  for (const [i, node] of children.entries()) {
+    const at = node.type === 'text' ? sentenceEnd(node.value, i === children.length - 1) : -1;
+    if (node.type === 'text' && at >= 0) {
+      kept.push({ ...node, value: node.value.slice(0, at + 1) });
+      return kept;
+    }
+    kept.push(node);
+  }
+  return kept;
 }
 
 // The items of the first ordered list among the nodes, each split into its
-// bold lead and the rest of the item.
+// bold lead, the rest of the item, and the rest's first sentence.
 export function itemsOf(nodes: readonly RootContent[], file: string): Item[] {
   const list = nodes.find((n): n is List => n.type === 'list' && n.ordered === true);
   if (!list) throw new Error(`${file}: the section holds no ordered list`);
@@ -223,8 +269,90 @@ export function itemsOf(nodes: readonly RootContent[], file: string): Item[] {
     const after = first.children.slice(1);
     if (after[0]?.type === 'text') after[0] = { ...after[0], value: after[0].value.trimStart() };
     const opening = after.length > 0 ? [{ ...first, children: after }] : [];
-    return { n, lead: strong.children, body: [...opening, ...others] };
+    const body: RootContent[] = [...opening, ...others];
+    const paragraph = body[0]?.type === 'paragraph' ? body[0] : undefined;
+    return { n, lead: strong.children, body, first: paragraph ? firstSentence(paragraph.children) : [] };
   });
+}
+
+// The bold lead that opens the section's first paragraph, as plain text.
+export function leadOf(nodes: readonly RootContent[], file: string): string {
+  const paragraph = nodes.find((n): n is Paragraph => n.type === 'paragraph');
+  const strong = paragraph?.children[0];
+  if (strong?.type !== 'strong') throw new Error(`${file}: the section’s first paragraph opens with no bold lead`);
+  return toString(strong).replace(/\s+/g, ' ').trim();
+}
+
+export interface TableOf {
+  table: Table;
+  // Each header cell's text, and each body row's cells' text.
+  header: string[];
+  rows: string[][];
+}
+
+// The first table among the nodes, with its header and its rows as text.
+export function tableOf(nodes: readonly RootContent[], file: string): TableOf {
+  const table = nodes.find((n): n is Table => n.type === 'table');
+  if (!table) throw new Error(`${file}: the section holds no table`);
+  const [header, ...rows] = table.children.map((row) => row.children.map((cell) => plain([cell])));
+  return { table, header: header ?? [], rows };
+}
+
+export interface Row {
+  cells: TableCell[];
+  // The anchor of the heading the row's table stands under.
+  anchor: string;
+}
+
+// The one row, of any table in the file, whose first cell's text is
+// `firstCell`. A heading cannot find the names table in Korean, where its
+// heading matches another, so the row is found by its own first cell.
+export function rowOf(spec: Spec, firstCell: string): Row {
+  const found: Row[] = [];
+  spec.tree.children.forEach((node, index) => {
+    if (node.type !== 'table') return;
+    const heading = spec.headings.filter((h) => h.index < index).at(-1);
+    for (const row of node.children.slice(1)) {
+      if (row.children[0] && plain([row.children[0]]) === firstCell) {
+        found.push({ cells: row.children, anchor: heading?.anchor ?? '' });
+      }
+    }
+  });
+  if (found.length !== 1) {
+    throw new Error(`${spec.file}: the row "${firstCell}" matched ${found.length} rows, and exactly one must match`);
+  }
+  return found[0];
+}
+
+export interface State {
+  name: string;
+  definition: string;
+}
+
+// The three states a cell defines, each opened by its name in italics and a
+// colon, in the cell's order. Text before the first name is left out.
+export function statesOf(cell: TableCell, file: string): State[] {
+  const states: State[] = [];
+  let current: { name: string; text: string } | undefined;
+  const close = () => {
+    if (!current) return;
+    const text = current.text.replace(/\s+/g, ' ').trim();
+    if (!text.startsWith(':') || !text.slice(1).trim()) {
+      throw new Error(`${file}: the state “${current.name}” is not followed by a colon and its definition`);
+    }
+    states.push({ name: current.name, definition: text.slice(1).trim() });
+  };
+  for (const node of cell.children) {
+    if (node.type === 'emphasis') {
+      close();
+      current = { name: toString(node).trim(), text: '' };
+    } else if (current) {
+      current.text += toString(node);
+    }
+  }
+  close();
+  if (states.length !== 3) throw new Error(`${file}: the states cell yields ${states.length} states, and three are needed`);
+  return states;
 }
 
 export function specHref(lang: Lang, anchor?: string): string {

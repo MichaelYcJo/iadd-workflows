@@ -1,0 +1,31 @@
+---
+// One commit: the own heading and sub-line, a link to the names table the
+// states are read from, and the island that draws the states and the
+// illustrative branch.
+import { statesPart } from '../content/page';
+import { ui } from '../i18n/ui';
+import type { Lang } from '../lib/spec';
+import OneCommit from './OneCommit.tsx';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = ui[lang].commit;
+// `test/spec.test.ts` checks that `ui.ts` holds a verdict and a chip for
+// each state.
+const { href, states } = statesPart(lang);
+---
+
+<section class="section" id="commit" aria-labelledby="commit-heading">
+  <div class="wrap commit">
+    <div class="commit-head">
+      <p class="eyebrow">{t.eyebrow}</p>
+      <h2 id="commit-heading">{t.heading[0]}<span class="soft">{t.heading[1]}</span></h2>
+      <p class="sub">{t.sub}</p>
+      <a class="more" href={href} hreflang={lang}>{t.specLink} <span class="arrow" aria-hidden="true">→</span></a>
+    </div>
+    <OneCommit client:visible states={states} copy={t} />
+  </div>
+</section>

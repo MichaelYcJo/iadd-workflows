@@ -1,0 +1,75 @@
+---
+// The invariants and the principles: an own heading that counts each list,
+// and each item's lead and first sentence as the specification writes them.
+// The last invariant is drawn as the key one.
+import { invariantsPart, principlesPart } from '../content/page';
+import { ui } from '../i18n/ui';
+import { inline, type Lang } from '../lib/spec';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = ui[lang];
+const invariants = invariantsPart(lang);
+const principles = principlesPart(lang);
+const heading = t.invariants.heading(invariants.items.length);
+const principlesHeading = t.principles.heading(principles.items.length);
+const number = (n: number) => String(n).padStart(2, '0');
+---
+
+<section class="section" id="invariants" aria-labelledby="invariants-heading">
+  <div class="wrap">
+    <div class="head">
+      <div>
+        <p class="eyebrow">{t.invariants.eyebrow}</p>
+        <h2 id="invariants-heading">{heading[0]}<span class="soft">{heading[1]}</span></h2>
+      </div>
+      <div>
+        <p class="sub">{t.invariants.sub}</p>
+        <a class="more" href={invariants.section.href} hreflang={lang}
+          >{t.invariants.specLink} <span class="arrow" aria-hidden="true">→</span></a
+        >
+      </div>
+    </div>
+    <ol class="inv-grid">
+      {
+        invariants.items.map((item, i) => {
+          const key = i === invariants.items.length - 1;
+          return (
+            <li class:list={['iv', { key }]}>
+              <span class="n" aria-hidden="true">
+                {item.n}
+              </span>
+              <div>
+                <h3 set:html={inline(lang, item.lead)} />
+                <p set:html={inline(lang, item.first)} />
+              </div>
+              {key && <span class="chip ok">{t.invariants.keyChip}</span>}
+            </li>
+          );
+        })
+      }
+    </ol>
+    <div class="plist-h">
+      <h3 id="principles-heading">{principlesHeading[0]}<span class="soft">{principlesHeading[1]}</span></h3>
+      <a href={principles.section.href} hreflang={lang}>{t.principles.specLink} <span class="arrow" aria-hidden="true">→</span></a>
+    </div>
+    <ol class="plist" aria-labelledby="principles-heading">
+      {
+        principles.items.map((item) => (
+          <li>
+            <span class="k" aria-hidden="true">
+              {number(item.n)}
+            </span>
+            <div>
+              <b set:html={inline(lang, item.lead)} />
+              <span class="first" set:html={inline(lang, item.first)} />
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>

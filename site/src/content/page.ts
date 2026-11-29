@@ -1,27 +1,34 @@
 // What each part of the page reads from the specification. The heading
 // each part reads, the words where a two-tone line's second tone begins,
-// and the diagram's steps each station of How it works stands for stand
-// here and nowhere else in the site's source. A renamed heading fails the
-// build, naming it, until the text here is changed to match. So does a part
-// whose pick keeps nothing, naming the part, a line that no longer holds its
-// declared words exactly once, and a diagram whose steps the stations no
-// longer name in order.
-import type { Paragraph } from 'mdast';
+// the first cell of the row One commit reads, and the diagram's steps each
+// station of How it works stands for stand here and nowhere else in the
+// site's source. A renamed heading fails the build, naming it, until the
+// text here is changed to match. So does a part whose pick keeps nothing,
+// naming the part, a line that no longer holds its declared words exactly
+// once, a names row whose first cell changed, and a diagram whose steps the
+// stations no longer name in order.
+import type { Paragraph, Table } from 'mdast';
 import {
   findSection,
   itemsOf,
+  leadOf,
   lineOf,
   plain,
   productsOf,
+  rowOf,
   specHref,
   specOf,
+  statesOf,
   stationsOf,
   stepsOf,
+  tableOf,
   tonesOf,
+  type Item,
   type Lang,
   type Product,
   type Section,
   type Spec,
+  type State,
 } from '../lib/spec';
 
 type Text = Record<Lang, string>;
@@ -36,11 +43,26 @@ export const headings = {
   products: { en: 'Products', ko: '제품' },
   // How it works: the diagram its stations stand for.
   how: { en: 'The parts, in order', ko: '순서대로 본 부분들' },
+  // Why: the bold lead its heading reads.
+  why: { en: 'Why', ko: '왜' },
+  // Why: the reasons, the items of the section's first sub-section.
+  reasons: { en: 'Why independent AIs, not one', ko: '왜 하나의 AI가 아니라 독립된 AI들인가' },
+  // How IADD differs: the table and the paragraph before it.
+  differs: { en: 'How IADD differs', ko: 'IADD는 무엇이 다른가' },
+  // The principles, and principle 1's lead in How it works.
+  principles: { en: 'The principles', ko: '원칙' },
 } satisfies Record<string, Text>;
 
 // Where the second tone of a two-tone line begins.
 export const tones = {
   line: { en: 'its own work.', ko: '자기 작업을 스스로 승인하지 않는다.' },
+  why: { en: 'has approved its own work.', ko: '자기 작업을 스스로 승인한 것입니다.' },
+} satisfies Record<string, Text>;
+
+// The first cell of a row a part reads, found in any table of the file.
+export const rows = {
+  // One commit: the three states of an inspection, in the names table.
+  states: { en: 'cleared, lapsed, not cleared', ko: '합격, 효력을 잃음, 합격 아님' },
 } satisfies Record<string, Text>;
 
 // Who works at a station: the person, an independent AI session, or a
@@ -126,10 +148,92 @@ export function linePart(lang: Lang, spec: Spec = specOf(lang)): LinePart {
   };
 }
 
+export interface ListPart {
+  section: Section;
+  items: Item[];
+}
+
+// The items of a section's ordered list, each with its lead and the first
+// sentence after it. An item that holds no sentence after its lead fails
+// the build, naming the part and the item.
+function listPart(lang: Lang, spec: Spec, part: 'invariants' | 'principles'): ListPart {
+  const section = located(spec, lang, headings[part][lang]);
+  const items = itemsOf(section.nodes, spec.file);
+  for (const item of items) {
+    if (item.first.length === 0) {
+      throw new Error(`${spec.file}: item ${item.n} of the part "${part}" holds no sentence after its lead`);
+    }
+  }
+  return { section, items };
+}
+
+// The invariants, each its lead and its first sentence.
+export function invariantsPart(lang: Lang, spec: Spec = specOf(lang)): ListPart {
+  return listPart(lang, spec, 'invariants');
+}
+
+// The principles, each its lead and its first sentence. The first item's
+// lead is the quotation of the block on principle 1 under How it works.
+export function principlesPart(lang: Lang, spec: Spec = specOf(lang)): ListPart {
+  return listPart(lang, spec, 'principles');
+}
+
 // The number of the invariants, for the stat row.
 export function invariantCount(lang: Lang, spec: Spec = specOf(lang)): number {
-  const heading = headings.invariants[lang];
-  return itemsOf(located(spec, lang, heading).nodes, spec.file).length;
+  return invariantsPart(lang, spec).items.length;
+}
+
+export interface WhyPart {
+  section: Section;
+  // The bold lead that opens the section, in its two tones.
+  heading: [string, string];
+  reasons: Item[];
+}
+
+// *Why*: its opening lead as the heading, and the items of its first
+// sub-section as the reasons.
+export function whyPart(lang: Lang, spec: Spec = specOf(lang)): WhyPart {
+  const section = located(spec, lang, headings.why[lang]);
+  const heading = tonesOf(leadOf(section.nodes, spec.file), tones.why[lang], spec.file, 'why');
+  const reasons = itemsOf(findSection(spec, headings.reasons[lang]).nodes, spec.file);
+  return { section, heading, reasons };
+}
+
+export interface DiffersPart {
+  section: Section;
+  table: Table;
+  // The paragraphs that stand before the table.
+  note: Paragraph[];
+}
+
+// *How IADD differs*: its table, and the paragraph before it.
+export function differsPart(lang: Lang, spec: Spec = specOf(lang)): DiffersPart {
+  const heading = headings.differs[lang];
+  const section = located(spec, lang, heading);
+  const { table } = tableOf(section.nodes, spec.file);
+  const before = section.nodes.slice(0, section.nodes.indexOf(table));
+  const note = kept(
+    spec,
+    'differs',
+    heading,
+    before.filter((n): n is Paragraph => n.type === 'paragraph'),
+  );
+  return { section, table, note };
+}
+
+export interface StatesPart {
+  // The link to the heading the names table stands under.
+  href: string;
+  states: State[];
+}
+
+// One commit: the three states of an inspection, read from the names row
+// whose first cell `rows.states` names, in that row's order.
+export function statesPart(lang: Lang, spec: Spec = specOf(lang)): StatesPart {
+  const row = rowOf(spec, rows.states[lang]);
+  const cell = row.cells[1];
+  if (!cell) throw new Error(`${spec.file}: the row "${rows.states[lang]}" holds no cell after its first`);
+  return { href: specHref(lang, row.anchor), states: statesOf(cell, spec.file) };
 }
 
 export interface ProductsPart {

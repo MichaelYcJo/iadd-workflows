@@ -37,6 +37,9 @@
   --color-surface-amber-3: #17130b;
   --color-wash-tint: rgba(255, 255, 255, 0.015);
   --color-hatch-tint: rgba(255, 255, 255, 0.022);
+  /* A line of one of Why's boxes, and IADD's column of the comparison. */
+  --color-box-tint: rgba(255, 255, 255, 0.035);
+  --color-accent-wash-tint: rgba(126, 224, 184, 0.055);
 
   --color-line: rgba(255, 255, 255, 0.075);
   --color-line-2: rgba(255, 255, 255, 0.14);
@@ -85,6 +88,7 @@
   --shadow-card: 0 50px 120px -30px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(0, 0, 0, 0.6),
     0 0 90px -30px var(--color-accent-glow-2);
   --shadow-window: 0 50px 140px -30px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(0, 0, 0, 0.5);
+  --shadow-graph: 0 40px 100px -30px rgba(0, 0, 0, 0.9);
   --shadow-station: 0 0 0 1px var(--color-accent), 0 18px 40px -18px var(--color-accent-glow-3);
   --shadow-station-you: 0 0 0 1px var(--color-amber), 0 18px 40px -18px var(--color-amber-glow-2);
   --shadow-station-script: 0 0 0 1px var(--color-muted);
@@ -109,11 +113,20 @@
   --text-lg: 1.0625rem; /* 17px */
   --text-lg-plus: 1.125rem; /* 18px */
   --text-xl: 1.1875rem; /* 19px */
+  --text-2xl: 1.5rem; /* 24px */
+  --text-2xl-plus: 1.625rem; /* 26px */
+  --text-3xl: 1.75rem; /* 28px */
   --text-stat-narrow: 1.875rem; /* 30px */
   --text-stat: 2.25rem; /* 36px */
+  /* The invariants' numerals, and at 900px and below. */
+  --text-numeral: 2.75rem; /* 44px */
+  --text-numeral-narrow: 1.875rem; /* 30px */
+  /* The quotation on principle 1. */
+  --text-quote: clamp(1.625rem, 3.1vw, 2.5rem); /* 26px to 40px */
   --text-display: clamp(2.875rem, 6.3vw, 5.625rem); /* 46px to 90px */
   --text-display-final: clamp(2.625rem, 6.3vw, 5.625rem); /* 42px to 90px */
   --text-heading: clamp(2rem, 3.9vw, 3.25rem); /* 32px to 52px */
+  --text-heading-commit: clamp(2rem, 3.7vw, 3rem); /* 32px to 48px */
   --weight-regular: 400;
   --weight-medium: 500;
   --weight-semibold: 600;
@@ -161,6 +174,7 @@
   --radius-xl: 12px;
   --radius-card: 14px;
   --radius-window: 16px;
+  --radius-product: 18px;
   --radius-pill: 999px;
 
   --duration-fast: 150ms;

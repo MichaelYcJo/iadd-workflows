@@ -1,6 +1,7 @@
 // Every string the site writes itself, one object per language: the labels,
-// the own copy around what the page reads from `spec/`, and the illustrative
-// pull request of the hero. A line that says what IADD is or does restates
+// the own copy around what the page reads from `spec/`, and what the page
+// draws as illustration: the hero's pull request, How it works' run, Why's
+// two panels and One commit's graph. A line that says what IADD is or does restates
 // the specification as merged into this branch and copies no sentence of it.
 // No string states how many items the specification holds: the page counts
 // them and writes the number through `count`. No string names a version.
@@ -58,6 +59,13 @@ export interface Strings {
   stripLead: (products: number) => string;
   stripSpec: string;
   how: How;
+  why: Why;
+  commit: Commit;
+  differs: Head;
+  invariants: Counted & { keyChip: string };
+  principles: { heading: (n: number) => [string, string]; specLink: string };
+  products: Counted & { note: string };
+  faq: Faq;
   // The final call to action.
   finalRead: string;
   finalReadNote: string;
@@ -154,6 +162,111 @@ export interface How {
   caption: string;
   pause: string;
   play: string;
+  // The block on principle 1 after the island: the own line that follows
+  // principle 1's lead, which the page reads, and two paragraphs, each with
+  // its lead.
+  undo: { after: string; paragraphs: { lead: string; text: string }[] };
+}
+
+// A line of one of Why's boxes: text, with a piece set as code where it has
+// one, and drawn brighter where it is the step the box ends on.
+export interface BoxItem {
+  before: string;
+  code?: string;
+  after?: string;
+  hot?: boolean;
+}
+
+// One of Why's boxes of context: its caption, its lines, and what it ends in.
+export interface Box {
+  cap: string[];
+  items: BoxItem[];
+  out: string;
+  outTone: 'ok' | 'warn' | 'bad';
+}
+
+// One of Why's two panels: its title, its chip, and the line under it.
+export interface VersusPanel {
+  title: string;
+  chip: string;
+  boxes: Box[];
+  footLead: string;
+  foot: string;
+}
+
+// Why, the own copy around the heading and the reasons it reads. Its two
+// panels are illustrative.
+export interface Why {
+  nav: string;
+  eyebrow: string;
+  sub: string;
+  specLink: string;
+  one: VersusPanel;
+  many: VersusPanel;
+  // What stands between the many panel's two boxes, from top to bottom; the
+  // middle one is drawn with an arrow after it.
+  gap: [string, string, string];
+}
+
+export interface Chip {
+  text: string;
+  tone?: 'ok' | 'warn' | 'bad';
+}
+
+// A commit of One commit's illustrative graph. It shows one chip for each of
+// the states, in their order, and stands only in the states whose chip is
+// not null.
+export interface GraphCommit {
+  sha: string;
+  message: string;
+  path: string;
+  inspected?: boolean;
+  chips: (Chip | null)[];
+}
+
+// One commit, the own copy around the states the island reads. The graph,
+// its commits and each state's verdict are illustrative.
+export interface Commit {
+  nav: string;
+  eyebrow: string;
+  heading: [string, string];
+  sub: string;
+  specLink: string;
+  statesLabel: string;
+  branch: string;
+  note: string;
+  commits: GraphCommit[];
+  // Each state's verdict line and what the state allows, in the states'
+  // order.
+  verdicts: { title: string; line: string; gate: string }[];
+}
+
+// A section's own heading, sub-line and link to its section of the
+// specification. A heading that states a number of the specification's
+// items takes that number.
+export interface Head {
+  eyebrow: string;
+  heading: [string, string];
+  sub: string;
+  specLink: string;
+}
+
+export interface Counted {
+  nav: string;
+  eyebrow: string;
+  heading: (n: number) => [string, string];
+  sub: string;
+  specLink: string;
+}
+
+export interface Faq {
+  nav: string;
+  eyebrow: string;
+  heading: string;
+  // The sub-line: `before`, a link to each file of the specification by its
+  // language's name, joined by `between`, then `after`.
+  sub: { before: string; between: string; after: string };
+  items: { q: string; a: string }[];
 }
 
 // The illustrative run's commit. It names no commit of this repository.
@@ -161,6 +274,10 @@ const hash = 'b81d07a';
 // The commit the run is based on, and the commit round 1 read, as invented.
 const base = '4d2a90c';
 const roundOne = '3f9c2e1';
+// One commit's graph: a commit after the inspected one that touches the
+// closing records alone, and one that touches code. Both invented.
+const closing = 'e02a9c4';
+const later = '7d1f3b0';
 
 // The pieces a panel's lines are written with.
 const dim = (text: string): Piece => ({ tone: 'dim', text });
@@ -463,6 +580,177 @@ export const ui: Record<Lang, Strings> = {
       caption: ' Its record names are generic: every product chooses its own, and where to keep them.',
       pause: 'Pause',
       play: 'Play',
+      undo: {
+        after: 'IADD undoes rather than waits.',
+        paragraphs: [
+          {
+            lead: 'A later question is decided, not parked.',
+            text: ' The AI settles it from the code and the policy, writes down the question, its choice and the reason, and keeps going. Read it whenever you like; answer differently and the choice is reversed.',
+          },
+          {
+            lead: 'Nothing stops. One kind of action waits.',
+            text: ' A choice that would be hard to undo is not put off either: the AI takes the option easiest to reverse and flags it for you to read before you merge. Only actions that leave your machine wait for you: deploying, publishing, writing to an outside service, sending a message, pushing to a branch you merge. The AI gets each one ready and leaves it in your hands, and the work carries on to its pull request.',
+          },
+        ],
+      },
+    },
+    why: {
+      nav: 'Why',
+      eyebrow: 'Why',
+      sub: 'Checking every step yourself spends the time the AI was supposed to save you. A smarter model does not fix that. A second session that never saw the first one’s reasons does.',
+      specLink: 'Why, in the specification',
+      one: {
+        title: 'One session',
+        chip: 'self-approved',
+        boxes: [
+          {
+            cap: ['one context', 'grows every step'],
+            items: [
+              { before: 'chose the key ', code: 'rl:{apiKey}' },
+              { before: 'wrote rate-limit.ts' },
+              { before: 'holds the reason for every choice' },
+              { before: 're-reads its own result…', hot: true },
+            ],
+            out: '“Looks right. Done.”',
+            outTone: 'bad',
+          },
+        ],
+        footLead: 'It checks the result against the reasons that produced it.',
+        foot: ' The limits never reset, and nobody was placed to notice.',
+      },
+      many: {
+        title: 'Independent sessions',
+        chip: 'judged by another',
+        boxes: [
+          {
+            cap: ['crafter'],
+            items: [{ before: 'chose the key ', code: 'rl:{apiKey}' }, { before: 'wrote rate-limit.ts' }],
+            out: 'hands back a claim',
+            outTone: 'ok',
+          },
+          {
+            cap: ['proofer'],
+            items: [{ before: 'opens the frame and the diff' }, { before: 'has none of the builder’s reasons' }],
+            out: 'F1: limits never reset',
+            outTone: 'warn',
+          },
+        ],
+        footLead: 'The proofer has only the records and the tree to go on.',
+        foot: ' So the reset the builder never questioned is the first thing it finds.',
+      },
+      gap: ['no shared context', 'records', 'the tree at a commit'],
+    },
+    commit: {
+      nav: 'One commit',
+      eyebrow: 'One commit',
+      heading: ['The verdict names a commit. ', 'Push code past it, and it lapses.'],
+      sub: 'An inspection is a record tied to the commit it read, and the pull request shows its state to everyone who opens it.',
+      specLink: 'The states in the specification',
+      statesLabel: 'The states of an inspection',
+      branch: 'feat/42-add-rate-limit',
+      note: 'an illustrative branch',
+      commits: [
+        {
+          sha: roundOne,
+          message: 'feat: rate-limit middleware',
+          path: 'src/middleware/rate-limit.ts',
+          chips: [{ text: 'round 1' }, { text: 'round 1' }, { text: 'round 1' }],
+        },
+        {
+          sha: hash,
+          message: 'fix: key the counter by window',
+          path: 'src/middleware/rate-limit.ts',
+          inspected: true,
+          chips: [{ text: 'inspected', tone: 'ok' }, { text: 'inspected' }, { text: 'withheld', tone: 'warn' }],
+        },
+        {
+          sha: closing,
+          message: 'chore: close the thread',
+          path: 'the closing records only',
+          chips: [{ text: 'does not lapse it' }, { text: 'does not lapse it' }, null],
+        },
+        {
+          sha: later,
+          message: 'chore: tweak the limit',
+          path: 'src/config/limits.ts',
+          chips: [null, { text: 'touches code', tone: 'bad' }, null],
+        },
+      ],
+      verdicts: [
+        {
+          title: `inspection · cleared @ ${hash}`,
+          line: 'The commit after it touched the closing records alone.',
+          gate: 'you may merge',
+        },
+        {
+          title: 'inspection · lapsed',
+          line: `${later} touched a path outside the closing records, so the work needs a new inspection.`,
+          gate: 'check fails',
+        },
+        {
+          title: 'inspection · not cleared',
+          line: 'The inspector withheld it and gave its reason. No pull request opens.',
+          gate: 'no pull request',
+        },
+      ],
+    },
+    differs: {
+      eyebrow: 'How IADD differs',
+      heading: ['An AI gives the final verdict. ', 'One that built none of the work.'],
+      sub: 'Other methods leave the last call to you, or to the agent that wrote the code. IADD hands it to a session that took no part in the build, and leaves the merge to you.',
+      specLink: 'The comparison in the specification',
+    },
+    invariants: {
+      nav: 'Invariants',
+      eyebrow: 'The invariants',
+      heading: (n) => ['Every IADD workflow ', `holds these ${count('en', n)}.`],
+      sub: 'Everything beyond them is each product’s own choice.',
+      specLink: 'The invariants in the specification',
+      keyChip: 'held by a mechanism',
+    },
+    principles: {
+      heading: (n) => [`${sentenceStart(count('en', n))} principles `, 'behind them'],
+      specLink: 'Read them in full',
+    },
+    products: {
+      nav: 'Products',
+      eyebrow: 'Products',
+      heading: (n) => ['A method first. ', `${sentenceStart(count('en', n))} ${n === 1 ? 'product runs' : 'products run'} it today.`],
+      sub: 'Each picks its own harness, workflow and records, and writes them down in its own documents.',
+      specLink: 'The products in the specification',
+      note: 'Beyond the invariants, each product decides for itself what to adopt, and an edit to the specification obliges none of them to follow.',
+    },
+    faq: {
+      nav: 'FAQ',
+      eyebrow: 'FAQ',
+      heading: 'Questions',
+      sub: { before: 'The specification is one document. Read it in full, in ', between: ' or ', after: '.' },
+      items: [
+        {
+          q: 'Does “independent” mean the AI acts on its own?',
+          a: 'No. Think of an independent audit: the party that judges is not the party that did the work. You can watch at any point and step in, and what you say is recorded and followed.',
+        },
+        {
+          q: 'Do the sessions need different models?',
+          a: 'No. Each session starts fresh from the records, so what keeps it independent is the context it does not share, not the model it runs. Sending a step to another model adds that model’s independence on top.',
+        },
+        {
+          q: 'What if the AI decides a later question wrong?',
+          a: 'The record holds the question, the choice and the reason. Answer differently and the choice is undone, and the work follows your answer. Redoing a wrong default costs less than holding the work until you reply.',
+        },
+        {
+          q: 'If an AI gives the final verdict, what is left for me?',
+          a: 'The merge, and what every judgment stands on: the issue, your answers at the outset, and the policy and rules the run is held to. Those set the quality of the whole run. Your part moves there; it does not get smaller.',
+        },
+        {
+          q: 'Can the inspector fix what it finds?',
+          a: 'No. Whoever reviews or inspects leaves the tree as it found it and adds only its record. The inspector clears the work, withholds it and says why, or leaves it undecided and names the question the records leave open.',
+        },
+        {
+          q: 'Is IADD a tool I install?',
+          a: 'No, IADD is the method. What you install is a product built on it, and each product defines its own workflow and records. The ones running today are listed above.',
+        },
+      ],
     },
     finalRead: 'Read the method',
     finalReadNote: 'one document',
@@ -736,6 +1024,177 @@ export const ui: Record<Lang, Strings> = {
       caption: ' 여기 쓴 기록 이름은 설명을 위한 것이고, 기록을 부르는 이름과 두는 곳은 제품마다 다릅니다.',
       pause: '멈춤',
       play: '재생',
+      undo: {
+        after: 'IADD는 기다리지 않고 되돌립니다.',
+        paragraphs: [
+          {
+            lead: '나중에 생긴 질문은 미뤄 두지 않고 정합니다.',
+            text: ' AI가 코드와 정책을 근거로 정하고, 질문과 고른 답과 그 이유를 적어 둔 뒤 하던 일을 이어 갑니다. 기록은 원할 때 읽으면 되고, 다르게 답하면 그 결정은 뒤집힙니다.',
+          },
+          {
+            lead: '멈추는 일은 없습니다. 기다리는 행동이 한 가지 있을 뿐입니다.',
+            text: ' 되돌리기 어려운 결정이라도 미루지 않습니다. 가장 쉽게 되돌릴 수 있는 쪽을 고르고, 머지 전에 눈에 띄게 표시해 둡니다. 배포하기, 공개하기, 외부 서비스에 쓰기, 메시지 보내기, 당신이 머지할 브랜치로 push하기처럼 머신 바깥에 닿는 행동만 당신을 기다립니다. AI는 이런 일을 준비해 당신 손에 넘기고, 작업은 그대로 PR까지 갑니다.',
+          },
+        ],
+      },
+    },
+    why: {
+      nav: '왜',
+      eyebrow: '왜',
+      sub: '모든 단계를 직접 다시 살펴야 한다면, AI에게 맡겨 아끼려던 시간이 고스란히 사람에게 돌아옵니다. 해법은 더 똑똑한 모델이 아닙니다. 첫 세션의 이유를 한 번도 본 적 없는 두 번째 세션입니다.',
+      specLink: '명세에서 이유 보기',
+      one: {
+        title: '세션 하나',
+        chip: '스스로 승인함',
+        boxes: [
+          {
+            cap: ['맥락 하나', '단계마다 커짐'],
+            items: [
+              { before: '키를 ', code: 'rl:{apiKey}', after: '로 정함' },
+              { before: 'rate-limit.ts를 씀' },
+              { before: '선택마다 그 이유를 쥐고 있음' },
+              { before: '자기 결과를 다시 읽음…', hot: true },
+            ],
+            out: '“맞아 보입니다. 끝.”',
+            outTone: 'bad',
+          },
+        ],
+        footLead: '결과를 만든 그 이유로 결과를 다시 봅니다.',
+        foot: ' 한도는 초기화되지 않는데, 그것을 알아챌 자리에 아무도 없습니다.',
+      },
+      many: {
+        title: '독립된 세션들',
+        chip: '다른 쪽이 판단함',
+        boxes: [
+          {
+            cap: ['crafter'],
+            items: [{ before: '키를 ', code: 'rl:{apiKey}', after: '로 정함' }, { before: 'rate-limit.ts를 씀' }],
+            out: '주장을 넘김',
+            outTone: 'ok',
+          },
+          {
+            cap: ['proofer'],
+            items: [{ before: '설계와 diff를 엶' }, { before: '만든 쪽의 이유는 하나도 모름' }],
+            out: 'F1: 한도가 초기화되지 않음',
+            outTone: 'warn',
+          },
+        ],
+        footLead: 'proofer에게는 기록과 트리밖에 없습니다.',
+        foot: ' 그래서 만든 쪽이 의심하지 않은 초기화 문제를 가장 먼저 찾아냅니다.',
+      },
+      gap: ['맥락 공유 없음', '기록', '커밋 하나의 트리'],
+    },
+    commit: {
+      nav: '커밋 하나',
+      eyebrow: '커밋 하나',
+      heading: ['판정은 커밋 하나를 가리킵니다. ', '그 뒤에 코드를 올리면 효력을 잃습니다.'],
+      sub: '검수는 자기가 읽은 커밋에 묶인 기록이고, 그 상태는 PR을 여는 누구에게나 보입니다.',
+      specLink: '명세에서 상태 보기',
+      statesLabel: '검수의 상태',
+      branch: 'feat/42-add-rate-limit',
+      note: '예시 브랜치',
+      commits: [
+        {
+          sha: roundOne,
+          message: 'feat: rate-limit middleware',
+          path: 'src/middleware/rate-limit.ts',
+          chips: [{ text: '라운드 1' }, { text: '라운드 1' }, { text: '라운드 1' }],
+        },
+        {
+          sha: hash,
+          message: 'fix: key the counter by window',
+          path: 'src/middleware/rate-limit.ts',
+          inspected: true,
+          chips: [{ text: '검수함', tone: 'ok' }, { text: '검수함' }, { text: '보류함', tone: 'warn' }],
+        },
+        {
+          sha: closing,
+          message: 'chore: close the thread',
+          path: '마감 기록만',
+          chips: [{ text: '효력을 잃지 않음' }, { text: '효력을 잃지 않음' }, null],
+        },
+        {
+          sha: later,
+          message: 'chore: tweak the limit',
+          path: 'src/config/limits.ts',
+          chips: [null, { text: '코드를 건드림', tone: 'bad' }, null],
+        },
+      ],
+      verdicts: [
+        {
+          title: `검수 · 합격 @ ${hash}`,
+          line: '그 뒤의 커밋은 마감 기록만 건드렸습니다.',
+          gate: '머지할 수 있음',
+        },
+        {
+          title: '검수 · 효력을 잃음',
+          line: `${later}이 마감 기록 밖의 경로를 건드려서, 작업을 다시 검수해야 합니다.`,
+          gate: '검사 실패',
+        },
+        {
+          title: '검수 · 합격 아님',
+          line: '검수자가 까닭을 밝혀 보류했습니다. PR은 열리지 않습니다.',
+          gate: 'PR 없음',
+        },
+      ],
+    },
+    differs: {
+      eyebrow: '무엇이 다른가',
+      heading: ['마지막 판정은 AI가 내립니다. ', '그 작업을 만들지 않은 AI가 내립니다.'],
+      sub: '다른 방법은 마지막 판단을 사람에게 두거나, 코드를 쓴 에이전트에게 맡깁니다. IADD는 그 판단을 만드는 데 끼지 않은 세션에 맡기고, 머지는 당신에게 남깁니다.',
+      specLink: '명세에서 비교 보기',
+    },
+    invariants: {
+      nav: '불변식',
+      eyebrow: '불변식',
+      heading: (n) => ['IADD workflow라면 ', `이 ${count('ko', n)} 가지를 모두 지킵니다.`],
+      sub: '그 밖의 것은 모두 제품마다 스스로 고릅니다.',
+      specLink: '명세에서 불변식 보기',
+      keyChip: '메커니즘이 지킴',
+    },
+    principles: {
+      heading: (n) => [`원칙 ${count('ko', n)} 가지가 `, '그 뒤를 받칩니다'],
+      specLink: '전문 읽기',
+    },
+    products: {
+      nav: '제품',
+      eyebrow: '제품',
+      heading: (n) => ['먼저 방법이 있습니다. ', `그 위에서 지금 제품 ${count('ko', n)} 가지가 돌아갑니다.`],
+      sub: '제품마다 harness와 workflow, 기록을 스스로 고르고, 자기 문서에 적어 둡니다.',
+      specLink: '명세에서 제품 보기',
+      note: '불변식 말고는 무엇을 가져갈지 제품마다 스스로 정합니다. 명세가 바뀌어도 제품이 그에 맞춰 바뀌어야 하는 것은 아닙니다.',
+    },
+    faq: {
+      nav: '자주 묻는 질문',
+      eyebrow: '자주 묻는 질문',
+      heading: '질문',
+      sub: { before: '명세는 문서 하나에 모두 담겨 있습니다. ', between: ' 또는 ', after: '로 읽어 보세요.' },
+      items: [
+        {
+          q: '“독립”이라는 말은 AI가 혼자 움직인다는 뜻인가요?',
+          a: '아닙니다. 독립 감사를 떠올리면 됩니다. 판단하는 쪽이 작업한 쪽과 다르다는 뜻입니다. 언제든 지켜보다 끼어들 수 있고, 당신이 한 말은 기록되어 그대로 반영됩니다.',
+        },
+        {
+          q: '세션마다 다른 모델을 써야 하나요?',
+          a: '아닙니다. 세션마다 기록에서 새로 시작하므로, 독립을 만드는 것은 모델이 아니라 나누지 않는 맥락입니다. 어느 단계를 다른 모델에 맡기면 그 모델의 독립이 하나 더 붙습니다.',
+        },
+        {
+          q: 'AI가 나중에 생긴 질문을 잘못 정하면요?',
+          a: '질문과 고른 답, 그 이유가 기록에 남습니다. 다르게 답하면 그 결정은 되돌아가고, 작업은 당신의 답을 따릅니다. 틀린 기본값을 다시 하는 편이 답을 기다리며 작업을 세워 두는 것보다 쌉니다.',
+        },
+        {
+          q: '마지막 판정을 AI가 내린다면, 나는 무엇을 하나요?',
+          a: '머지, 그리고 모든 판단이 기대는 것들입니다. 이슈, 처음에 한 답, 실행이 따르는 정책과 규칙이 실행 전체의 질을 정합니다. 당신의 일은 줄지 않고 그쪽으로 옮겨 갑니다.',
+        },
+        {
+          q: '검수자가 찾은 것을 직접 고칠 수 있나요?',
+          a: '아닙니다. 리뷰하거나 검수하는 쪽은 트리를 그대로 두고 자기 기록만 더합니다. 검수자는 작업을 합격시키거나, 까닭을 밝혀 보류하거나, 기록으로는 답이 나오지 않는 질문을 남기고 정하지 못한 채로 둡니다.',
+        },
+        {
+          q: 'IADD는 설치하는 도구인가요?',
+          a: '아닙니다. IADD는 방법입니다. 설치하는 것은 그 위에 만든 제품이고, 제품마다 자기 workflow와 기록을 정합니다. 지금 쓸 수 있는 제품은 위에 있습니다.',
+        },
+      ],
     },
     finalRead: '방법 읽기',
     finalReadNote: '문서 하나',

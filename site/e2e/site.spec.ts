@@ -284,6 +284,81 @@ for (const p of pages) {
     await expect(page.locator('.hero .stats')).toBeVisible();
   });
 
+  test(`each state button of One commit on ${p.path} selects its state, alone pressed, and changes the verdict line`, async ({
+    page,
+  }) => {
+    await page.goto(p.path);
+    await page.locator('#commit .graph').scrollIntoViewIfNeeded();
+    await page.waitForFunction(() => !document.querySelector('#commit astro-island[ssr]'));
+    const buttons = page.locator('#commit .sbtn');
+    const verdict = page.locator('#commit .verdict');
+    // The verdict line alone is announced.
+    await expect(page.locator('#commit [aria-live]')).toHaveCount(1);
+    await expect(verdict).toHaveAttribute('aria-live', 'polite');
+    const count = await buttons.count();
+    expect(count).toBe(3);
+    const lines = new Set<string>();
+    for (const k of [1, 2, 0]) {
+      await buttons.nth(k).click();
+      expect(await buttons.evaluateAll((all) => all.map((b) => b.getAttribute('aria-pressed')))).toEqual(
+        [0, 1, 2].map((i) => String(i === k)),
+      );
+      await expect(page.locator('#commit .graph')).toHaveAttribute('data-state', ['cleared', 'lapsed', 'not'][k]);
+      lines.add((await verdict.textContent()) ?? '');
+    }
+    expect(lines.size).toBe(3);
+    // By keyboard alone.
+    await buttons.nth(0).focus();
+    await page.keyboard.press('Tab');
+    await expect(buttons.nth(1)).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(buttons.nth(1)).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  // At 900px and below §3's table is labelled rows, each cell showing its
+  // column's header before it.
+  test(`§3's table on ${p.path} is labelled rows at 390px and 480px, and a table at 1280px`, async ({ page }) => {
+    const cells = page.locator('#differs td');
+    for (const width of [390, 480]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(p.path);
+      await expect(page.locator('#differs thead')).toBeHidden();
+      const shown = await cells.evaluateAll((all) =>
+        all.map((td) => [
+          getComputedStyle(td).display,
+          getComputedStyle(td, '::before').content,
+          td.getAttribute('data-label'),
+          (td as HTMLTableCellElement).cellIndex,
+        ]),
+      );
+      expect(shown.length).toBeGreaterThan(4);
+      for (const [display, before, label, index] of shown) {
+        expect(display).toBe('block');
+        // The first cell names the row and stands as its heading.
+        if (index !== 0) expect(before).toBe(JSON.stringify(label));
+      }
+    }
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto(p.path);
+    await expect(page.locator('#differs thead')).toBeVisible();
+    expect([...new Set(await cells.evaluateAll((all) => all.map((td) => getComputedStyle(td).display)))]).toEqual(['table-cell']);
+  });
+
+  test(`at 390px ${p.path} leaves out the reasons' bodies and the principles' sentences, and shows them at 1280px`, async ({
+    page,
+  }) => {
+    const parts = ['#why .reasons .body', '#invariants .plist .first'];
+    await page.setViewportSize({ width: 390, height: 900 });
+    await page.goto(p.path);
+    for (const part of parts) {
+      expect(await page.locator(part).count()).toBeGreaterThan(1);
+      for (const el of await page.locator(part).all()) await expect(el).toBeHidden();
+    }
+    await expect(page.locator('#why .reasons h3').first()).toBeVisible();
+    await page.setViewportSize({ width: 1280, height: 900 });
+    for (const part of parts) for (const el of await page.locator(part).all()) await expect(el).toBeVisible();
+  });
+
   test(`the merge button on ${p.path} rings three times and stops`, async ({ page }) => {
     await page.goto(p.path);
     const iterations = await page
@@ -337,6 +412,15 @@ test.describe('without script', () => {
       await expect(shownPanel(page)).toHaveCount(1);
       await expect(shownPanel(page)).toHaveAttribute('id', (await tabs(page).first().getAttribute('aria-controls'))!);
       await expect(shownPanel(page).locator('.l').first()).toBeVisible();
+    });
+
+    test(`One commit on ${p.path} shows the first state`, async ({ page }) => {
+      await page.goto(p.path);
+      expect(
+        await page.locator('#commit .sbtn').evaluateAll((all) => all.map((b) => b.getAttribute('aria-pressed'))),
+      ).toEqual(['true', 'false', 'false']);
+      await expect(page.locator('#commit .graph')).toHaveAttribute('data-state', 'cleared');
+      await expect(page.locator('#commit .verdict b')).toBeVisible();
     });
   }
 });

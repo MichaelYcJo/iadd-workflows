@@ -1,0 +1,35 @@
+---
+// How IADD differs: the own heading and sub-line, the specification's
+// comparison table, its last column IADD's, and the paragraph that stands
+// before the table there, under it here.
+import { differsPart } from '../content/page';
+import { ui } from '../i18n/ui';
+import { render, type Lang } from '../lib/spec';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = ui[lang].differs;
+const differs = differsPart(lang);
+---
+
+<section class="section" id="differs" aria-labelledby="differs-heading">
+  <div class="wrap">
+    <div class="head">
+      <div>
+        <p class="eyebrow">{t.eyebrow}</p>
+        <h2 id="differs-heading">{t.heading[0]}<span class="soft">{t.heading[1]}</span></h2>
+      </div>
+      <div>
+        <p class="sub">{t.sub}</p>
+        <a class="more" href={differs.section.href} hreflang={lang}
+          >{t.specLink} <span class="arrow" aria-hidden="true">→</span></a
+        >
+      </div>
+    </div>
+    <div class="cmp" set:html={render(lang, [differs.table])} />
+    <div class="cmp-note" set:html={render(lang, differs.note)} />
+  </div>
+</section>
