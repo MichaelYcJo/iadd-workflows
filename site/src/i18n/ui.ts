@@ -431,7 +431,7 @@ export const ui: Record<Lang, Strings> = {
         {
           role: 'you',
           title: 'Pull request',
-          line: 'The inspection shows on the pull request as a check. You press merge.',
+          line: "A check on the pull request carries the inspection's verdict. You press merge.",
           record: 'the check',
           io: ['reads'],
         },
@@ -649,7 +649,7 @@ export const ui: Record<Lang, Strings> = {
     commit: {
       nav: 'One commit',
       eyebrow: 'One commit',
-      heading: ['The verdict names a commit. ', 'Push code past it, and it lapses.'],
+      heading: ['Cleared means cleared at one commit. ', 'Push code past it, and it lapses.'],
       sub: 'An inspection is a record tied to the commit it read, and the pull request shows its state to everyone who opens it.',
       specLink: 'The states in the specification',
       statesLabel: 'The states of an inspection',
@@ -695,7 +695,7 @@ export const ui: Record<Lang, Strings> = {
         },
         {
           title: 'inspection · not cleared',
-          line: 'The inspector withheld it and gave its reason. No pull request opens.',
+          line: 'The inspector withheld it and gave its reason. The work opens no pull request until a new inspection clears it.',
           gate: 'no pull request',
         },
       ],
@@ -733,7 +733,7 @@ export const ui: Record<Lang, Strings> = {
       sub: { before: 'The specification is one document. Read it in full, in ', between: ' or ', after: '.' },
       items: [
         {
-          q: 'Does “independent” mean the AI acts on its own?',
+          q: 'Is “independent” another word for autonomous?',
           a: 'No. Think of an independent audit: the party that judges is not the party that did the work. You can look in on the run whenever you like and redirect it. Your word goes into the records, and the run follows it.',
         },
         {
@@ -1093,7 +1093,7 @@ export const ui: Record<Lang, Strings> = {
     commit: {
       nav: '커밋 하나',
       eyebrow: '커밋 하나',
-      heading: ['판정은 커밋 하나를 가리킵니다. ', '그 뒤에 코드를 올리면 효력을 잃습니다.'],
+      heading: ['합격은 커밋 하나에 대한 합격입니다. ', '그 뒤에 코드를 올리면 효력을 잃습니다.'],
       sub: '검수는 자기가 읽은 커밋에 묶인 기록이고, 그 상태는 PR을 여는 누구에게나 보입니다.',
       specLink: '명세에서 상태 보기',
       statesLabel: '검수의 상태',
