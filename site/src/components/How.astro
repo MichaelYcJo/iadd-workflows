@@ -12,14 +12,10 @@ interface Props {
 
 const { lang } = Astro.props;
 const t = ui[lang].how;
+// Each station's copy and panel in `ui.ts` stand in the order of the
+// stations `page.ts` names; `test/spec.test.ts` checks that both hold one
+// for each station.
 const { section, stations } = howPart(lang);
-// Pages runs the build alone, so a station without its own copy or its
-// panel fails the build here rather than drawing an empty tab.
-if (t.stations.length !== stations.length || t.panels.length !== stations.length) {
-  throw new Error(
-    `src/i18n/ui.ts: How it works in ${lang} holds copy for ${t.stations.length} stations and ${t.panels.length} panels, and src/content/page.ts names ${stations.length} stations`,
-  );
-}
 ---
 
 <section class="section how-section" id="how" aria-labelledby="how-heading">
