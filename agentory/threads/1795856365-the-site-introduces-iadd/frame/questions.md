@@ -15,6 +15,7 @@ The ticket left these judgments open, and the tree or a probe answered each. The
 - Which text the page reads from the specification and which is the site's own: `frame/design.md` *Scope* items 4 and 5, and `frame/plan.md` *Alternatives considered*, the rows from *Keep the reader* through the product cards.
 - How the hero's headline sits with the copied-sentence test: `frame/design.md` *Grounding*, the headline row, and `frame/plan.md` *Alternatives considered*, the rows on the three lines read from the specification, and on their two tones; `frame/design.md` *Grounding*, the two-tone row.
 - Whether the method's names count as copied sentences: `frame/plan.md` *Alternatives considered*, the names rows.
+- When a line of own copy is a near copy of a sentence of the specification: `frame/design.md` *Scope* item 5, and `frame/plan.md` *Alternatives considered*, the near-copy rows.
 - Which record names and hashes the illustrative run uses: `frame/design.md` *Grounding*, the row on the mockup's record names, and *Scope* item 7.
 - Which widths the layout changes at: `frame/design.md` *Scope* item 8, from `mockup.html`. Q3's 480px answer below held for the bands, which the fold of 2026-11-29 takes out.
 - Whether the root READMEs change: `frame/design.md` *Scope* item 13.
