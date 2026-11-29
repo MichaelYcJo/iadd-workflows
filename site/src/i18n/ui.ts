@@ -456,7 +456,7 @@ export const ui: Record<Lang, Strings> = {
         {
           role: 'you',
           title: 'Pull request',
-          line: "A check on the pull request carries the inspection's verdict. The merge button is yours.",
+          line: "A check on the pull request carries the inspection's verdict. Merging, or delegating the merge, is yours.",
           record: 'the check',
           io: ['reads'],
         },
@@ -684,7 +684,7 @@ export const ui: Record<Lang, Strings> = {
             title: 'The source documents',
             text: 'Your policy and your rules. Every call in the run rests on them, so the sharper they are, the better each run lands.',
           },
-          { title: 'The merge', text: 'The records and the inspection are in front of you, and whether it merges is your call. You can let a run merge into an integration branch you named up front, but a release only ships when you merge it yourself.' },
+          { title: 'The merge', text: 'The records and the inspection are in front of you, and whether it merges is your call. You can let a run merge a cleared pull request into an integration branch you named up front, but a release only ships when you merge it yourself.' },
         ],
         grows: {
           lead: 'It grows with what you learn.',
@@ -793,7 +793,7 @@ export const ui: Record<Lang, Strings> = {
         },
         {
           q: 'If an AI gives the final verdict, what is left for me?',
-          a: 'The merge that ships a release, which no session makes for you, and more: see ',
+          a: 'What’s left is the merge into a release. No session makes it for you. More in ',
           yourPart: { text: 'Your part', after: '.' },
         },
         {
@@ -926,7 +926,7 @@ export const ui: Record<Lang, Strings> = {
         {
           role: '사람',
           title: 'PR',
-          line: 'PR에 뜬 검사 하나가 검수 결과를 알려 줍니다. 머지 버튼은 사람 몫입니다.',
+          line: 'PR에 뜬 검사 하나가 검수 결과를 알려 줍니다. 머지는 사람이 하거나 미리 위임합니다.',
           record: 'PR 검사',
           io: ['reads'],
         },
@@ -1152,7 +1152,7 @@ export const ui: Record<Lang, Strings> = {
             title: '원천 문서',
             text: '실행 안의 판단은 모두 정책과 규칙 위에서 내려집니다. 그 문서를 단단하게 써 둘수록 모든 실행이 나아집니다.',
           },
-          { title: '머지', text: '기록과 검수가 눈앞에 놓여 있고, 머지할지 말지는 사람이 정합니다. 처음에 정해 둔 통합 브랜치라면 실행이 머지하게 맡길 수 있지만, 릴리스로 나가는 머지는 사람이 직접 누릅니다.' },
+          { title: '머지', text: '기록과 검수가 눈앞에 놓여 있고, 머지할지 말지는 사람이 정합니다. 처음에 정해 둔 통합 브랜치라면 검수가 합격한 PR을 실행이 머지하게 맡길 수 있지만, 릴리스로 나가는 머지는 사람이 직접 누릅니다.' },
         ],
         grows: {
           lead: '이 몫은 배우는 만큼 넓어집니다.',
