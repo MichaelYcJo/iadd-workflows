@@ -13,7 +13,8 @@ The ticket left these judgments open, and the tree or a probe answered each. The
 - The colour values and their contrast: `frame/design.md` *Grounding*, the fold's contrast row, and *Scope* items 2 and 15; `frame/plan.md` *Alternatives considered*, the dim-text row.
 - The fonts, Korean among them: `frame/plan.md` *Alternatives considered*, the font rows.
 - Which text the page reads from the specification and which is the site's own: `frame/design.md` *Scope* items 4 and 5, and `frame/plan.md` *Alternatives considered*, the rows from *Keep the reader* through the product cards.
-- How the hero's headline sits with the copied-sentence test: `frame/design.md` *Grounding*, the headline row, and `frame/plan.md` *Alternatives considered*, the rows on the three lines read from the specification, and on their two tones; `frame/design.md` *Grounding*, the two-tone row. The Korean headline is own copy: `frame/plan.md` *Alternatives considered*, the Korean headline row.
+- How *Why*'s heading and principle 1's quotation sit with the copied-sentence test: `frame/plan.md` *Alternatives considered*, the rows on the two lines read from the specification, and on their two tones; `frame/design.md` *Grounding*, the two-tone row.
+- The wording of the site's own copy, the hero's headline among it: `copy.md`, and `frame/plan.md` *Alternatives considered*, the headline rows.
 - Whether the method's names count as copied sentences: `frame/plan.md` *Alternatives considered*, the names rows.
 - When a line of own copy is a near copy of a sentence of the specification: `frame/design.md` *Scope* item 5, and `frame/plan.md` *Alternatives considered*, the near-copy rows.
 - Which record names and hashes the illustrative run uses: `frame/design.md` *Grounding*, the row on the mockup's record names, and *Scope* item 7.
