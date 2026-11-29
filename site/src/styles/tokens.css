@@ -194,6 +194,8 @@
   /* Each line of a panel rises in after the one before it. */
   --duration-line: 350ms;
   --duration-line-stagger: 130ms;
+  /* A part of a section fades and rises in as it scrolls into view. */
+  --duration-reveal: 700ms;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -209,5 +211,6 @@
     --duration-mark: 0s;
     --duration-line: 0s;
     --duration-line-stagger: 0s;
+    --duration-reveal: 0s;
   }
 }

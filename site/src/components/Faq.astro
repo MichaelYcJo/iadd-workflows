@@ -15,7 +15,7 @@ const t = ui[lang].faq;
 
 <section class="section" id="faq" aria-labelledby="faq-heading">
   <div class="wrap faq">
-    <div>
+    <div class="rv">
       <p class="eyebrow">{t.eyebrow}</p>
       <h2 id="faq-heading">{t.heading}</h2>
       <p class="sub">
@@ -31,7 +31,7 @@ const t = ui[lang].faq;
         }{t.sub.after}
       </p>
     </div>
-    <div class="qa">
+    <div class="qa rv">
       {
         t.items.map((item, i) => (
           <details open={i === 0}>

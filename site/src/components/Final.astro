@@ -19,14 +19,14 @@ const number = (n: number) => String(n).padStart(2, '0');
 
 <section class="final" aria-labelledby="final-heading">
   <div class="wrap">
-    <div>
+    <div class="rv">
       <h2 id="final-heading">{line.claim[0]}<span class="soft">{line.claim[1]}</span></h2>
       <div class="cta">
         <a class="btn btn-primary" href={specHref(lang)} hreflang={lang}>{t.readSpec}</a>
         <a class="btn btn-ghost" href="https://github.com/MichaelYcJo/iadd-workflows">{t.viewOnGithub}</a>
       </div>
     </div>
-    <ol>
+    <ol class="rv">
       <li>
         <span class="n" aria-hidden="true">{number(1)}</span>
         <a class="go" href={specHref(lang)} hreflang={lang}>{t.finalRead}</a>

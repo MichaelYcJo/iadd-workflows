@@ -36,5 +36,26 @@ const site = Astro.site ?? new URL('https://iadd.akmaios.com');
   </head>
   <body>
     <slot />
+    <script>
+      // The reveal on scroll. `js` on the root is what hides each part
+      // marked `rv` in `site.css`, and this script sets it, so a page whose
+      // script does not run hides nothing. Each part is revealed once, as it
+      // enters the view. Under reduced motion `site.css` shows every part
+      // whatever this script does.
+      if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (!entry.isIntersecting) continue;
+              entry.target.classList.add('in');
+              observer.unobserve(entry.target);
+            }
+          },
+          { rootMargin: '0px 0px -8% 0px' },
+        );
+        document.documentElement.classList.add('js');
+        document.querySelectorAll('.rv').forEach((part) => observer.observe(part));
+      }
+    </script>
   </body>
 </html>

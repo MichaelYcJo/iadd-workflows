@@ -22,7 +22,7 @@ const repository = (href: string) => new URL(href).pathname.replace(/^\/|\/$/g, 
 
 <section class="section" id="products" aria-labelledby="products-heading">
   <div class="wrap">
-    <div class="head">
+    <div class="head rv">
       <div>
         <p class="eyebrow">{t.eyebrow}</p>
         <h2 id="products-heading">{heading[0]}<span class="soft">{heading[1]}</span></h2>
@@ -32,7 +32,7 @@ const repository = (href: string) => new URL(href).pathname.replace(/^\/|\/$/g, 
         <a class="more" href={section.href} hreflang={lang}>{t.specLink} <span class="arrow" aria-hidden="true">→</span></a>
       </div>
     </div>
-    <ul class="prods">
+    <ul class="prods rv">
       {
         products.map((p) => (
           <li class="prod">

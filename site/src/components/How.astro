@@ -24,7 +24,7 @@ const [principle] = principles.items;
 
 <section class="section how-section" id="how" aria-labelledby="how-heading">
   <div class="wrap">
-    <div class="head">
+    <div class="head rv">
       <div>
         <p class="eyebrow">{t.eyebrow}</p>
         <h2 id="how-heading">{t.heading[0]}<span class="soft">{t.heading[1]}</span></h2>
@@ -35,7 +35,7 @@ const [principle] = principles.items;
       </div>
     </div>
     <HowItWorks client:visible copy={t} kinds={stations.map((s) => s.kind)} />
-    <div class="undo">
+    <div class="undo rv">
       <blockquote cite={principles.section.href}>
         <Fragment set:html={inline(lang, principle.lead)} />{' '}<span class="soft">{t.undo.after}</span>
       </blockquote>

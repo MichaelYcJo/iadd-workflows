@@ -17,7 +17,7 @@ const differs = differsPart(lang);
 
 <section class="section" id="differs" aria-labelledby="differs-heading">
   <div class="wrap">
-    <div class="head">
+    <div class="head rv">
       <div>
         <p class="eyebrow">{t.eyebrow}</p>
         <h2 id="differs-heading">{t.heading[0]}<span class="soft">{t.heading[1]}</span></h2>
@@ -29,7 +29,7 @@ const differs = differsPart(lang);
         >
       </div>
     </div>
-    <div class="cmp" set:html={render(lang, [differs.table])} />
-    <div class="cmp-note" set:html={render(lang, differs.note)} />
+    <div class="cmp rv" set:html={render(lang, [differs.table])} />
+    <div class="cmp-note rv" set:html={render(lang, differs.note)} />
   </div>
 </section>

@@ -43,6 +43,18 @@ async function selectedTab(page: Page): Promise<number> {
   return tabs(page).evaluateAll((all) => all.findIndex((t) => t.getAttribute('aria-selected') === 'true'));
 }
 
+// One commit: brings its graph into view, which hydrates the island, and
+// waits for it.
+const stateButtons = (page: Page) => page.locator('#commit .sbtn');
+async function showCommit(page: Page) {
+  await page.locator('#commit .graph').scrollIntoViewIfNeeded();
+  await page.waitForFunction(() => !document.querySelector('#commit astro-island[ssr]'));
+}
+
+// The parts of a section that the layout's script reveals as each scrolls
+// into view.
+const revealed = (page: Page) => page.locator('.rv');
+
 for (const p of pages) {
   test(`${p.path} declares lang ${p.lang}, its canonical URL and its other language`, async ({ page }) => {
     await page.goto(p.path);
@@ -63,7 +75,7 @@ for (const p of pages) {
   });
 
   for (const width of [320, 390, 480]) {
-    test(`nothing on ${p.path} ends past the right edge at ${width}px, with each station selected in turn`, async ({
+    test(`nothing on ${p.path} ends past the right edge at ${width}px, with each station and each state selected in turn`, async ({
       page,
     }) => {
       await page.setViewportSize({ width, height: 720 });
@@ -76,6 +88,14 @@ for (const p of pages) {
         await tabs(page).nth(k).click();
         await expect(shownPanel(page)).toHaveAttribute('id', (await tabs(page).nth(k).getAttribute('aria-controls'))!);
         expect(await pastRightEdge(page), `station ${k + 1}`).toEqual([]);
+      }
+      await showCommit(page);
+      const states = await stateButtons(page).count();
+      expect(states).toBeGreaterThan(1);
+      for (let k = 0; k < states; k++) {
+        await stateButtons(page).nth(k).click();
+        await expect(stateButtons(page).nth(k)).toHaveAttribute('aria-pressed', 'true');
+        expect(await pastRightEdge(page), `state ${k + 1}`).toEqual([]);
       }
     });
   }
@@ -288,9 +308,8 @@ for (const p of pages) {
     page,
   }) => {
     await page.goto(p.path);
-    await page.locator('#commit .graph').scrollIntoViewIfNeeded();
-    await page.waitForFunction(() => !document.querySelector('#commit astro-island[ssr]'));
-    const buttons = page.locator('#commit .sbtn');
+    await showCommit(page);
+    const buttons = stateButtons(page);
     const verdict = page.locator('#commit .verdict');
     // The verdict line alone is announced.
     await expect(page.locator('#commit [aria-live]')).toHaveCount(1);
@@ -391,19 +410,91 @@ for (const p of pages) {
       .evaluate((el) => el.getAnimations().map((a) => (a.effect as KeyframeEffect).getComputedTiming().iterations));
     expect(iterations).toEqual([3]);
   });
+
+  test(`by keyboard alone, Tab on ${p.path} reaches the skip link first, then every link and button, each with the focus outline`, async ({
+    page,
+  }) => {
+    // Under reduced motion How it works rests, so the tab that stands in the
+    // order of focus does not move while the case walks the page.
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(p.path);
+    const accent = await page.evaluate(() => {
+      const probe = document.createElement('i');
+      probe.style.color = 'var(--color-accent)';
+      document.body.append(probe);
+      const color = getComputedStyle(probe).color;
+      probe.remove();
+      return color;
+    });
+    await page.keyboard.press('Tab');
+    await expect(page.locator('.skip-link')).toBeFocused();
+    await expect(page.locator('.skip-link')).toHaveAttribute('href', '#main');
+    await expect(page.locator('main#main')).toHaveCount(1);
+    const outlines: string[] = [];
+    for (let k = 0; k < 500; k++) {
+      const outline = await page.evaluate(() => {
+        const el = document.activeElement as HTMLElement | null;
+        if (!el || el === document.body || el.dataset.tabbed) return null;
+        el.dataset.tabbed = '';
+        const s = getComputedStyle(el);
+        return `${s.outlineStyle} ${s.outlineWidth} ${s.outlineColor}`;
+      });
+      if (outline === null) break;
+      outlines.push(outline);
+      await page.keyboard.press('Tab');
+    }
+    expect([...new Set(outlines)]).toEqual([`solid 2px ${accent}`]);
+    // Every link, button, summary and focusable part shown on the page was
+    // reached.
+    const missed = await page.evaluate(() =>
+      [...document.querySelectorAll<HTMLElement>('a[href], button, summary, [tabindex]')]
+        .filter((el) => el.tabIndex >= 0 && el.checkVisibility() && !('tabbed' in el.dataset))
+        .map((el) => `${el.tagName.toLowerCase()} ${el.textContent?.trim().slice(0, 40)}`),
+    );
+    expect(missed).toEqual([]);
+  });
+
+  test(`the parts of each section on ${p.path} wait hidden below the view, and each is revealed as it scrolls into view`, async ({
+    page,
+  }) => {
+    await page.goto(p.path);
+    await expect(page.locator('html')).toHaveClass(/\bjs\b/);
+    const count = await revealed(page).count();
+    expect(count).toBeGreaterThan(1);
+    await expect(revealed(page).last()).toHaveCSS('opacity', '0');
+    for (let k = 0; k < count; k++) {
+      await revealed(page).nth(k).scrollIntoViewIfNeeded();
+      await expect(revealed(page).nth(k)).toHaveCSS('opacity', '1');
+      await expect(revealed(page).nth(k)).toHaveCSS('transform', 'none');
+    }
+  });
 }
 
 test.describe('under prefers-reduced-motion: reduce', () => {
   test.use({ reducedMotion: 'reduce' });
 
   for (const p of pages) {
-    test(`the hero on ${p.path} runs no animation, and its card stands whole`, async ({ page }) => {
+    // What enters is the hero card's parts and a panel's lines, and what is
+    // revealed is each part the layout's script reveals.
+    test(`${p.path} runs no animation, scrolled through, and every part that enters or is revealed stands whole`, async ({
+      page,
+    }) => {
       await page.goto(p.path);
-      const running = await page.evaluate(() => document.getAnimations().length);
-      expect(running).toBe(0);
-      const opacities = await page.locator('.hero .stage').evaluateAll((all) => all.map((el) => getComputedStyle(el).opacity));
-      expect(opacities.length).toBeGreaterThan(0);
-      expect([...new Set(opacities)]).toEqual(['1']);
+      await expect(page.locator('html')).toHaveClass(/\bjs\b/);
+      const whole = async () => {
+        const parts = await page
+          .locator('.hero .stage, #how .pane .l, .rv')
+          .evaluateAll((all) => all.map((el) => `${getComputedStyle(el).opacity} ${getComputedStyle(el).transform}`));
+        expect(parts.length).toBeGreaterThan(2);
+        expect([...new Set(parts)]).toEqual(['1 none']);
+      };
+      expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
+      await whole();
+      const height = await page.evaluate(() => document.documentElement.scrollHeight);
+      for (let y = 0; y < height; y += 600) await page.evaluate((top) => window.scrollTo(0, top), y);
+      await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+      expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
+      await whole();
     });
 
     test(`How it works on ${p.path} does not play, draws no button, and its lines stand at once`, async ({ page }) => {
@@ -446,6 +537,13 @@ test.describe('without script', () => {
       ).toEqual(['true', 'false', 'false']);
       await expect(page.locator('#commit .graph')).toHaveAttribute('data-state', 'cleared');
       await expect(page.locator('#commit .verdict b')).toBeVisible();
+    });
+
+    test(`every part of each section on ${p.path} stands shown`, async ({ page }) => {
+      await page.goto(p.path);
+      const opacities = await revealed(page).evaluateAll((all) => all.map((el) => getComputedStyle(el).opacity));
+      expect(opacities.length).toBeGreaterThan(1);
+      expect([...new Set(opacities)]).toEqual(['1']);
     });
   }
 });

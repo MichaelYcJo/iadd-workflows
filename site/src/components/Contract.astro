@@ -21,7 +21,7 @@ const number = (n: number) => String(n).padStart(2, '0');
 
 <section class="section" id="invariants" aria-labelledby="invariants-heading">
   <div class="wrap">
-    <div class="head">
+    <div class="head rv">
       <div>
         <p class="eyebrow">{t.invariants.eyebrow}</p>
         <h2 id="invariants-heading">{heading[0]}<span class="soft">{heading[1]}</span></h2>
@@ -33,7 +33,7 @@ const number = (n: number) => String(n).padStart(2, '0');
         >
       </div>
     </div>
-    <ol class="inv-grid">
+    <ol class="inv-grid rv">
       {
         invariants.items.map((item, i) => {
           const key = i === invariants.items.length - 1;
@@ -52,11 +52,11 @@ const number = (n: number) => String(n).padStart(2, '0');
         })
       }
     </ol>
-    <div class="plist-h">
+    <div class="plist-h rv">
       <h3 id="principles-heading">{principlesHeading[0]}<span class="soft">{principlesHeading[1]}</span></h3>
       <a href={principles.section.href} hreflang={lang}>{t.principles.specLink} <span class="arrow" aria-hidden="true">→</span></a>
     </div>
-    <ol class="plist" aria-labelledby="principles-heading">
+    <ol class="plist rv" aria-labelledby="principles-heading">
       {
         principles.items.map((item) => (
           <li>

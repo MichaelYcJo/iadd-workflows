@@ -20,7 +20,7 @@ const number = (n: number) => String(n).padStart(2, '0');
 
 <section class="section" id="why" aria-labelledby="why-heading">
   <div class="wrap">
-    <div class="head">
+    <div class="head rv">
       <div>
         <p class="eyebrow">{t.eyebrow}</p>
         <h2 id="why-heading">{why.heading[0]}<span class="soft">{why.heading[1]}</span></h2>
@@ -30,7 +30,7 @@ const number = (n: number) => String(n).padStart(2, '0');
         <a class="more" href={why.section.href} hreflang={lang}>{t.specLink} <span class="arrow" aria-hidden="true">→</span></a>
       </div>
     </div>
-    <div class="versus">
+    <div class="versus rv">
       <div class="vs">
         <div class="vs-h"><b>{t.one.title}</b><span class="chip bad">{t.one.chip}</span></div>
         {t.one.boxes.map((box) => <Box box={box} />)}
@@ -50,7 +50,7 @@ const number = (n: number) => String(n).padStart(2, '0');
         <p class="vs-f"><b>{t.many.footLead}</b>{t.many.foot}</p>
       </div>
     </div>
-    <ol class="reasons">
+    <ol class="reasons rv">
       {
         why.reasons.map((r) => (
           <li>

@@ -3083,18 +3083,35 @@ a:hover > .arrow {
   }
 }
 
+/* The reveal on scroll. Once the layout's script has set `js` on the root,
+ * each part marked `rv` waits hidden, a little low, until the script marks
+ * it `in` as it enters the view, and then fades and rises into place. */
+.js .rv {
+  opacity: 0;
+  transform: translateY(14px);
+  transition:
+    opacity var(--duration-reveal) ease,
+    transform var(--duration-reveal) cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.js .rv.in {
+  opacity: 1;
+  transform: none;
+}
+
 /* Under reduced motion `tokens.css` sets every motion duration to 0, so the
  * merge button does not ring. The card's parts and a panel's lines do not
- * enter: each stands in its final state, with no animation left filling it
- * there. The page does not scroll smoothly either. How it works does not
- * play, so no bar fills. */
+ * enter, and no part waits to be revealed: each stands in its final state,
+ * with no animation left filling it there. The page does not scroll
+ * smoothly either. How it works does not play, so no bar fills. */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
 
   .stage,
-  .pane .l {
+  .pane .l,
+  .js .rv {
     animation: none;
     opacity: 1;
     transform: none;
