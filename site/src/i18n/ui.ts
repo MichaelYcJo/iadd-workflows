@@ -336,7 +336,7 @@ export const ui: Record<Lang, Strings> = {
     readSpecShort: 'Read the spec',
     readSpec: 'Read the specification',
     viewOnGithub: 'View on GitHub',
-    headline: ['Hand it over. ', 'Independent AI sessions take it to the PR.'],
+    headline: ['Hand it over. ', 'Separate AI sessions take it to a PR.'],
     pillTag: 'the one rule under all of it',
     lede: {
       before: 'With IADD, you answer what only you can, once. Then ',
@@ -394,7 +394,7 @@ export const ui: Record<Lang, Strings> = {
         {
           role: 'you',
           title: 'The outset',
-          line: 'Pick the route and answer what only you can. One sitting, and the work is off.',
+          line: 'Pick the route and answer what only you can. One sitting, and the work is under way.',
           record: 'the answers',
           io: ['writes'],
         },
@@ -828,7 +828,7 @@ export const ui: Record<Lang, Strings> = {
     how: {
       nav: '작동 방식',
       eyebrow: '작동 방식',
-      heading: ['이슈 하나를 넣으면, 검수까지 통과한 PR이 나옵니다. ', '단계마다 만든 세션과 보는 세션이 다릅니다.'],
+      heading: ['이슈를 넣으면, 검수에 합격한 PR이 나옵니다. ','단계마다 만든 세션과 보는 세션이 다릅니다.'],
       sub: '세션끼리는 맥락을 주고받지 않습니다. 각자 기록을 남기고, 다음 세션은 그 기록에서 새로 시작합니다. 단계를 눌러 무엇을 읽고 무엇을 남기는지 확인해 보세요.',
       specLink: '명세에서 단계 보기',
       railLabel: 'IADD 실행의 단계, 순서대로',

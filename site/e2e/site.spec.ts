@@ -296,6 +296,18 @@ for (const p of pages) {
     }
   });
 
+  // A heading in two tones balances its lines, so at phone width none of
+  // them ends on one word alone.
+  test(`every two-tone heading on ${p.path} balances its lines`, async ({ page }) => {
+    await page.goto(p.path);
+    const headings = page.locator(':is(h1, h2, h3):has(> .soft)');
+    expect(await headings.count()).toBeGreaterThan(1);
+    const unbalanced = await headings.evaluateAll((all) =>
+      all.filter((h) => getComputedStyle(h).textWrapStyle !== 'balance').map((h) => h.id),
+    );
+    expect(unbalanced).toEqual([]);
+  });
+
   // At phone width the hero's card keeps its title, its sessions in one row,
   // its checks and its merge row, and leaves out its row for the outset.
   test(`the hero's card on ${p.path} is shortened at 390px and whole at 1280px`, async ({ page }) => {

@@ -336,6 +336,16 @@ a:hover > .arrow {
   display: block;
 }
 
+/* A heading in two tones balances its lines, so none ends on one word
+ * alone. The `.soft` span drawn as a block takes it too. */
+.hero h1,
+.head h2,
+.commit h2,
+.plist-h h3,
+.final h2 {
+  text-wrap: balance;
+}
+
 .lede {
   max-width: 540px;
   font-size: var(--text-xl);
