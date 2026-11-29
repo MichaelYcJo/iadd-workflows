@@ -2,7 +2,7 @@
 
 The ticket left these judgments open, and the tree or a probe answered each. Their grounds stand where each line points.
 
-- Which section needs interaction, and so a React island: `frame/plan.md` *Alternatives considered*, the chain-scene rows.
+- Which sections need interaction, and so a React island: `frame/plan.md` *Alternatives considered*, the rows on *How it works* and *One commit* as islands, and the reveal-on-scroll rows.
 - How the site finds each part of the specification across renumbering: `frame/plan.md` *Alternatives considered*, the heading rows, and `frame/design.md` *Grounding*, the renumbering probe.
 - Which link checker the broad command runs, and how it is configured: `frame/plan.md` *Alternatives considered*, the link-check rows, and `frame/design.md` *Grounding*, the `linkinator` probe.
 - The broad command itself: `frame/plan.md` *Phases*, **The broad command**.
@@ -10,8 +10,13 @@ The ticket left these judgments open, and the tree or a probe answered each. The
 - Where the Node version is stated: `frame/plan.md` *Alternatives considered*, the Node-version rows.
 - Whether the site's build runs in CI: `frame/plan.md` *Alternatives considered*, the `site.yml` rows.
 - Whether CI has Google Chrome for the end-to-end suite: `frame/design.md` *Grounding*, the runner-image row.
-- The colour values and their contrast: `frame/design.md` *Grounding*, the contrast row, and *Scope* item 2.
-- The fonts: `frame/plan.md` *Alternatives considered*, the font rows.
+- The colour values and their contrast: `frame/design.md` *Grounding*, the fold's contrast row, and *Scope* items 2 and 15; `frame/plan.md` *Alternatives considered*, the dim-text row.
+- The fonts, Korean among them: `frame/plan.md` *Alternatives considered*, the font rows.
+- Which text the page reads from the specification and which is the site's own: `frame/design.md` *Scope* items 4 and 5, and `frame/plan.md` *Alternatives considered*, the rows from *Keep the reader* through the product cards.
+- How the hero's headline sits with the copied-sentence test: `frame/design.md` *Grounding*, the headline row, and `frame/plan.md` *Alternatives considered*, the rows on the three lines read in one tone.
+- Whether the method's names count as copied sentences: `frame/plan.md` *Alternatives considered*, the names rows.
+- Which record names and hashes the illustrative run uses: `frame/design.md` *Grounding*, the row on the mockup's record names, and *Scope* item 7.
+- Which widths the layout changes at: `frame/design.md` *Scope* item 8, from `mockup.html`. Q3's 480px answer below held for the bands, which the fold of 2026-11-29 takes out.
 - Whether the root READMEs change: `frame/design.md` *Scope* item 13.
 - Whether `spec/` needs a change: it does not. The site reads the specification as it stands, and nothing in this frame plans an edit there.
 
