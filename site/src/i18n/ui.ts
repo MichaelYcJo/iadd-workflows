@@ -7,7 +7,9 @@
 // No string states how many items the specification holds: the page counts
 // them and writes the number through `count`. No string names a version.
 // The Korean object is written as Korean is written, and keeps record
-// names, commands and commit hashes as the English object has them.
+// names, commands and commit hashes as the English object has them. It
+// addresses the reader without a pronoun, or as 사람 as the specification
+// does, and never as 당신.
 import type { Lang } from '../lib/spec';
 
 // One session of the hero's card: its agent, what it did, and what it did not.
