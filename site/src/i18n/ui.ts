@@ -704,7 +704,7 @@ export const ui: Record<Lang, Strings> = {
     },
     differs: {
       eyebrow: 'How IADD differs',
-      heading: ['An AI gives the final verdict. ', 'Not the one that wrote the code.'],
+      heading: ['An AI has the last word. ', 'Just not the one that wrote the code.'],
       sub: 'Other methods leave the last call to you, or to the agent that wrote the code. IADD hands it to a session that took no part in the build, and leaves the merge to you.',
       specLink: 'The comparison in the specification',
     },
@@ -1148,7 +1148,7 @@ export const ui: Record<Lang, Strings> = {
     },
     differs: {
       eyebrow: '무엇이 다른가',
-      heading: ['마지막 판정은 AI가 내립니다. ', '코드를 쓴 AI는 아닙니다.'],
+      heading: ['최종 판정도 AI가 합니다. ', '단, 코드를 쓴 그 AI는 아닙니다.'],
       sub: '다른 방법은 마지막 판단을 사람에게 두거나, 코드를 쓴 에이전트에게 맡깁니다. IADD는 그 판단을 만드는 데 끼지 않은 세션에 맡기고, 머지는 사람에게 남깁니다.',
       specLink: '명세에서 비교 보기',
     },
