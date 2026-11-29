@@ -86,7 +86,7 @@ In:
    - **the product strip**: an own lead that states the number of §8's rows (*read*), each product's name and link (*read*), and an own link to the specification;
    - **How it works**: an own heading and sub-line; the island of Scope item 7; then the block on principle 1, whose quotation is principle 1's lead (*read*) in the first tone followed by an own line in the second, as the mockup draws it, so `page.ts` declares no words of the lead, and whose two paragraphs are own, restating principle 1 as merged at `bfc8110`;
    - **Why**: the heading is the bold lead that opens §2 (*read*), in the mockup's two tones, the second beginning at the words `page.ts` declares, `has approved its own work.` in English and `자기 작업을 스스로 승인한 것입니다.` in Korean; the sub-line and the two panels contrasting one session with independent sessions are own and illustrative; the three reasons are the items of §2's first sub-section, each lead and body (*read*);
-   - **One commit**: an own heading and the sub-line the copy row keeps, and the island of Scope item 14;
+   - **One commit**: an own heading and an own sub-line, and the island of Scope item 14;
    - **How IADD differs**: an own heading and sub-line; §3's table, its header and rows (*read*), the last column marked as IADD's; and under it §3's paragraph before the table (*read*);
    - **the invariants**: an own heading that states the number of §5's items (*read*); each item's lead and the first sentence after it (*read*), the last item drawn as the key one, with an own chip;
    - **the principles**: an own heading that states the number of §4's items (*read*) and links §4; each item's lead and the first sentence after it (*read*);
@@ -161,10 +161,10 @@ The reader of Scope item 3 exports these shapes, which `page.ts`, the components
 - `render(lang, nodes)` returns an HTML string with the links rewritten and `data-label` added to the table's body cells. `inline(lang, phrasing)` renders phrasing nodes without a paragraph, and `plain(nodes)` returns their text.
 - `lineOf(nodes, file)` returns `{ name, claim }`, the italic line of the first paragraph cut at its first colon. `leadOf(nodes, file)` returns the bold lead that opens a section's first paragraph.
 - `tonesOf(text, words, file, part)` returns `[first, second]`, the text cut where `words` begins, and throws, naming the file, the part and the words, where `text` does not hold `words` exactly once. `page.ts` calls it on the §1 claim and on §2's opening lead.
-- `itemsOf(nodes, file)` returns an ordered list's items as `{ n, lead, body, first }`, where `first` is the body up to the end of its first sentence, a full stop followed by a space or by the paragraph's end, as phrasing nodes.
-- `tableOf(nodes, file)` returns the first table's header and rows. `rowOf(spec, firstCell)` returns the one row of any table in the file whose first cell's text is `firstCell`, and throws where it matches other than once. `statesOf(cell, file)` returns three `{ name, definition }` pairs, each opened by an italic name and a colon.
+- `itemsOf(nodes, file)` returns an ordered list's items, each with its number, lead, body and first sentence (`Item` in `site/src/lib/spec.ts`).
+- `tableOf(nodes, file)` returns the first table with its header and rows (`TableOf`). `rowOf(spec, firstCell)` returns the one row of any table in the file whose first cell's text is `firstCell` (`Row`), and throws where it matches other than once. `statesOf(cell, file)` returns three `{ name, definition }` pairs, each opened by an italic name and a colon.
 - `stepsOf(nodes, file)` returns the steps of the first diagram's first line, split at each `─▶`, as strings. `stationsOf(stations, steps, file)` returns the stations and throws where their steps, joined, are not `steps`.
-- `productsOf(nodes, file)` returns the rows of §8's table as `{ name, href, harness, definition }`; `page.ts#productsPart(lang)` finds §8 by its heading and calls it.
+- `productsOf(nodes, file)` returns the rows of §8's table (`Product`); `page.ts#productsPart(lang)` finds §8 by its heading and calls it.
 - `specHref(lang, anchor?)` returns `https://github.com/MichaelYcJo/iadd-workflows/blob/main/spec/iadd(.ko).md#<anchor>`.
 - `page.ts` holds the calls that name a heading, a step, a row or a two-tone line's words, and each part's pick, so these texts stay in one file. `ui.ts` holds `count(lang, n)`.
 
