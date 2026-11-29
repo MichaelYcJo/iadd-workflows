@@ -7,8 +7,8 @@
  * and below which a section's heading and the closing parts stack and the
  * navigation keeps only the logo, the language switch and its button; and
  * 560px, at and below which the navigation's button, the hero's stat row and
- * the less needed lines of its card are not shown, and the window's lines
- * wrap at its edge.
+ * the less needed lines of its card are not shown, and a station's record
+ * stands under its title.
  */
 *,
 *::before,
@@ -1856,15 +1856,10 @@ a:hover > .arrow {
     font-size: var(--text-base-plus);
   }
 
-  /* The window's lines wrap at its edge rather than keep their columns. */
   .panes {
     min-height: 340px;
     padding: var(--space-4) var(--space-3-5) var(--space-5);
     font-size: var(--text-xs-plus);
-  }
-
-  .pane .l {
-    white-space: normal;
   }
 
   .ctx {
@@ -1874,11 +1869,6 @@ a:hover > .arrow {
   /* A station keeps its role, its title and its record whole at 320px: the
    * role is set in the narrower sans face, and the record stands under the
    * title. */
-  .tabs .card {
-    grid-template-columns: 76px minmax(0, 1fr);
-    row-gap: 0;
-  }
-
   .card .role {
     grid-row: span 2;
     font-family: var(--font-sans);

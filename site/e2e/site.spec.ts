@@ -98,6 +98,20 @@ for (const p of pages) {
     expect(broken).toEqual([]);
   });
 
+  // Where the rail is a list, the window drops its sidebar, and the run's
+  // lines take the window's whole width.
+  for (const width of [390, 1000]) {
+    test(`at ${width}px the window on ${p.path} gives its lines its whole width`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(p.path);
+      await expect(page.locator('#how .side')).toBeHidden();
+      const [win, main] = await Promise.all(
+        ['#how .window', '#how .window .main'].map((s) => page.locator(s).evaluate((el) => el.getBoundingClientRect().width)),
+      );
+      expect(main).toBeGreaterThan(win - 3);
+    });
+  }
+
   test(`the stations on ${p.path} follow the tabs pattern by keyboard`, async ({ page }) => {
     await page.goto(p.path);
     await showHow(page);
