@@ -80,6 +80,24 @@ for (const p of pages) {
     });
   }
 
+  test(`at 320px each station on ${p.path} keeps its role and its title on one line`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 720 });
+    await page.goto(p.path);
+    const broken = await page.locator('#how [role="tab"] :is(.role, .title)').evaluateAll((all) =>
+      all
+        .map((el) => {
+          // A title drawn with a glyph is measured by its drawn text, not by
+          // the words given to assistive technology in its place.
+          const range = document.createRange();
+          range.selectNodeContents(el.querySelector('[aria-hidden="true"]') ?? el);
+          const lines = new Set([...range.getClientRects()].map((r) => Math.round(r.bottom))).size;
+          return [el.textContent, lines] as const;
+        })
+        .filter(([, lines]) => lines !== 1),
+    );
+    expect(broken).toEqual([]);
+  });
+
   test(`the stations on ${p.path} follow the tabs pattern by keyboard`, async ({ page }) => {
     await page.goto(p.path);
     await showHow(page);
@@ -126,7 +144,14 @@ for (const p of pages) {
     const count = await tabs(page).count();
     await expect(playButton(page)).toHaveCount(1);
     await expect(tabs(page).nth(1)).toHaveAttribute('aria-selected', 'true', { timeout: step * 5 });
-    await expect(tabs(page).nth(2)).toHaveAttribute('aria-selected', 'true', { timeout: step * 5 });
+
+    // Out of view it rests, and in view it plays again.
+    await page.evaluate(() => window.scrollTo(0, 0));
+    const away = await selectedTab(page);
+    await page.waitForTimeout(step * 3);
+    expect(await selectedTab(page)).toBe(away);
+    await page.locator('#how .window').scrollIntoViewIfNeeded();
+    await expect(tabs(page).nth((away + 1) % count)).toHaveAttribute('aria-selected', 'true', { timeout: step * 5 });
 
     // The button pauses it, and resumes it.
     const pauseLabel = await playButton(page).textContent();

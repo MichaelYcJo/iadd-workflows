@@ -387,6 +387,11 @@ describe('the stations', () => {
       expect(diagram.length).toBeGreaterThan(how.stations.length);
       expect(how.stations.flatMap((s) => s.steps)).toEqual(diagram);
       expect(how.section).toEqual(section(lang, headings.how[lang]));
+      // The heading is the diagram's own, so the section's link leads to the
+      // diagram and not to a section that holds it under a sub-heading.
+      const types = how.section.nodes.map((n) => n.type);
+      expect(types).toContain('code');
+      expect(types.slice(0, types.indexOf('code'))).not.toContain('heading');
     });
 
     it(`fails the ${lang} part where a step of the diagram is renamed or added`, () => {
