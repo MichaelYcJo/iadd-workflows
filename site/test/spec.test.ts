@@ -20,6 +20,7 @@ import {
   stationsOf,
   stepsOf,
   tableOf,
+  titleOf,
   tonesOf,
   type Lang,
 } from '../src/lib/spec';
@@ -32,6 +33,7 @@ import {
   invariantsPart,
   linePart,
   meta,
+  namePart,
   principlesPart,
   productsPart,
   rows,
@@ -567,6 +569,52 @@ describe('Why', () => {
       );
       const twice = sources[lang].replace(`**${lead}**`, `**${lead} ${tones.why[lang]}**`);
       expect(() => whyPart(lang, parseSpec(twice, files[lang]))).toThrow('which the line holds 2 times');
+    });
+  }
+});
+
+describe('the title', () => {
+  const fixture = (source: string) => parseSpec(source, 'spec/iadd.md');
+
+  it('cuts the one depth-1 heading at its first colon and splits the name at each space and hyphen', () => {
+    const title = titleOf(fixture('# IADD: Independent AI-Driven Development\n\n## P\n'));
+    expect(title.acronym).toBe('IADD');
+    expect(title.name).toBe('Independent AI-Driven Development');
+    expect(title.words).toEqual([
+      { initial: 'I', rest: 'ndependent', sep: ' ' },
+      { initial: 'A', rest: 'I', sep: '-' },
+      { initial: 'D', rest: 'riven', sep: ' ' },
+      { initial: 'D', rest: 'evelopment', sep: '' },
+    ]);
+    expect(title.words.map((w) => w.initial + w.rest + w.sep).join('')).toBe(title.name);
+  });
+
+  it('throws where the file holds no depth-1 heading, or more than one, naming the file', () => {
+    expect(() => titleOf(fixture('## P\n'))).toThrow('spec/iadd.md: the file holds 0 depth-1 headings, and exactly one is needed');
+    expect(() => titleOf(fixture('# A: Aa\n\n# B: Bb\n'))).toThrow(
+      'spec/iadd.md: the file holds 2 depth-1 headings, and exactly one is needed',
+    );
+  });
+
+  it('throws where the title holds no colon, or nothing on one side of it', () => {
+    expect(() => titleOf(fixture('# IADD Independent AI-Driven Development\n'))).toThrow(
+      'spec/iadd.md: the title “IADD Independent AI-Driven Development” holds no colon',
+    );
+    expect(() => titleOf(fixture('# IADD:\n'))).toThrow('spec/iadd.md: the title “IADD:” is not cut into an acronym and a name at its colon');
+  });
+
+  it('throws where the initials of the name do not spell the text before the colon', () => {
+    expect(() => titleOf(fixture('# IADD: Independent AI-Driven Delivery Pipeline\n'))).toThrow(
+      'spec/iadd.md: the initials “IADDP” of the title’s name do not spell its acronym “IADD”',
+    );
+  });
+
+  for (const lang of langs) {
+    it(`reads the ${lang} title through the name part, in English`, () => {
+      const { name, words, acronym } = namePart(lang);
+      expect(acronym).toBe('IADD');
+      expect(name).toBe('Independent AI-Driven Development');
+      expect(words.map((w) => w.initial).join('')).toBe(acronym);
     });
   }
 });

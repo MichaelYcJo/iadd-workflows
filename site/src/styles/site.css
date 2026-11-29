@@ -330,12 +330,21 @@ a:hover > .arrow {
 .hero h1 {
   margin: var(--space-6-5) 0;
   font-size: var(--text-display);
-  font-weight: var(--weight-medium);
+  font-weight: var(--weight-bold);
   line-height: 0.98;
   letter-spacing: -0.05em;
 }
 
-.hero h1 .soft,
+/* The name's two tones: each word's initial in the first, the rest of it in
+ * the second. The spans add no space, so the heading reads as the name. */
+.hero h1 .initial {
+  color: var(--color-text);
+}
+
+.hero h1 .rest {
+  color: var(--color-dim);
+}
+
 .final h2 .soft {
   display: block;
 }

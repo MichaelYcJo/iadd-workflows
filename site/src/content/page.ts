@@ -22,8 +22,10 @@ import {
   stationsOf,
   stepsOf,
   tableOf,
+  titleOf,
   tonesOf,
   type Item,
+  type Title,
   type Lang,
   type Product,
   type Section,
@@ -145,6 +147,12 @@ export function linePart(lang: Lang, spec: Spec = specOf(lang)): LinePart {
     lead: (strong ? plain([strong]) : text).replace(/\.$/, ''),
     name,
   };
+}
+
+// The method's name as the specification's title writes it, for the hero's
+// `h1`: the same words in both languages, each with its initial apart.
+export function namePart(lang: Lang, spec: Spec = specOf(lang)): Title {
+  return titleOf(spec);
 }
 
 export interface ListPart {

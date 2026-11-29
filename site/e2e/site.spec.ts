@@ -285,15 +285,35 @@ for (const p of pages) {
     expect(elsewhere).toEqual([]);
   });
 
-  // The hero's headline is the site's own copy, in its two tones, and the
-  // final call to action repeats it.
-  test(`the hero and the final call to action on ${p.path} draw the own headline in its two tones`, async ({ page }) => {
+  // The hero's h1 is the method's name as the specification's title writes
+  // it, in English on both pages, each word's initial in the first tone and
+  // the rest in the second. The final call to action's heading is the
+  // outcome line in its two tones, and the lede opens with that line.
+  test(`the hero on ${p.path} names the method in its h1, and the final call draws the outcome line in two tones`, async ({
+    page,
+  }) => {
     await page.goto(p.path);
-    const [first, second] = ui[p.lang as Lang].headline;
-    for (const heading of [page.locator('#hero-heading'), page.locator('#final-heading')]) {
-      await expect(heading).toHaveText(first + second);
-      await expect(heading.locator('.soft')).toHaveText(second);
+    const t = ui[p.lang as Lang];
+    const h1 = page.locator('h1');
+    await expect(h1).toHaveCount(1);
+    await expect(h1).toHaveAttribute('id', 'hero-heading');
+    await expect(h1).toHaveText('Independent AI-Driven Development');
+    if (p.lang === 'ko') await expect(h1).toHaveAttribute('lang', 'en');
+    else await expect(h1).not.toHaveAttribute('lang', /.*/);
+    const initials = await h1.locator('.initial').allTextContents();
+    expect(initials.join('')).toBe('IADD');
+    const colour = (selector: string) => page.locator(selector).first().evaluate((el) => getComputedStyle(el).color);
+    expect(await colour('#hero-heading .initial')).not.toBe(await colour('#hero-heading .rest'));
+    const size = (selector: string) => page.locator(selector).evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+    const weight = (selector: string) => page.locator(selector).evaluate((el) => Number(getComputedStyle(el).fontWeight));
+    for (const other of ['#why-heading', '#final-heading', '#how-heading']) {
+      expect(await size('#hero-heading')).toBeGreaterThanOrEqual(await size(other));
+      expect(await weight('#hero-heading')).toBeGreaterThan(await weight(other));
     }
+    const final = page.locator('#final-heading');
+    await expect(final).toHaveText(t.headline[0] + t.headline[1]);
+    await expect(final.locator('.soft')).toHaveText(t.headline[1]);
+    await expect(page.locator('.hero .lede')).toHaveText(new RegExp(`^${(t.headline[0] + t.headline[1]).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`));
   });
 
   // A heading in two tones balances its lines, so at phone width none of
@@ -308,20 +328,20 @@ for (const p of pages) {
     expect(unbalanced).toEqual([]);
   });
 
-  // Your part is a section of its own, directly after Why and at the weight
-  // of the other main sections. The navigation links it between Why and One
-  // commit, and the FAQ's answer on what is left for the person links it in
+  // Your part is a section of its own, directly after How it works and
+  // before Why, at the weight of the other main sections. The navigation
+  // links it between How it works and Why, and the FAQ's answer on what is left for the person links it in
   // place of restating it.
-  test(`Your part on ${p.path} follows Why at its weight, is linked from the navigation between Why and One commit, and from the FAQ`, async ({
+  test(`Your part on ${p.path} follows How it works at its weight, is linked from the navigation between How it works and Why, and from the FAQ`, async ({
     page,
   }) => {
     await page.goto(p.path);
     const t = ui[p.lang as Lang].yourPart;
     const order = await page.locator('main > section[id]').evaluateAll((all) => all.map((s) => s.id));
-    expect(order[order.indexOf('why') + 1]).toBe('your-part');
+    expect(order.slice(order.indexOf('how'), order.indexOf('how') + 3)).toEqual(['how', 'your-part', 'why']);
     const nav = await page.locator('.nav-links a').evaluateAll((all) => all.map((a) => a.getAttribute('href')));
-    const why = nav.indexOf('#why');
-    expect(nav.slice(why, why + 3)).toEqual(['#why', '#your-part', '#commit']);
+    const how = nav.indexOf('#how');
+    expect(nav.slice(how, how + 3)).toEqual(['#how', '#your-part', '#why']);
     await expect(page.locator('.nav-links a[href="#your-part"]')).toHaveText(t.nav);
     const heading = page.locator('#your-part-heading');
     await expect(heading).toHaveText(t.heading.join(''));

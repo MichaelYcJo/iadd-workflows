@@ -1,8 +1,9 @@
 ---
-// The hero: the line's name as a pill, the own headline in two tones, the
-// own lede and buttons, the stat row, and the pull request an illustrative
+// The hero: the line's name as a pill, the method's name read from the
+// specification's title as the h1, the own lede, which opens with the outcome
+// line, the buttons, the stat row, and the pull request an illustrative
 // run ends in, drawn as one image.
-import { invariantCount, linePart, productsPart } from '../content/page';
+import { invariantCount, linePart, namePart, productsPart } from '../content/page';
 import { listSeparator, ui } from '../i18n/ui';
 import { specHref, type Lang } from '../lib/spec';
 
@@ -16,6 +17,7 @@ const { lang, next } = Astro.props;
 const t = ui[lang];
 const c = t.card;
 const line = linePart(lang);
+const { words } = namePart(lang);
 const { products } = productsPart(lang);
 const stats = [...t.stats, { value: String(invariantCount(lang)), label: t.invariantsLabel }];
 ---
@@ -27,8 +29,8 @@ const stats = [...t.stats, { value: String(invariantCount(lang)), label: t.invar
       <a class="pill" href={line.section.href} hreflang={lang}
         ><b>{line.name}</b> {t.pillTag} <span class="arrow" aria-hidden="true">→</span></a
       >
-      <h1 id="hero-heading">{t.headline[0]}<span class="soft">{t.headline[1]}</span></h1>
-      <p class="lede">{t.lede.before}<strong>{t.lede.strong}</strong>{t.lede.after}</p>
+      <h1 id="hero-heading" lang={lang === 'ko' ? 'en' : undefined}>{words.map((w) => (<><span class="initial">{w.initial}</span><span class="rest">{w.rest}</span>{w.sep}</>))}</h1>
+      <p class="lede">{t.headline[0]}{t.headline[1]} {t.lede.before}<strong>{t.lede.strong}</strong>{t.lede.after}</p>
       <div class="cta">
         <a class="btn btn-primary" href={specHref(lang)} hreflang={lang}>{t.readSpec}</a>
         {

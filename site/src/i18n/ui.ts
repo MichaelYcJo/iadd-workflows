@@ -35,10 +35,14 @@ export interface Strings {
   readSpecShort: string;
   readSpec: string;
   viewOnGithub: string;
-  // The hero. Its headline, in its two tones, is the final call to
-  // action's too.
+  // The outcome line, in two tones: the final call to action's heading, and
+  // the opening of the hero's lede, joined as plain text. The hero's own
+  // heading is the method's name, which the page reads from the
+  // specification's title.
   headline: [string, string];
   pillTag: string;
+  // The rest of the hero's lede, which follows the outcome line and says
+  // nothing it says.
   lede: { before: string; strong: string; after: string };
   // The line under the hero's buttons: `under.before`, each product's name
   // followed by `listSeparator`, then `under.after`.
@@ -69,7 +73,7 @@ export interface Strings {
   stripSpec: string;
   how: How;
   why: Why;
-  // Your part, after Why: an own heading in two tones, and a body that says
+  // Your part, after How it works: an own heading in two tones, and a body that says
   // what the person's part becomes: a line beside the heading, each part
   // with its title, and how the part grows.
   yourPart: {
@@ -355,9 +359,9 @@ export const ui: Record<Lang, Strings> = {
     headline: ['Hand it over. ', 'Separate AI sessions take it to a PR.'],
     pillTag: 'the one rule under all of it',
     lede: {
-      before: 'With IADD, you answer what only you can, once. Then ',
-      strong: 'separate AI sessions frame, build, review and inspect the change',
-      after: ', each one checking work it didn’t do. The run never stalls on a question. It ends at a pull request, and the merge is yours.',
+      before: 'You answer what only you can, once, at the start. ',
+      strong: 'Every stage, from framing to inspection, is checked by someone who didn’t do it',
+      after: ', and nothing stalls on a question. The merge is yours.',
     },
     under: { before: 'Independent AI-Driven Development · runs today in ', after: '' },
     stats: [
@@ -825,9 +829,9 @@ export const ui: Record<Lang, Strings> = {
     headline: ['이슈를 맡기면, ', '서로 독립된 AI가 PR까지 완주합니다.'],
     pillTag: '이 모든 것을 받치는 규칙 하나',
     lede: {
-      before: 'IADD에서는 사람만 답할 수 있는 질문에 처음 한 번만 답합니다. 그 뒤로는 ',
-      strong: '서로 독립된 AI 세션이 설계, 구현, 리뷰, 검수를 이어 가며',
-      after: ' 각자 자기가 하지 않은 작업만 검증합니다. 질문 때문에 멈추는 일 없이 PR까지 가고, 머지는 사람이 합니다.',
+      before: '처음에 한 번, 사람만 답할 수 있는 질문에 답하면 됩니다. ',
+      strong: '설계부터 검수까지 모든 단계는 그 일을 하지 않은 쪽이 확인하고',
+      after: ' 질문 때문에 작업이 멈추지 않습니다. 머지는 사람의 몫입니다.',
     },
     under: { before: 'Independent AI-Driven Development · 지금 ', after: '에서 쓸 수 있습니다' },
     stats: [

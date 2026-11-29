@@ -1,6 +1,6 @@
 ---
 // A home page, in one language: the navigation, the hero, the product strip,
-// How it works, Why, Your part, One commit, How IADD differs, the invariants
+// How it works, Your part, Why, One commit, How IADD differs, the invariants
 // and the principles, the products, the FAQ, the final call to action and
 // the footer.
 import Base from '../layouts/Base.astro';
@@ -35,8 +35,8 @@ const t = ui[lang];
 // mockup's navigation leaves it out.
 const sections: NavLink[] = [
   { id: 'how', label: t.how.nav },
-  { id: 'why', label: t.why.nav },
   { id: 'your-part', label: t.yourPart.nav },
+  { id: 'why', label: t.why.nav },
   { id: 'commit', label: t.commit.nav },
   { id: 'invariants', label: t.invariants.nav },
   { id: 'products', label: t.products.nav },
@@ -50,8 +50,8 @@ const sections: NavLink[] = [
     <Hero lang={lang} next={sections[0]} />
     <Strip lang={lang} />
     <How lang={lang} />
-    <Why lang={lang} />
     <YourPart lang={lang} />
+    <Why lang={lang} />
     <Commit lang={lang} />
     <Differs lang={lang} />
     <Contract lang={lang} />

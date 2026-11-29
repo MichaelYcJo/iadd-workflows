@@ -130,6 +130,7 @@
   --weight-regular: 400;
   --weight-medium: 500;
   --weight-semibold: 600;
+  --weight-bold: 700;
 
   /* Spaces: --space-N is N quarters of a rem, 4px at a 16px root. */
   --space-0-5: 0.125rem;

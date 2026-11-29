@@ -153,6 +153,51 @@ export function stationsOf<S extends { steps: readonly string[] }>(
   throw new Error(`${file}: the diagram’s step ${at + 1} reads “${want}”, and the stations name “${got}” there`);
 }
 
+export interface TitleWord {
+  // The word's first letter, and the rest of it.
+  initial: string;
+  rest: string;
+  // The space or hyphen that follows the word, empty after the last.
+  sep: string;
+}
+
+export interface Title {
+  // The text before the title's first colon.
+  acronym: string;
+  // The text after it.
+  name: string;
+  // The name split at each space and hyphen. Joining each word's three
+  // parts gives the name.
+  words: TitleWord[];
+}
+
+// The file's one depth-1 heading, cut at its first colon. The initials of
+// the name's words must spell the text before the colon, so a renamed
+// method fails the build until the title's acronym and name agree again.
+export function titleOf(spec: Spec): Title {
+  const titles = spec.headings.filter((h) => h.depth === 1);
+  if (titles.length !== 1) {
+    throw new Error(`${spec.file}: the file holds ${titles.length} depth-1 headings, and exactly one is needed`);
+  }
+  const text = titles[0].title.replace(/\s+/g, ' ').trim();
+  const colon = text.indexOf(':');
+  if (colon < 0) throw new Error(`${spec.file}: the title “${text}” holds no colon`);
+  const acronym = text.slice(0, colon).trim();
+  const name = text.slice(colon + 1).trim();
+  if (!acronym || !name) {
+    throw new Error(`${spec.file}: the title “${text}” is not cut into an acronym and a name at its colon`);
+  }
+  const words = [...name.matchAll(/([^ -]+)([ -]?)/g)].map(([, word, sep]) => {
+    const [initial] = [...word];
+    return { initial, rest: word.slice(initial.length), sep };
+  });
+  const initials = words.map((w) => w.initial).join('');
+  if (initials !== acronym) {
+    throw new Error(`${spec.file}: the initials “${initials}” of the title’s name do not spell its acronym “${acronym}”`);
+  }
+  return { acronym, name, words };
+}
+
 export interface Line {
   // The words before the first colon of the italic line.
   name: string;
