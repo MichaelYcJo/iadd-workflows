@@ -1033,21 +1033,17 @@ a:hover > .arrow {
   }
 }
 
-/* Under reduced motion nothing enters, rings or slides: each part stands in
- * its final state. */
+/* Under reduced motion `tokens.css` sets every motion duration to 0, so the
+ * merge button does not ring. The card's parts do not enter: each stands in
+ * its final state, with no animation left filling it there. The page does
+ * not scroll smoothly either. */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
 
-  .stage,
-  .merge .mbtn,
-  .arrow {
-    animation: none;
-    transition: none;
-  }
-
   .stage {
+    animation: none;
     opacity: 1;
     transform: none;
   }

@@ -58,9 +58,12 @@ for (const p of pages) {
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
     await page.evaluate(() => document.fonts.ready.then(() => document.fonts.size));
     await page.waitForLoadState('networkidle');
-    // The page draws text in both families, so its fonts were requested.
+    // The page draws text in each of its three families, so each was
+    // requested, and none of them from elsewhere.
     const fonts = await page.evaluate(() => [...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family));
-    expect(fonts.some((f) => f.includes('Geist'))).toBe(true);
+    expect([...new Set(fonts)].sort()).toEqual(
+      expect.arrayContaining(['Geist Mono Variable', 'Geist Variable', 'Pretendard Variable']),
+    );
     expect(elsewhere).toEqual([]);
   });
 

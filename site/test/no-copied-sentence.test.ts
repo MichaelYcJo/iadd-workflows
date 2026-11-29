@@ -59,6 +59,8 @@ describe('the site copies no sentence of the specification', () => {
         // `Name` or `이름`, read from the specification at run time.
         const name = namesOf(source).find((n) => n.split(' ').length >= minWords);
         expect(name).toBeDefined();
+        // A name is a row's first cell.
+        expect(source.split('\n').some((row) => row.startsWith(`| ${name} |`))).toBe(true);
         const sentence = sentences(source).at(-1)!;
         const dir = join(scratch, lang);
         mkdirSync(dir, { recursive: true });
