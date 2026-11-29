@@ -3,9 +3,11 @@
 // draws as illustration: the hero's pull request, How it works' run, Why's
 // two panels and One commit's graph. A line that says what IADD is or does
 // restates the specification as merged into this branch and copies no
-// sentence of it. Nor does it keep a sentence's clause order with no more
-// than two content words changed, or repeat one of its clauses of five
-// words or more: it says the thing in a structure of its own.
+// sentence of it. Nor is it a near copy of one: a line that shares two or
+// more of a sentence's content words neither keeps them in the sentence's
+// clause and word order with no more than two content words changed, nor
+// repeats one of its clauses of five words or more. It says the thing in a
+// structure of its own.
 // No string states how many items the specification holds: the page counts
 // them and writes the number through `count`. No string names a version.
 // The Korean object is written as Korean is written, and keeps record
