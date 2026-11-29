@@ -180,6 +180,15 @@ for (const p of pages) {
     await playButton(page).focus();
     await expect(tabs(page).nth((focused + 1) % count)).toHaveAttribute('aria-selected', 'true', { timeout: step * 5 });
 
+    // So does focus inside the window.
+    await shownPanel(page).evaluate((el) => (el as HTMLElement).focus({ preventScroll: true }));
+    await expect(shownPanel(page)).toBeFocused();
+    const inWindow = await selectedTab(page);
+    await page.waitForTimeout(step * 3);
+    expect(await selectedTab(page)).toBe(inWindow);
+    await playButton(page).focus();
+    await expect(tabs(page).nth((inWindow + 1) % count)).toHaveAttribute('aria-selected', 'true', { timeout: step * 5 });
+
     // The pointer over the window pauses it.
     await page.locator('#how .window').hover();
     const hovered = await selectedTab(page);
