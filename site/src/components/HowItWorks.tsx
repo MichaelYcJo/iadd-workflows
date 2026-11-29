@@ -17,7 +17,6 @@ import {
   useRef,
   useState,
   type CSSProperties,
-  type FocusEvent,
   type KeyboardEvent,
   type ReactNode,
 } from 'react';
@@ -173,9 +172,10 @@ export default function HowItWorks({ copy, kinds }: Props) {
     choose(to[e.key], true);
   };
 
-  const focusOf = (part: 'rail' | 'window', inside: boolean) => (e: FocusEvent<HTMLElement>) => {
-    const now = inside || e.currentTarget.contains(e.relatedTarget as Node | null);
-    setFocus((f) => (f[part] === now ? f : { ...f, [part]: now }));
+  // React's focus and blur bubble, so focus moving inside a part blurs it and
+  // focuses it again, and the part ends focused.
+  const focusOf = (part: 'rail' | 'window', inside: boolean) => () => {
+    setFocus((f) => (f[part] === inside ? f : { ...f, [part]: inside }));
   };
 
   const playing = mounted && auto && !reduce;

@@ -137,6 +137,8 @@ for (const p of pages) {
   test(`How it works on ${p.path} plays, pauses for the pointer and the focus, and the button pauses and resumes it`, async ({
     page,
   }) => {
+    // Tall enough that the rail and the window stand in view together.
+    await page.setViewportSize({ width: 1280, height: 1600 });
     await page.goto(p.path);
     await shortSteps(page);
     await page.mouse.move(0, 0);
@@ -164,8 +166,14 @@ for (const p of pages) {
     await expect(playButton(page)).toHaveText(pauseLabel!);
     await expect(tabs(page).nth((paused + 1) % count)).toHaveAttribute('aria-selected', 'true', { timeout: step * 5 });
 
-    // Focus inside the rail pauses it, and it plays again once the focus leaves.
-    await tabs(page).nth(await selectedTab(page)).focus();
+    // Focus inside the rail pauses it, and it plays again once the focus
+    // leaves. The focus does not scroll, so the window stays in view and
+    // only the focus can hold the station.
+    await page.mouse.move(0, 0);
+    await tabs(page).evaluateAll((all) =>
+      (all.find((t) => t.getAttribute('aria-selected') === 'true') as HTMLElement).focus({ preventScroll: true }),
+    );
+    await expect(page.locator('#how [role="tab"]:focus')).toHaveCount(1);
     const focused = await selectedTab(page);
     await page.waitForTimeout(step * 3);
     expect(await selectedTab(page)).toBe(focused);
