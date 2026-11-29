@@ -98,3 +98,36 @@ What the audit leaves to others. These rows are `unverified`, and each answerer 
 target: 74dc484333dd6d8f0431fce44bf7d00912104f3a against 5ca6dc1d656d57bccf31890a891b4191a3ad821d
 Verdict: withheld reason: changelog.md:1 (the changelog) says "Each part that restates the specification reads its text from spec/iadd.md or spec/iadd.ko.md at build time", and the tree contradicts it: Your part restates §2's sub-section in own copy from site/src/i18n/ui.ts and reads only its heading for the link (site/src/components/YourPart.astro:2-5, site/src/content/page.ts#asksPart), How it works and the FAQ restate in own copy, and site/README.md:63 says own copy does not follow the specification; and gaps.md:51 and gaps.md:54 stand open for the proofer though round 9 and round 10 answered them, round 10 saying it closes gaps.md:54 (trail/rounds/round-10.md:23)
 ```
+
+## The run at 670fad5
+
+This run read HEAD `670fad55ecefb70ac0462363dd653c6b65df3053` against the base `main`. The base resolved through `main@{upstream}` to `5ca6dc1d656d57bccf31890a891b4191a3ad821d`, and `origin/main` is the same commit (executed: `git rev-parse --verify --quiet`; `git ls-remote origin main`). It re-runs what the commits since the run at `74dc484` touched, and reads the parties again.
+
+Three commits follow `74dc484` (executed: `git log --name-only 74dc484..HEAD`). `eb09f28` commits this file as the run at `74dc484` wrote it. `1360863` changes `changelog.md` and `gaps.md`. `670fad5` changes `trail/gate.md`. `git diff --stat 74dc484 HEAD -- . ':!agentory/threads/1795856365-the-site-introduces-iadd'` prints nothing, and `git diff --stat 5ca6dc1 HEAD -- spec` prints nothing (both executed). So the site, the workflows and the specification are the tree the run at `74dc484` audited, and its re-runs bind to that tree.
+
+The gate's record and the body came first. `trail/gate.md`'s last block reads `run: 1360863 against 5ca6dc1`. `1360863` is an ancestor of HEAD, and `git log --ignore-submodules=none --no-merges --name-only 1360863..HEAD ^5ca6dc1` lists one commit, `670fad5`, which touches only `trail/gate.md` (executed). The record names the run, and the claim that the run passed is the orchestrator's (read). `agentic pr-body agentory/threads/1795856365-the-site-introduces-iadd --body <scratchpad>/pr12-body.md --check` exited 0 and printed `matches: …` (executed). The body holds the new sentence of `changelog.md:1` once (executed: `grep -c`). `chain_check.py --baseline 5ca6dc1… --inspecting` exited 0 (executed).
+
+### Claims re-run at 670fad5
+
+| Claim | Source | Command | Result |
+|---|---|---|---|
+| The unit cases pass on HEAD's tree | `trail/rounds/round-10.md` *Probes* | the scratch clone moved to `670fad5`, then `pnpm --dir site exec vitest run test/spec.test.ts test/no-copied-sentence.test.ts test/tokens.test.ts` | holds: 3 files, 125 passed (executed) |
+| The changelog no longer says every restating part reads its text from the specification | `changelog.md:1`, rewritten in `1360863` | `grep -n 'Each part that restates' changelog.md`; `git diff eb09f28 1360863 -- changelog.md` | holds: the search exits 1 (executed). The new sentences say that the parts showing the specification's own text, such as the name, the principles, the invariants and the tables, read it at build time. They say that the counts are counted at build time, and that the rest, *How it works*, *Your part*, the FAQ and the other own lines, is own copy that restates without copying, links what it restates, and asks a person to read it again when the specification changes (read) |
+| No `gaps.md` row whose one answerer is the proofer stays open | `gaps.md:51` and `:54`, closed in `1360863` | `awk -F'\|'` over `gaps.md` for rows not opened by `closed` whose answerer names the proofer and not the owner | holds: it prints none. Rows 51 and 54 open with `closed` and name `trail/rounds/round-9.md`, this file's parties table at `74dc484`, and `trail/rounds/round-10.md` (executed, then read) |
+
+### The parties at 670fad5
+
+| Party | Says | Agrees with | Disagrees with |
+|---|---|---|---|
+| the design | as at `74dc484` | the tree, unchanged outside the records since `74dc484` (executed above), and issue #3, as the parties table at `74dc484` reads them | none |
+| the build | as at `74dc484` | the same | none |
+| the last round | `trail/rounds/round-10.md`, unchanged, opens no finding | the tree: only records follow `1618682`, and `gaps.md:54`, which it closes, now reads closed | none |
+| the changelog | as at `74dc484`, with `changelog.md:1`'s sentences on what reads the specification rewritten | the tree. The name, the principles, the invariants, §3's table and the products are read at build (`site/src/content/page.ts`). *Your part* draws `ui.ts` and reads only its heading for the link (`site/src/components/YourPart.astro:2-5`). `site/README.md:63` says own copy does not follow the specification. The quotation on principle 1 inside *How it works* reads the lead, and falls under the first sentence's parts that show the specification's own text. The FAQ links both files, not one section of either. The inspector reads *How it works* in the second sentence as its own copy, and "links to the section it restates" as a link to what it restates | none |
+| the orchestrator's part of the pull request body | `pr.md`, unchanged since `74dc484` | the records it quotes, as at `74dc484` (read); `origin/main` is still `5ca6dc1` (executed) | none |
+
+What the audit leaves to others stands as the run at `74dc484` states it. The Cloudflare Pages build and the deployment at `iadd.akmaios.com`, in English and Korean, are the owner's after the merge (`gaps.md:10`, `frame/questions.md` Q1). Other browsers and the look beside `mockup.html` are the owner's. The broad command is the orchestrator's, and `trail/gate.md` records its run at `1360863`. The `site.yml` run at HEAD is the orchestrator's, once HEAD is pushed.
+
+```iadd
+target: 670fad55ecefb70ac0462363dd653c6b65df3053 against 5ca6dc1d656d57bccf31890a891b4191a3ad821d
+Verdict: cleared
+```
