@@ -37,9 +37,10 @@ type Text = Record<Lang, string>;
 export const headings = {
   // The hero, the final call to action, the footer and the page's title.
   line: { en: 'What IADD is', ko: 'IADD란' },
-  // The stat row counts its items.
+  // The stat row counts its items, and the invariants section reads them.
   invariants: { en: 'The invariants of every workflow', ko: '모든 workflow의 불변식' },
-  // The product strip, the final call to action and the footer.
+  // The product strip, the products section, the final call to action and
+  // the footer.
   products: { en: 'Products', ko: '제품' },
   // How it works: the diagram its stations stand for.
   how: { en: 'The parts, in order', ko: '순서대로 본 부분들' },

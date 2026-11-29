@@ -186,7 +186,9 @@
   --duration-ring-delay: 3600ms;
   /* How long How it works rests on each step. */
   --duration-step: 6500ms;
-  /* A station's change of state, and a record's in the window's sidebar. */
+  /* A station's change of state, a record's in the window's sidebar, and
+   * the hover and open states of One commit's buttons, the product cards
+   * and the FAQ's answers. */
   --duration-select: 250ms;
   --duration-mark: 300ms;
   /* Each line of a panel rises in after the one before it. */

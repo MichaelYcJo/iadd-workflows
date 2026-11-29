@@ -1,8 +1,9 @@
 // Every string the site writes itself, one object per language: the labels,
 // the own copy around what the page reads from `spec/`, and what the page
 // draws as illustration: the hero's pull request, How it works' run, Why's
-// two panels and One commit's graph. A line that says what IADD is or does restates
-// the specification as merged into this branch and copies no sentence of it.
+// two panels and One commit's graph. A line that says what IADD is or does
+// restates the specification as merged into this branch and copies no
+// sentence of it.
 // No string states how many items the specification holds: the page counts
 // them and writes the number through `count`. No string names a version.
 // The Korean object is written as Korean is written, and keeps record
@@ -242,8 +243,7 @@ export interface Commit {
 }
 
 // A section's own heading, sub-line and link to its section of the
-// specification. A heading that states a number of the specification's
-// items takes that number.
+// specification.
 export interface Head {
   eyebrow: string;
   heading: [string, string];
@@ -251,6 +251,8 @@ export interface Head {
   specLink: string;
 }
 
+// The same, for a section whose heading states a number of the
+// specification's items: the heading takes that number.
 export interface Counted {
   nav: string;
   eyebrow: string;

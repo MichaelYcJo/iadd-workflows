@@ -13,7 +13,7 @@ interface Props {
 }
 
 // The colour each state is drawn in, in the states' order: cleared, lapsed,
-// not cleared. Each chip and the verdict line also write the state.
+// not cleared. The verdict line also writes the state in words.
 const looks = ['cleared', 'lapsed', 'not'] as const;
 
 function Mark({ look }: { look: (typeof looks)[number] }) {

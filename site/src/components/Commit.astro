@@ -13,8 +13,8 @@ interface Props {
 
 const { lang } = Astro.props;
 const t = ui[lang].commit;
-// `test/spec.test.ts` checks that `ui.ts` holds a verdict and a chip for
-// each state.
+// `test/spec.test.ts` checks that `ui.ts` holds a verdict for each state, and
+// for each commit of the graph a chip, or none, for each state.
 const { href, states } = statesPart(lang);
 ---
 

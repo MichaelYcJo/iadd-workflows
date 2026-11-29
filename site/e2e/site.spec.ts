@@ -344,8 +344,8 @@ for (const p of pages) {
     expect([...new Set(await cells.evaluateAll((all) => all.map((td) => getComputedStyle(td).display)))]).toEqual(['table-cell']);
   });
 
-  // At 900px and below each part drawn in two columns stands in one: its
-  // first two parts start at the same left edge, one above the other.
+  // At 900px and below each part drawn in two columns stands in one: each
+  // of its pieces starts at the left edge of the one before, and below it.
   test(`at 390px each two-column part of ${p.path} stacks`, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 900 });
     await page.goto(p.path);
