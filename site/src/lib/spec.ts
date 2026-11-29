@@ -156,7 +156,7 @@ export interface Product {
   name: string;
   href: string;
   harness: string;
-  // The row's last cell, the product's own definition.
+  // The row's third cell, the product's own definition.
   definition: PhrasingContent[];
 }
 
@@ -232,8 +232,8 @@ function rewrite(lang: Lang, url: string): string {
 
 // Renders nodes the reader returned to HTML. Raw HTML in the specification
 // is dropped, because remark-rehype is not given `allowDangerousHtml`. Each
-// body cell of a table carries its column's header as `data-label`, which
-// `site.css` shows where a narrow screen stacks the table's rows.
+// body cell of a table carries its column's header as `data-label`, so a
+// layout that stacks the table's rows can label each cell.
 export function render(lang: Lang, nodes: readonly RootContent[]): string {
   const root: Root = { type: 'root', children: structuredClone([...nodes]) };
   visit(root, ['link', 'definition'], (node) => {

@@ -1,10 +1,12 @@
 /*
  * The site's layout. Every colour, font stack, type size, space, radius,
- * shadow and motion duration comes from `tokens.css`; line widths, column
- * tracks, line heights, letter spacing and the breakpoints stand here. The
- * breakpoints are 1080px, at and below which the hero stacks; 900px, at and
- * below which the closing parts stack; and 560px, at and below which the
- * hero's stat row and the less needed lines of its card are not shown.
+ * shadow and motion duration comes from `tokens.css`; line widths, the sizes
+ * and offsets of drawn marks, column tracks, line heights, letter spacing and
+ * the breakpoints stand here. The breakpoints are 1080px, at and below which
+ * the hero stacks; 900px, at and below which the closing parts stack and the
+ * navigation keeps only the logo, the language switch and its button; and
+ * 560px, at and below which the hero's stat row and the less needed lines of
+ * its card are not shown.
  */
 *,
 *::before,
@@ -428,7 +430,7 @@ a:hover > .arrow {
 
 .dots {
   display: flex;
-  gap: 7px;
+  gap: var(--space-1-5);
 }
 
 .dots i {
