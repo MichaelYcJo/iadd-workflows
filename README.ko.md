@@ -6,6 +6,8 @@
 
 이 저장소에는 방법의 원천 문서가 있습니다. IADD를 바탕으로 만든 모든 제품이 따르는 원칙을 담은 문서입니다. 제품은 이 저장소에 두지 않고, 제품마다 링크합니다.
 
+**사이트:** [iadd-workflows.pages.dev](https://iadd-workflows.pages.dev/ko/)에서 방법을 한 페이지로 볼 수 있습니다. [영어](https://iadd-workflows.pages.dev)로도 있습니다.
+
 ## IADD를 바탕으로 만든 제품
 
 | 제품 | Harness |
@@ -25,7 +27,7 @@
 ## 저장소 구조
 
 - `spec/`: 원천 문서(영어, 한국어)
-- `site/`: `iadd.akmaios.com` 사이트. `spec/`에서 읽어 만든다 ([빌드와 배포](site/README.md))
+- `site/`: `iadd.akmaios.com` 사이트. 그 도메인이 열리기 전까지는 `iadd-workflows.pages.dev`에서 볼 수 있다. `spec/`에서 읽어 만든다 ([빌드와 배포](site/README.md))
 
 ## 라이선스
 

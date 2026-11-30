@@ -6,6 +6,8 @@
 
 This repository holds the method's source document: the principles that every product built on IADD follows. It contains no product itself, but links to each one.
 
+**The site:** [iadd-workflows.pages.dev](https://iadd-workflows.pages.dev) shows the method on one page, in English and [Korean](https://iadd-workflows.pages.dev/ko/).
+
 ## Products built on IADD
 
 | Product | Harness |
@@ -25,7 +27,7 @@ Each product takes what serves it from the specification and defines its own wor
 ## Repository layout
 
 - `spec/`: the source document, in English and Korean
-- `site/`: the site at `iadd.akmaios.com`, built from `spec/` ([how it is built and deployed](site/README.md))
+- `site/`: the site at `iadd.akmaios.com`, served at `iadd-workflows.pages.dev` until that domain is live, built from `spec/` ([how it is built and deployed](site/README.md))
 
 ## License
 
