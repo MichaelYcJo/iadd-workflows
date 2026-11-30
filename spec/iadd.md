@@ -53,7 +53,7 @@ The three ADD definitions do not share a workflow. AI-DLC runs separate reviewer
 
 ## 4. The principles
 
-1. **A question never holds up the work.** Everything that only a person can answer is asked in one batch at the outset, while the person is handing the work over. It is asked then because a later question that waits makes the person the work's bottleneck. When a question comes up later, the AI decides it from the code and the policy, or takes its default. The decision is recorded with what was asked, what was chosen and why, and the work goes on. The person reads the record when they choose. If their answer differs, it reverses the decision, and the work follows it. No decision stops the work. A decision that would be costly to undo is still made: the AI takes the option that is easiest to undo and marks it where the person reads before the merge. What waits is an action that leaves the machine: a deployment, a publication, a write to an outside service, a message sent, or a push to a branch the person merges. The AI prepares the action and leaves it to the person, and the work goes on to its pull request. A change that stays on the machine, such as a file outside the repository or a local file that holds a secret, leaves nothing behind and waits for no one, though a secret is never committed or sent. The person may watch the work at any point and step in. What they say is recorded in the thread as grounds for the next judgment, and the work follows it. Otherwise the AI sessions carry the work to its end, talking through the records. Each product decides exactly when the batch is asked.
+1. **A question never holds up the work.** Everything that only a person can answer is asked in one batch at the outset, while the person is handing the work over. It is asked then because a later question that waits makes the person the work's bottleneck. When a question comes up later, the AI decides it from the code and the policy, or takes its default. The decision is recorded with what was asked, what was chosen and why, and the work goes on. The person reads the record when they choose. If their answer differs, it reverses the decision, and the work follows it. No decision stops the work. A decision that would be costly to undo is still made: the AI takes the option that is easiest to undo and marks it where the person reads before the merge. What waits is an action that leaves the machine: a deployment, a publication, a write to an outside service, a message sent, or a push to a branch the person merges. A repository's policy may name more actions that wait, but it cannot make a decision stop the work. The AI prepares the action and leaves it to the person, and the work goes on to its pull request. A change that stays on the machine, such as a file outside the repository or a local file that holds a secret, leaves nothing behind and waits for no one, though a secret is never committed or sent. The person may watch the work at any point and step in. What they say is recorded in the thread as grounds for the next judgment, and the work follows it. Otherwise the AI sessions carry the work to its end, talking through the records. Each product decides exactly when the batch is asked.
 2. **Whoever made it does not clear it.** No party approves its own work. Where the workflow has a framer, the party that draws the frame does not build to it. The party that inspects built none of the work.
 3. **Independent AI sessions judge at every step and talk through the thread's records.** Each party reaches its result on its own target. It reads the records the others hand it as claims, never as verdicts, and relies on no other party's context. That way, one party's mistake does not pass through the next party unread.
 4. **An inspection belongs to one commit.** Its verdict names the commit it read. It lapses as soon as a later commit touches a file other than the closing records. Anyone can see its state on the pull request.
@@ -76,6 +76,24 @@ A workflow is IADD only where these hold, whatever else it holds.
 5. **The checks the workflow declares pass at the inspected commit.** Their passing runs stand in the thread's records.
 6. **The inspection names what produced it.** Its record names the commit it read and its base. Each product states what else the record names about what produced the verdict (for example, the sessions that built the work, the session that inspected it and its model), and lists each line it adds ([Products](#8-products)).
 7. **No pull request without a cleared inspection, and a person merges or hands the merge over in advance.** The verdict appears as a pull request check. At the outset, a person may delegate the merge into a branch that gathers work, such as a release branch. A party of the workflow then merges only a pull request whose inspection cleared at its head. The merge that makes a release stays the person's, and no party merges where the person delegated nothing.
+
+### What a cleared inspection promises
+
+A reader may take *cleared* to mean *correct*. It does not mean that. A cleared inspection promises three things about one commit:
+
+- A session that built none of the work read every party's record at that commit against the issue and the tree. It found no claim the tree contradicts, and no two parties whose accounts disagree.
+- The checks the workflow declares passed at that commit, and their passing runs stand in the thread's records.
+- What the inspection checked is in its record, so a miss can be traced afterwards.
+
+It does not promise:
+
+- that the work has no defect. The declared checks catch what they cover, and nothing more.
+- that every claim was checked. A false claim the inspection did not check gets through.
+- that every disagreement was seen. Whether two accounts agree is a judgment, and a disagreement the inspection does not see is missed.
+- that the design or the code's quality is right. The inspection does not judge them again. Where the workflow has a framer and reviewers, they judge those.
+- that the issue asked for the right thing. The inspection judges the work against the issue, not the issue itself.
+
+A cleared inspection holds for its commit alone. When it lapses is in [Names](#7-names).
 
 ## 6. The parties
 
