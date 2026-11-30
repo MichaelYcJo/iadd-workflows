@@ -1,8 +1,10 @@
 ---
 // The FAQ: own questions, each answer restating the specification, one of
-// them ending in a link to Your part in place of restating it, and a
+// them ending in a link to Your part in place of restating it, one in a
+// link to what a cleared inspection promises in the specification, and a
 // sub-line that links both files of the specification. The first answer
 // stands open.
+import { promisesPart } from '../content/page';
 import { ui } from '../i18n/ui';
 import { langs, specHref, type Lang } from '../lib/spec';
 
@@ -12,6 +14,7 @@ interface Props {
 
 const { lang } = Astro.props;
 const t = ui[lang].faq;
+const promises = promisesPart(lang).section;
 ---
 
 <section class="section" id="faq" aria-labelledby="faq-heading">
@@ -43,6 +46,14 @@ const t = ui[lang].faq;
                 <>
                   <a href="#your-part">{item.yourPart.text}</a>
                   {item.yourPart.after}
+                </>
+              )}
+              {item.promises && (
+                <>
+                  <a href={promises.href} hreflang={lang}>
+                    {item.promises.text}
+                  </a>
+                  {item.promises.after}
                 </>
               )}
             </p>

@@ -36,6 +36,7 @@ import {
   namePart,
   principlesPart,
   productsPart,
+  promisesPart,
   rows,
   stations,
   statesPart,
@@ -629,6 +630,20 @@ describe('Your part', () => {
       expect(found.number).toBeNull();
       expect(anchors(lang).has(found.anchor)).toBe(true);
       expect(found.href).toBe(`${base}${files[lang].replace('spec/', '')}#${found.anchor}`);
+    });
+  }
+});
+
+describe('the FAQ', () => {
+  for (const lang of langs) {
+    // One answer says what a cleared inspection means in own copy, and links
+    // the sub-section for what it leaves out.
+    it(`links the ${lang} sub-section on what a cleared inspection promises, in the file of its language`, () => {
+      const { section: found } = promisesPart(lang);
+      expect(found).toEqual(section(lang, headings.promises[lang]));
+      expect(found.number).toBeNull();
+      expect(found.href).toBe(`${base}${files[lang].replace('spec/', '')}#${found.anchor}`);
+      expect(ui[lang].faq.items.filter((item) => item.promises)).toHaveLength(1);
     });
   }
 });
