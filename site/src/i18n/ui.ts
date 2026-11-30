@@ -295,8 +295,15 @@ export interface Faq {
   // language's name, joined by `between`, then `after`.
   sub: { before: string; between: string; after: string };
   // An answer that points to Your part in place of restating it ends in a
-  // link to the section: `yourPart.text`, then `yourPart.after`.
-  items: { q: string; a: string; yourPart?: { text: string; after: string } }[];
+  // link to the section: `yourPart.text`, then `yourPart.after`. One that
+  // points to the specification's sub-section on what a cleared inspection
+  // promises ends in `promises.text`, linked there, then `promises.after`.
+  items: {
+    q: string;
+    a: string;
+    yourPart?: { text: string; after: string };
+    promises?: { text: string; after: string };
+  }[];
 }
 
 // The illustrative run's commit. It names no commit of this repository.
@@ -797,6 +804,11 @@ export const ui: Record<Lang, Strings> = {
           yourPart: { text: 'Your part', after: '.' },
         },
         {
+          q: 'Does a cleared inspection mean the work has no bugs?',
+          a: 'No. It means a session that did none of the work checked every record against the code at one commit and found nothing that contradicts it, and the declared checks passed there. What it leaves out is listed in ',
+          promises: { text: 'the specification', after: '.' },
+        },
+        {
           q: 'Can the inspector fix what it finds?',
           a: 'No. Whoever reviews or inspects leaves the tree as it found it and adds only its record. What the inspector hands back is a verdict: the work cleared, or a reason or an open question that keeps it from being cleared.',
         },
@@ -1263,6 +1275,11 @@ export const ui: Record<Lang, Strings> = {
           q: '마지막 판정을 AI가 내린다면, 사람에게는 무엇이 남나요?',
           a: '릴리스로 나가는 머지가 남습니다. 이 머지는 어떤 세션도 대신하지 않습니다. 나머지는 ',
           yourPart: { text: '사람의 몫', after: '에서 볼 수 있습니다.' },
+        },
+        {
+          q: '검수가 합격이면 버그가 없다는 뜻인가요?',
+          a: '아닙니다. 작업에 손대지 않은 세션이 한 커밋에서 모든 기록을 코드와 맞춰 보았는데 어긋나는 데가 없었고, 선언한 검사도 그 커밋에서 통과했다는 뜻입니다. 약속하지 않는 것은 ',
+          promises: { text: '명세', after: '에 따로 적혀 있습니다.' },
         },
         {
           q: '검수자가 찾은 것을 직접 고칠 수 있나요?',

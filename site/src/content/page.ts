@@ -54,6 +54,8 @@ export const headings = {
   asks: { en: 'What IADD asks of the person', ko: 'IADD가 사람에게 바라는 것' },
   // How IADD differs: the table and the paragraph before it.
   differs: { en: 'How IADD differs', ko: 'IADD는 무엇이 다른가' },
+  // The FAQ: the answer on what a cleared inspection means links it.
+  promises: { en: 'What a cleared inspection promises', ko: '합격한 검수가 약속하는 것' },
   // The principles, and principle 1's lead in How it works.
   principles: { en: 'The principles', ko: '원칙' },
 } satisfies Record<string, Text>;
@@ -211,6 +213,12 @@ export function whyPart(lang: Lang, spec: Spec = specOf(lang)): WhyPart {
 // reads the heading for the link's anchor alone.
 export function asksPart(lang: Lang, spec: Spec = specOf(lang)): { section: Section } {
   return { section: located(spec, lang, headings.asks[lang]) };
+}
+
+// The FAQ: the sub-section of the invariants on what a cleared inspection
+// promises, which one answer links in place of listing what it leaves out.
+export function promisesPart(lang: Lang, spec: Spec = specOf(lang)): { section: Section } {
+  return { section: located(spec, lang, headings.promises[lang]) };
 }
 
 export interface DiffersPart {
